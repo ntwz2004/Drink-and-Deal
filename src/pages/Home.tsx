@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Spade, Dices, Disc3, ArrowRight, Sparkles, ShieldCheck } from 'lucide-react';
+import { Spade, Dices, Disc3, Bomb, ArrowRight, Sparkles, ShieldCheck } from 'lucide-react';
 import AppHeader from '@/components/AppHeader';
 
 const GAMES = [
@@ -10,7 +10,8 @@ const GAMES = [
     Icon: Spade,
     path: '/cards',
     iconClass: 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/25',
-    glowClass: 'group-hover:border-emerald-400/35 group-hover:shadow-[0_16px_45px_-20px_rgba(16,185,129,0.45)]',
+    glowClass:
+      'group-hover:border-emerald-400/35 group-hover:shadow-[0_16px_45px_-20px_rgba(16,185,129,0.45)]',
   },
   {
     title: 'ทอยลูกเต๋า 3D',
@@ -19,7 +20,8 @@ const GAMES = [
     Icon: Dices,
     path: '/dice',
     iconClass: 'bg-amber-500/15 text-amber-300 ring-amber-400/25',
-    glowClass: 'group-hover:border-amber-400/35 group-hover:shadow-[0_16px_45px_-20px_rgba(245,158,11,0.45)]',
+    glowClass:
+      'group-hover:border-amber-400/35 group-hover:shadow-[0_16px_45px_-20px_rgba(245,158,11,0.45)]',
   },
   {
     title: 'วงล้อสุ่มชื่อ',
@@ -28,7 +30,19 @@ const GAMES = [
     Icon: Disc3,
     path: '/wheel',
     iconClass: 'bg-rose-500/15 text-rose-300 ring-rose-400/25',
-    glowClass: 'group-hover:border-rose-400/35 group-hover:shadow-[0_16px_45px_-20px_rgba(244,63,94,0.45)]',
+    glowClass:
+      'group-hover:border-rose-400/35 group-hover:shadow-[0_16px_45px_-20px_rgba(244,63,94,0.45)]',
+  },
+  {
+    title: 'จิ้มแก้วกับดัก',
+    subtitle: 'Shot Roulette · ลุ้นสดบนโต๊ะ',
+    description:
+      'ผลัดกันจิ้มแก้วช็อตทีละใบพร้อมดูโอกาสเสี่ยงแบบเรียลไทม์ เลือกจำนวนแก้ว กับดัก และบทลงโทษได้เอง',
+    Icon: Bomb,
+    path: '/shots',
+    iconClass: 'bg-violet-500/15 text-violet-300 ring-violet-400/25',
+    glowClass:
+      'group-hover:border-violet-400/35 group-hover:shadow-[0_16px_45px_-20px_rgba(139,92,246,0.45)]',
   },
 ];
 
@@ -37,9 +51,9 @@ const Home = () => {
     <div className="min-h-screen flex flex-col">
       <AppHeader />
 
-      <main className="flex-1 mx-auto flex w-full max-w-5xl flex-col items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6 sm:py-16">
         {/* Hero */}
-        <div className="mb-12 flex max-w-xl flex-col items-center text-center animate-fade-up">
+        <div className="mb-10 flex max-w-xl flex-col items-center text-center animate-fade-up sm:mb-12">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary">
             <Sparkles className="h-3.5 w-3.5" />
             <span>พร้อมเล่นทันที ไม่ต้องสมัครสมาชิก</span>
@@ -49,13 +63,13 @@ const Home = () => {
             เริ่มวงปาร์ตี้ให้สนุกขึ้น
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            เลือกเกมที่อยากเล่นกับเพื่อนได้ทันที ทั้งไพ่ปาร์ตี้ ทอยลูกเต๋า 3 มิติ และวงล้อสุ่มรายชื่อ
-            ใช้งานง่ายบนทุกหน้าจอ
+            รวม 4 เกมปาร์ตี้เล่นกับเพื่อน ทั้งไพ่ปาร์ตี้ ทอยลูกเต๋า 3 มิติ วงล้อสุ่มรายชื่อ
+            และจิ้มแก้วกับดัก ใช้งานง่ายบนทุกหน้าจอ
           </p>
         </div>
 
-        {/* Game Cards */}
-        <div className="grid w-full grid-cols-1 gap-5 md:grid-cols-3">
+        {/* Game Cards — balanced 2x2 grid */}
+        <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2">
           {GAMES.map(({ Icon, ...game }) => (
             <Link
               key={game.path}
@@ -90,7 +104,7 @@ const Home = () => {
 
         {/* Footnote */}
         <div className="mt-12 inline-flex items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.02] px-4 py-2 text-xs text-muted-foreground">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
           <span>บันทึกสถานะเกมอัตโนมัติ เล่นต่อได้ทันทีแม้รีเฟรชหน้าเว็บ</span>
         </div>
       </main>

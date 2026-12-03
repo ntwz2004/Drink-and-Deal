@@ -1,10 +1,11 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Spade, Dices, Disc3, Home as HomeIcon } from 'lucide-react';
+import { Spade, Dices, Disc3, Bomb, Home as HomeIcon } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { label: 'ไพ่ปาร์ตี้', path: '/cards', Icon: Spade },
-  { label: 'ลูกเต๋า 3D', path: '/dice', Icon: Dices },
-  { label: 'วงล้อสุ่ม', path: '/wheel', Icon: Disc3 },
+  { label: 'ไพ่ปาร์ตี้', shortLabel: 'ไพ่ปาร์ตี้', path: '/cards', Icon: Spade },
+  { label: 'ลูกเต๋า 3D', shortLabel: 'ลูกเต๋า', path: '/dice', Icon: Dices },
+  { label: 'วงล้อสุ่ม', shortLabel: 'วงล้อ', path: '/wheel', Icon: Disc3 },
+  { label: 'จิ้มแก้วกับดัก', shortLabel: 'แก้วกับดัก', path: '/shots', Icon: Bomb },
 ];
 
 const AppHeader = () => {
@@ -12,49 +13,68 @@ const AppHeader = () => {
   const isHome = pathname === '/';
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-white/[0.07] bg-background/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link
-          to="/"
-          className="group flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/30 transition-transform duration-200 group-hover:scale-105">
-            <Spade className="h-4 w-4" strokeWidth={2} />
-          </span>
-          <div className="flex flex-col leading-none">
-            <span className="font-display text-sm font-bold tracking-wide text-foreground sm:text-base">
-              Drink &amp; Deal
+    <header className="sticky top-0 z-30 w-full border-b border-white/[0.07] bg-background/80 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 py-2.5 sm:px-6 md:h-16 md:flex-row md:items-center md:justify-between md:py-0">
+        {/* Brand Row */}
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="group flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/30 transition-transform duration-200 group-hover:scale-105 md:h-9 md:w-9">
+              <Spade className="h-4 w-4" strokeWidth={2} />
             </span>
-            <span className="hidden text-[11px] text-muted-foreground sm:inline">
-              เกมปาร์ตี้กับเพื่อน
-            </span>
-          </div>
-        </Link>
+            <div className="flex flex-col leading-none">
+              <span className="font-display text-sm font-bold tracking-wide text-foreground sm:text-base">
+                Drink &amp; Deal
+              </span>
+              <span className="hidden text-[11px] text-muted-foreground sm:inline">
+                เกมปาร์ตี้กับเพื่อน
+              </span>
+            </div>
+          </Link>
 
-        <nav aria-label="เมนูเลือกเกม" className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
+          {!isHome && (
+            <Link
+              to="/"
+              aria-label="กลับหน้าหลัก"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground md:hidden"
+            >
+              <HomeIcon className="h-3.5 w-3.5" />
+              <span>หน้าหลัก</span>
+            </Link>
+          )}
+        </div>
+
+        {/* Navigation Pills — 4-column fit on mobile, inline pills on md+ */}
+        <nav
+          aria-label="เมนูเลือกเกม"
+          className="grid w-full grid-cols-4 gap-1 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-1 md:flex md:w-auto md:items-center md:rounded-full"
+        >
           {!isHome && (
             <Link
               to="/"
               aria-label="หน้าหลัก"
-              className="flex items-center justify-center rounded-full p-2 text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground sm:px-2.5"
+              className="hidden items-center justify-center rounded-full p-2 text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground md:flex md:px-2.5"
             >
               <HomeIcon className="h-4 w-4" />
             </Link>
           )}
-          {NAV_ITEMS.map(({ label, path, Icon }) => {
+          {NAV_ITEMS.map(({ label, shortLabel, path, Icon }) => {
             const active = pathname === path;
             return (
               <Link
                 key={path}
                 to={path}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-200 sm:text-sm ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[11px] font-medium transition-all duration-200 md:flex-row md:gap-1.5 md:rounded-full md:px-3 md:text-sm ${
                   active
                     ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-muted-foreground hover:bg-white/[0.06] hover:text-foreground'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span className="whitespace-nowrap">{label}</span>
+                <span className="truncate whitespace-nowrap md:hidden">{shortLabel}</span>
+                <span className="hidden whitespace-nowrap md:inline">{label}</span>
               </Link>
             );
           })}
