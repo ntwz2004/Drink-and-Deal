@@ -29,8 +29,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { playSafeSound, playTrapSound, triggerTrapVibration } from '@/lib/shotAudio';
+import { createTrapIndices, type GridSize } from '@/lib/shotTraps';
 
-type GridSize = 9 | 12 | 16 | 20;
 type GameMode = 'sudden-death' | 'last-one-standing';
 
 interface RoundHistoryItem {
@@ -88,16 +88,6 @@ const PENALTY_PRESETS = [
 ];
 
 const MAX_PLAYERS = 12;
-
-function createTrapIndices(total: number, traps: number): number[] {
-  const safeTraps = Math.max(1, Math.min(traps, total - 1));
-  const indices = Array.from({ length: total }, (_, i) => i);
-  for (let i = indices.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [indices[i], indices[j]] = [indices[j], indices[i]];
-  }
-  return indices.slice(0, safeTraps).sort((a, b) => a - b);
-}
 
 function createDefaultState(): ShotRouletteState {
   const totalGlasses: GridSize = 12;
@@ -337,7 +327,7 @@ const ShotRouletteGame = () => {
           totalGlasses: nextTotal,
           trapCount: nextTrapCount,
           mode: nextMode,
-          trapIndices: createTrapIndices(nextTotal, nextTrapCount),
+          trapIndices: createTrapIndices(nextTotal, nextTrapCount, prev.trapIndices),
           openedIndices: [],
           roundOver: false,
           roundNumber: overrides?.incrementRound ? prev.roundNumber + 1 : prev.roundNumber,

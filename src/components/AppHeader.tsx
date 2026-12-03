@@ -1,11 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Spade, Dices, Disc3, Bomb, Home as HomeIcon } from 'lucide-react';
+import { Spade, Dices, Disc3, Bomb, Flame, Home as HomeIcon } from 'lucide-react';
 
 const NAV_ITEMS = [
   { label: 'ไพ่ปาร์ตี้', shortLabel: 'ไพ่ปาร์ตี้', path: '/cards', Icon: Spade },
   { label: 'ลูกเต๋า 3D', shortLabel: 'ลูกเต๋า', path: '/dice', Icon: Dices },
   { label: 'วงล้อสุ่ม', shortLabel: 'วงล้อ', path: '/wheel', Icon: Disc3 },
   { label: 'จิ้มแก้วกับดัก', shortLabel: 'แก้วกับดัก', path: '/shots', Icon: Bomb },
+  { label: 'การ์ดสายแข็ง', shortLabel: 'สายแข็ง', path: '/blackout', Icon: Flame },
 ];
 
 const AppHeader = () => {
@@ -14,9 +15,9 @@ const AppHeader = () => {
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-white/[0.07] bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 py-2.5 sm:px-6 md:h-16 md:flex-row md:items-center md:justify-between md:py-0">
+      <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-3 py-2.5 sm:px-6 md:h-16 md:flex-row md:items-center md:justify-between md:py-0">
         {/* Brand Row */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-3">
           <Link
             to="/"
             className="group flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -28,7 +29,7 @@ const AppHeader = () => {
               <span className="font-display text-sm font-bold tracking-wide text-foreground sm:text-base">
                 Drink &amp; Deal
               </span>
-              <span className="hidden text-[11px] text-muted-foreground sm:inline">
+              <span className="hidden text-[11px] text-muted-foreground lg:inline">
                 เกมปาร์ตี้กับเพื่อน
               </span>
             </div>
@@ -46,10 +47,10 @@ const AppHeader = () => {
           )}
         </div>
 
-        {/* Navigation Pills — 4-column fit on mobile, inline pills on md+ */}
+        {/* Navigation Pills — balanced 5-column fit on mobile, compact inline pills on md+ */}
         <nav
           aria-label="เมนูเลือกเกม"
-          className="grid w-full grid-cols-4 gap-1 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-1 md:flex md:w-auto md:items-center md:rounded-full"
+          className="grid w-full grid-cols-5 gap-0.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-1 md:flex md:w-auto md:items-center md:gap-1 md:rounded-full"
         >
           {!isHome && (
             <Link
@@ -66,14 +67,16 @@ const AppHeader = () => {
               <Link
                 key={path}
                 to={path}
-                className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[11px] font-medium transition-all duration-200 md:flex-row md:gap-1.5 md:rounded-full md:px-3 md:text-sm ${
+                className={`flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] leading-tight font-medium transition-all duration-200 sm:text-[11px] md:flex-row md:gap-1.5 md:rounded-full md:px-2.5 md:py-1.5 md:text-xs lg:px-3 lg:text-sm ${
                   active
                     ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-muted-foreground hover:bg-white/[0.06] hover:text-foreground'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate whitespace-nowrap md:hidden">{shortLabel}</span>
+                <span className="max-w-full truncate whitespace-nowrap md:hidden">
+                  {shortLabel}
+                </span>
                 <span className="hidden whitespace-nowrap md:inline">{label}</span>
               </Link>
             );

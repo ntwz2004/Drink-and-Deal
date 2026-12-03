@@ -207,3 +207,56 @@
 .animate-shot-pop {
   animation: shot-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+@keyframes blackout-card-flip {
+  0% {
+    transform: rotateY(180deg) scale(0.92);
+  }
+  42% {
+    transform: rotateY(90deg) scale(1.04);
+  }
+  72% {
+    transform: rotateY(12deg) scale(1.02);
+  }
+  88% {
+    transform: rotateY(-3deg) scale(1);
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes blackout-face-reveal {
+  0%,
+  41% {
+    opacity: 0;
+  }
+  44%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes blackout-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.animate-blackout-flip {
+  animation: blackout-card-flip 0.68s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+.animate-blackout-face-reveal {
+  animation: blackout-face-reveal 0.68s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+.animate-blackout-glow-pulse {
+  animation: blackout-glow-pulse 1.8s ease-in-out infinite;
+}
