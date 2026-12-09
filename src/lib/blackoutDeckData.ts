@@ -1,6 +1,6 @@
 export type BlackoutCardType = 'instant' | 'curse' | 'duel' | 'chaos';
 
-export type BlackoutIntensity = 'mild' | 'hardcore' | 'inferno';
+export type BlackoutIntensity = 'mild' | 'hardcore' | 'inferno' | 'shot';
 
 export type BlackoutChaosEffect =
   | 'double_next'
@@ -14,8 +14,10 @@ export interface BlackoutCard {
   id: string;
   title: string;
   description: string;
+  target?: string;
   type: BlackoutCardType;
   basePenalty: string;
+  shotPenalty?: string;
   durationTurns?: number;
   effect?: BlackoutChaosEffect;
   isCustom?: boolean;
@@ -52,28 +54,28 @@ export const CARD_TYPE_META: Record<BlackoutCardType, BlackoutCardTypeMeta> = {
     label: 'ชงเข้ม',
     shortLabel: 'ชงเข้ม',
     emoji: '🥃',
-    tagline: 'สั่งดื่มทันทีตามเงื่อนไข',
+    tagline: 'ตรงเงื่อนไขก็ดื่มเลย',
   },
   curse: {
     type: 'curse',
     label: 'คำสาป',
     shortLabel: 'คำสาป',
     emoji: '💀',
-    tagline: 'ติดตัว 3 ตา พลาดโดนทันที',
+    tagline: 'ห้ามทำผิด 3 ตา พลาดดื่ม',
   },
   duel: {
     type: 'duel',
     label: 'ดวล 1v1',
     shortLabel: 'ดวล 1v1',
     emoji: '⚔️',
-    tagline: 'ท้าเพื่อนวัดกัน ใครแพ้ดื่ม',
+    tagline: 'ท้าเพื่อน 1 คน ใครแพ้ดื่ม',
   },
   chaos: {
     type: 'chaos',
     label: 'ป่วนวง',
     shortLabel: 'ป่วนวง',
     emoji: '😈',
-    tagline: 'พลิกเกมป่วนทั้งโต๊ะ',
+    tagline: 'เอฟเฟกต์พิเศษพลิกเกม',
   },
 };
 
@@ -90,29 +92,45 @@ export const INTENSITY_LEVELS: IntensityConfig[] = [
     id: 'mild',
     label: 'ตึงๆ',
     englishLabel: 'Mild',
-    summary: '1 อึก / ครึ่งช็อต',
-    hint: 'เน้นสนุกยาวๆ ดื่มกำลังดีไม่รีบน็อก',
+    summary: '1 อึก / จิบเบาๆ',
+    hint: 'เล่นง่าย ชิลล์ๆ ดื่มเพลินยาวทั้งคืน',
   },
   {
     id: 'hardcore',
     label: 'สายแข็ง',
     englishLabel: 'Hardcore',
-    summary: 'ครึ่งแก้ว / 1 ช็อต',
-    hint: 'ระดับมาตรฐานของวง ชงเข้มกำลังเดือด',
+    summary: '2 อึก / ครึ่งแก้ว',
+    hint: 'กำลังดี เล่นสนุกกำลังตึงทั้งวง',
   },
   {
     id: 'inferno',
     label: 'นรกแตก',
     englishLabel: 'Inferno',
-    summary: '1–2 ช็อต / หมดแก้ว',
-    hint: 'โหมดเมาไม่กลับบ้าน อัปเกรดบทลงโทษหนักสุด!',
+    summary: '1 ช็อต / หมดแก้ว',
+    hint: 'จัดหนักสุดๆ โหมดเมาไม่กลับบ้าน!',
+  },
+  {
+    id: 'shot',
+    label: 'สายช็อต',
+    englishLabel: 'Shot',
+    summary: '1/4 – 1 เป๊กเต็ม',
+    hint: 'เล่นเป็นแก้วเป๊ก (1/4, 1/2, 3/4, 1 เป๊กเต็ม) โดน ×2 คูณสองตามกฎ',
   },
 ];
 
-export const PENALTY_PRESETS = ['2 อึก', 'ครึ่งแก้ว', '1 ช็อต', 'หมดแก้ว'] as const;
+export const PENALTY_PRESETS = [
+  '1 อึก',
+  '2 อึก',
+  'ครึ่งแก้ว',
+  '1/4 เป๊ก',
+  '1/2 เป๊ก',
+  '3/4 เป๊ก',
+  '1 เป๊กเต็ม',
+  'หมดแก้ว',
+] as const;
 
 /**
- * Default 30-card Blackout Deck:
+ * Default 30-card Blackout Deck — short, punchy, easy-to-read Thai party rules:
  * - 10 instant (การ์ดชงเข้ม)
  * - 7 curse (การ์ดคำสาป — 3 turns)
  * - 7 duel (การ์ดดวล 1v1)
@@ -123,228 +141,285 @@ export const DEFAULT_BLACKOUT_CARDS: readonly BlackoutCard[] = [
   {
     id: 'inst-1',
     title: 'แก้วเต็มสุดรับไป',
-    description: 'ใครที่เครื่องดื่มในแก้วเหลือเยอะที่สุดในวงตอนนี้ ยกขึ้นรับบทลงโทษทันที ห้ามแอบจิบหนี!',
+    target: 'คนแก้วเต็มสุด',
+    description: 'ใครที่น้ำในแก้วเหลือเยอะสุดตอนนี้ ยกดื่มเลย!',
     type: 'instant',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/2 เป๊ก',
   },
   {
     id: 'inst-2',
     title: 'แก๊งชุดดำ',
-    description: 'ทุกคนในวงที่ใส่เสื้อสีดำ ยกแก้วชนกันแล้วดื่มพร้อมกันทันที เพื่อความเป็นน้ำหนึ่งใจเดียว',
+    target: 'คนใส่เสื้อสีดำ',
+    description: 'ทุกคนที่ใส่เสื้อสีดำวันนี้ ชนแก้วแล้วดื่มพร้อมกัน',
     type: 'instant',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/4 เป๊ก',
   },
   {
     id: 'inst-3',
-    title: 'แบตแดงชีวิตดับ',
-    description: 'เช็กเปอร์เซ็นต์แบตมือถือทั้งวง คนที่แบตเหลือน้อยที่สุดรับไปชาร์จพลังก่อนเครื่องดับ',
+    title: 'แบตน้อยสุดโดน',
+    target: 'คนแบตเหลือน้อยสุด',
+    description: 'เช็กแบตมือถือทั้งวง ใครเหลือน้อยสุดรับไปเลย',
     type: 'instant',
-    basePenalty: '1 ช็อต',
+    basePenalty: 'ครึ่งแก้ว',
+    shotPenalty: '3/4 เป๊ก',
   },
   {
     id: 'inst-4',
-    title: 'สายติดจอ',
-    description: 'คนที่เพิ่งหยิบมือถือขึ้นมาดูหรือตอบแชทล่าสุดก่อนตานี้ สารภาพออกมาแล้วดื่มทันที',
+    title: 'สายติดมือถือ',
+    target: 'คนหยิบมือถือล่าสุด',
+    description: 'ใครเพิ่งหยิบมือถือขึ้นมาดูล่าสุด ยอมรับแล้วดื่มทันที',
     type: 'instant',
-    basePenalty: '1 ช็อต',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/2 เป๊ก',
   },
   {
     id: 'inst-5',
     title: 'ฉลองคนมีคู่',
-    description: 'คนที่มากับแฟนหรือมีสถานะไม่โสดในวงนี้ ยกแก้วดื่มฉลองความรักให้คนโสดอิจฉาหน่อย',
+    target: 'คนไม่โสด',
+    description: 'ใครมากับแฟนหรือมีสถานะไม่โสด ดื่มฉลองความหวานเลย',
     type: 'instant',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/4 เป๊ก',
   },
   {
     id: 'inst-6',
     title: 'ค่าปรับมาสาย',
-    description: 'ใครที่มาถึงวงช้าที่สุดในวันนี้ ต้องจ่ายค่าสายด้วยการดื่มตามเพื่อนให้ทันเดี๋ยวนี้',
+    target: 'คนมาถึงช้าสุด',
+    description: 'ใครมาถึงวงช้าที่สุดวันนี้ ดื่มตามเพื่อนให้ทันเดี๋ยวนี้',
     type: 'instant',
-    basePenalty: '1 ช็อต',
+    basePenalty: 'ครึ่งแก้ว',
+    shotPenalty: '1 เป๊กเต็ม',
   },
   {
     id: 'inst-7',
     title: 'โหวตคนหน้าแดงสุด',
-    description: 'นับ 1-2-3 แล้วชี้พร้อมกันว่าใครหน้าแดงหรือตาปรือสุดตอนนี้ คนที่โดนชี้เยอะสุดรับไปเต็มๆ',
+    target: 'คนที่โดนชี้เยอะสุด',
+    description: 'นับ 1-2-3 ชี้พร้อมกันว่าใครหน้าแดงสุด โดนชี้มากสุดดื่ม!',
     type: 'instant',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/4 เป๊ก',
   },
   {
     id: 'inst-8',
     title: 'พี่ใหญ่กับน้องเล็ก',
-    description: 'คนที่มีอายุมากที่สุดและน้อยที่สุดในวง ชนแก้วแล้วดื่มพร้อมกันเป็นตัวแทนรุ่น',
+    target: 'อายุมากสุด & น้อยสุด',
+    description: 'คนอายุมากสุดและน้อยสุดในวง ชนแก้วแล้วดื่มพร้อมกัน',
     type: 'instant',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/2 เป๊ก',
   },
   {
     id: 'inst-9',
     title: 'ซ้ายขวาโดนคู่',
-    description: 'เพื่อนที่นั่งฝั่งซ้ายและฝั่งขวาของผู้จั่วต้องยกดื่มเป็นเพื่อนกัน ส่วนผู้จั่วรอดตัวสบายๆ',
+    target: 'คนข้างซ้าย & ขวา',
+    description: 'เพื่อนฝั่งซ้ายและขวาของผู้จั่วดื่มเป็นเพื่อนกัน ส่วนผู้จั่วรอด!',
     type: 'instant',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/4 เป๊ก',
   },
   {
     id: 'inst-10',
     title: 'คนไม่ลืมอดีต',
-    description: 'ใครที่ยังเก็บแชท รูปคู่ หรือยังฟอลโซเชียลแฟนเก่าอยู่ ยกแก้วดื่มเงียบๆ ห้ามแก้ตัว',
+    target: 'คนที่ตรงเงื่อนไข',
+    description: 'ใครยังฟอลไอจีหรือเก็บรูปแฟนเก่าไว้ในเครื่อง ยกดื่มเงียบๆ',
     type: 'instant',
-    basePenalty: '1 ช็อต',
+    basePenalty: 'ครึ่งแก้ว',
+    shotPenalty: '3/4 เป๊ก',
   },
 
   // ================= 2. การ์ดคำสาป (curse) — 7 ใบ =================
   {
     id: 'curse-1',
     title: 'ห้ามเรียกชื่อเล่น',
-    description: 'ห้ามเรียกชื่อเล่นของใครในวงเด็ดขาด! จะเรียกใครต้องชี้หรือตั้งฉายาแทน หลุดเรียกเมื่อไรดื่มทันที',
+    target: 'ผู้จั่ว (3 ตา)',
+    description: 'ห้ามเรียกชื่อเล่นใครในวง ให้ชี้หรือเรียกฉายาแทน หลุดเรียกเมื่อไรดื่ม',
     type: 'curse',
-    basePenalty: '1 ช็อต',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/2 เป๊ก',
     durationTurns: 3,
   },
   {
     id: 'curse-2',
-    title: 'งดคำว่า "กู" กับ "มึง"',
-    description: 'ห้ามหลุดพูดคำว่า "กู" หรือ "มึง" ออกจากปากเด็ดขาด ใครจับได้ว่าหลุดปากโดนลงโทษทันที',
+    title: 'งดพูด "กู / มึง"',
+    target: 'ผู้จั่ว (3 ตา)',
+    description: 'ห้ามพูดคำว่า "กู" หรือ "มึง" เด็ดขาด หลุดปากเมื่อไรดื่มทันที',
     type: 'curse',
-    basePenalty: '1 ช็อต',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/4 เป๊ก',
     durationTurns: 3,
   },
   {
     id: 'curse-3',
-    title: 'งดใช้มือข้างถนัด',
-    description: 'ห้ามใช้มือข้างที่ถนัดจับแก้วเด็ดขาด! ต้องใช้มือข้างที่ไม่ถนัดยกดื่มเท่านั้นจนครบกำหนด',
+    title: 'ใช้มือไม่ถนัดจับแก้ว',
+    target: 'ผู้จั่ว (3 ตา)',
+    description: 'ห้ามใช้มือข้างที่ถนัดจับแก้ว ต้องถือและยกดื่มด้วยมืออีกข้างแทน',
     type: 'curse',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/4 เป๊ก',
     durationTurns: 3,
   },
   {
     id: 'curse-4',
-    title: 'คำต้องห้ามในวงเหล้า',
-    description: 'ห้ามพูดคำว่า "ดื่ม", "เมา" หรือ "แก้ว" ออกจากปากเด็ดขาด เพื่อนในวงสามารถหลอกถามได้เต็มที่',
+    title: 'ห้ามพูด "ดื่ม / เมา / แก้ว"',
+    target: 'ผู้จั่ว (3 ตา)',
+    description: 'ห้ามพูดคำว่า "ดื่ม", "เมา" หรือ "แก้ว" เผลอหลุดคำไหนดื่มทันที',
     type: 'curse',
-    basePenalty: '1 ช็อต',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/2 เป๊ก',
     durationTurns: 3,
   },
   {
     id: 'curse-5',
     title: 'ห้ามขำห้ามยิ้มเห็นฟัน',
-    description: 'ต้องทำหน้าตายนิ่งสนิท ห้ามหัวเราะหรือยิ้มเห็นฟันเด็ดขาด หลุดยิ้มเมื่อไรโดนจัดทันที',
+    target: 'ผู้จั่ว (3 ตา)',
+    description: 'ทำหน้าตายห้ามหัวเราะหรือยิ้มเห็นฟัน เพื่อนแกล้งได้เต็มที่ หลุดขำดื่ม!',
     type: 'curse',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/4 เป๊ก',
     durationTurns: 3,
   },
   {
     id: 'curse-6',
-    title: 'สุภาพชนสุดเนี๊ยบ',
-    description: 'ทุกประโยคที่พูดต้องลงท้ายด้วย "ครับ" หรือ "ค่ะ" เสมอ เผลอลืมแม้แต่ประโยคเดียวรับบทลงโทษทันที',
+    title: 'ลงท้าย "ครับ / ค่ะ"',
+    target: 'ผู้จั่ว (3 ตา)',
+    description: 'พูดทุกประโยคต้องลงท้ายว่า "ครับ" หรือ "ค่ะ" ลืมเมื่อไรดื่มทันที',
     type: 'curse',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/4 เป๊ก',
     durationTurns: 3,
   },
   {
     id: 'curse-7',
     title: 'ห้ามวางแก้วลงโต๊ะ',
-    description: 'ต้องถือแก้วไว้ในมือตลอดห้ามวางลงบนโต๊ะจนกว่าคำสาปจะหมดอายุ วางเมื่อไรดื่มทันที',
+    target: 'ผู้จั่ว (3 ตา)',
+    description: 'ถือแก้วไว้ในมือห้ามวางบนโต๊ะจนกว่าจะครบ 3 ตา วางเมื่อไรดื่ม!',
     type: 'curse',
-    basePenalty: '1 ช็อต',
+    basePenalty: 'ครึ่งแก้ว',
+    shotPenalty: '3/4 เป๊ก',
     durationTurns: 3,
   },
 
   // ================= 3. การ์ดดวล 1v1 (duel) — 7 ใบ =================
   {
     id: 'duel-1',
-    title: 'เป่ายิ้งฉุบ 2 ใน 3',
-    description: 'เลือกเพื่อนในวง 1 คนมาดวลเป่ายิ้งฉุบ ชนะ 2 ใน 3 รอบ ใครแพ้รับบทลงโทษเต็มๆ ห้ามขอแก้มือ',
+    title: 'เป่ายิ้งฉุบวัดดวง',
+    target: 'เลือกเพื่อน 1 คน',
+    description: 'เป่ายิ้งฉุบกันตาเดียวรู้เรื่อง (หรือ 2 ใน 3) ใครแพ้ดื่ม!',
     type: 'duel',
-    basePenalty: 'หมดแก้ว',
+    basePenalty: 'ครึ่งแก้ว',
+    shotPenalty: '1 เป๊กเต็ม',
   },
   {
     id: 'duel-2',
     title: 'จ้องตาห้ามกะพริบ',
-    description: 'เลือกคู่ดวล 1 คนมาจ้องตากันตรงๆ ห้ามกะพริบตาและห้ามหลุดขำ ใครกะพริบก่อนแพ้ทันที',
+    target: 'เลือกเพื่อน 1 คน',
+    description: 'จ้องตากับเพื่อน 1 คน ใครกะพริบตาหรือหลุดขำก่อนแพ้ทันที',
     type: 'duel',
-    basePenalty: '1 ช็อต',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/2 เป๊ก',
   },
   {
     id: 'duel-3',
     title: 'แข่งชื่อจังหวัด 3 วิ',
-    description: 'เลือกเพื่อน 1 คนมาสลับกันพูดชื่อจังหวัดในไทยห้ามซ้ำ ใครชะงักเกิน 3 วินาทีหรือพูดซ้ำแพ้ทันที',
+    target: 'เลือกเพื่อน 1 คน',
+    description: 'สลับกันพูดชื่อจังหวัดในไทยห้ามซ้ำ ใครคิดช้าเกิน 3 วิแพ้',
     type: 'duel',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '3/4 เป๊ก',
   },
   {
     id: 'duel-4',
-    title: 'ประชันยี่ห้อเครื่องดื่ม',
-    description: 'เลือกคู่ดวล 1 คนมาสลับกันบอกชื่อยี่ห้อเครื่องดื่มแอลกอฮอล์หรือมิกเซอร์ห้ามซ้ำ ชะงักเกิน 3 วิแพ้!',
+    title: 'แข่งชื่อเครื่องดื่ม',
+    target: 'เลือกเพื่อน 1 คน',
+    description: 'สลับกันบอกยี่ห้อเหล้า เบียร์ หรือน้ำอัดลมห้ามซ้ำ ชะงักเกิน 3 วิแพ้!',
     type: 'duel',
-    basePenalty: '1 ช็อต',
+    basePenalty: '2 อึก',
+    shotPenalty: '3/4 เป๊ก',
   },
   {
     id: 'duel-5',
-    title: 'นับ 1-20 ห้ามเสียงชน',
-    description: 'เลือกเพื่อน 1 คนมาช่วยกันนับเลข 1 ถึง 20 แบบไม่ต้องสลับคิว แต่ห้ามพูดพร้อมกัน! ชนกันเมื่อไรดื่มคู่',
+    title: 'นับ 1–10 ห้ามชนกัน',
+    target: 'เลือกเพื่อน 1 คน',
+    description: 'ช่วยกันนับเลข 1 ถึง 10 ห้ามพูดพร้อมกัน! เสียงชนกันเมื่อไรดื่มคู่',
     type: 'duel',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/4 เป๊ก',
   },
   {
     id: 'duel-6',
-    title: 'ดวลทายนิ้วไว',
-    description: 'เลือกเพื่อน 1 คนมาแข่งทายผลรวมนิ้วที่ชูพร้อมกัน (0–10 นิ้ว) ใครทายถูกก่อนรอด อีกคนรับบทลงโทษ',
+    title: 'ชูนิ้วห้ามซ้ำ',
+    target: 'เลือกเพื่อน 1 คน',
+    description: 'นับ 1-2-3 ชูนิ้ว 1–5 พร้อมกัน ถ้าชูเลขเดียวกันดื่มคู่ ต่างกันรอดคู่!',
     type: 'duel',
-    basePenalty: '1 ช็อต',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/4 เป๊ก',
   },
   {
     id: 'duel-7',
-    title: 'ปัดเหรียญวัดดวง',
-    description: 'เลือกเพื่อน 1 คนมาท้าปัดเหรียญหรือโยนหัว-ก้อย ให้คู่แข่งเลือกข้างก่อน ใครทายผิดดื่มทันที',
+    title: 'ทายหัวหรือก้อย',
+    target: 'เลือกเพื่อน 1 คน',
+    description: 'โยนเหรียญหรือทายซ้าย-ขวา ให้เพื่อนเลือกก่อน ใครทายผิดดื่มทันที',
     type: 'duel',
-    basePenalty: 'ครึ่งแก้ว',
+    basePenalty: '2 อึก',
+    shotPenalty: '1/2 เป๊ก',
   },
 
   // ================= 4. การ์ดป่วนวง (chaos) — 6 ใบ =================
   {
     id: 'chaos-1',
-    title: 'คูณสอง (x2 Multiplier)',
-    description: 'บทลงโทษของการ์ดใบถัดไปเบิ้ลเป็น 2 เท่า! เตรียมลุ้นได้เลยว่าใครจะโชคร้ายเปิดใบหน้า',
+    title: 'คูณสอง (×2)',
+    target: 'การ์ดใบถัดไป',
+    description: 'บทลงโทษของการ์ดใบถัดไปเบิ้ลเป็น 2 เท่า! ใครจั่วใบหน้ามีหนาว',
     type: 'chaos',
-    basePenalty: 'บทลงโทษใบถัดไป ×2',
+    basePenalty: 'ใบถัดไปดื่ม ×2',
     effect: 'double_next',
   },
   {
     id: 'chaos-2',
-    title: 'สลับแก้วทั้งวง',
-    description: 'ทุกคนในวงต้องส่งแก้วของตัวเองให้คนฝั่งซ้ายทันที ห้ามแอบรีบซดก่อนส่งเด็ดขาด!',
+    title: 'สลับแก้วฝั่งซ้าย',
+    target: 'ทุกคนในวง',
+    description: 'ทุกคนส่งแก้วของตัวเองให้คนฝั่งซ้ายทันที แล้วจิบเปิดประเดิม',
     type: 'chaos',
-    basePenalty: 'สลับแก้ว + จิบเปิดประเดิม',
+    basePenalty: 'สลับแก้ว + จิบ 1 อึก',
+    shotPenalty: 'ส่งเป๊ก + 1/4 เป๊ก',
     effect: 'swap_drinks',
   },
   {
     id: 'chaos-3',
-    title: 'สะท้อนกลับ (Reverse)',
-    description: 'เก็บสิทธิ์โล่สะท้อนกลับไว้กับตัว! บทลงโทษใบถัดไปที่คุณโดน สามารถโยนให้เพื่อนคนไหนรับแทนก็ได้ทันที',
+    title: 'การ์ดสะท้อนกลับ',
+    target: 'ผู้จั่วเก็บสิทธิ์ไว้ใช้',
+    description: 'เก็บสิทธิ์โล่ไว้โยนบทลงโทษครั้งถัดไปที่คุณโดน ให้เพื่อนคนไหนดื่มแทนก็ได้',
     type: 'chaos',
-    basePenalty: 'สิทธิ์สะท้อนบทลงโทษ 1 ครั้ง',
+    basePenalty: 'โยนให้เพื่อนดื่มแทน 1 ครั้ง',
     effect: 'reverse_shield',
   },
   {
     id: 'chaos-4',
     title: 'แก้วกลาง (King’s Cup)',
-    description: 'ทุกคนในวงเทเครื่องดื่มของตัวเองคนละนิดลงแก้วกลาง แล้วผู้จั่วต้องยกดื่มแก้วกลางนั้นทันที!',
+    target: 'ทุกคนเท · ผู้จั่วดื่ม',
+    description: 'ทุกคนเทเครื่องดื่มลงแก้วกลางคนละนิด แล้วผู้จั่วดื่มแก้วนั้นเลย!',
     type: 'chaos',
-    basePenalty: 'หมดแก้ว',
+    basePenalty: 'ครึ่งแก้ว',
+    shotPenalty: '1 เป๊กเต็ม',
     effect: 'kings_cup',
   },
   {
     id: 'chaos-5',
     title: 'ระเบิดคำสาป',
-    description: 'ถ้าตอนนี้มีคำสาปค้างอยู่ในวง คนที่ติดคำสาปอยู่ทั้งหมดต้องดื่มทันที! แต่ถ้าไม่มีคำสาป ผู้จั่วดื่มเอง',
+    target: 'คนติดคำสาป / ผู้จั่ว',
+    description: 'ถ้ามีคำสาปค้างอยู่ คนติดคำสาปดื่มทันที! ถ้าไม่มี ผู้จั่วดื่มเอง',
     type: 'chaos',
-    basePenalty: '1 ช็อต',
+    basePenalty: 'ครึ่งแก้ว',
+    shotPenalty: '3/4 เป๊ก',
     effect: 'curse_detonate',
   },
   {
     id: 'chaos-6',
-    title: 'เหยื่อร่วมชะตากรรม',
-    description: 'เลือกเพื่อนในวง 1 คนมาผูกชะตาดื่มคู่กันไปอีก 3 ตา! ใครในสองคนนี้โดนดื่ม อีกคนต้องดื่มตามด้วยทุกครั้ง',
+    title: 'เพื่อนร่วมดื่ม 3 ตา',
+    target: 'ผู้จั่ว + เพื่อน 1 คน',
+    description: 'เลือกเพื่อน 1 คนมาผูกคู่ 3 ตา ใครโดนดื่ม อีกคนต้องดื่มตามด้วยทุกครั้ง',
     type: 'chaos',
     basePenalty: 'ดื่มคู่กัน 3 ตา',
     durationTurns: 3,
@@ -353,46 +428,150 @@ export const DEFAULT_BLACKOUT_CARDS: readonly BlackoutCard[] = [
 ];
 
 const PENALTY_SCALE_MAP: Record<string, Record<BlackoutIntensity, string>> = {
+  '1 อึก': {
+    mild: 'จิบเบาๆ',
+    hardcore: '1 อึก',
+    inferno: '2 อึก',
+    shot: '1/4 เป๊ก',
+  },
   '2 อึก': {
     mild: '1 อึก',
     hardcore: '2 อึก',
     inferno: 'ครึ่งแก้ว',
+    shot: '1/2 เป๊ก',
   },
   ครึ่งแก้ว: {
     mild: '1 อึก',
     hardcore: 'ครึ่งแก้ว',
-    inferno: 'หมดแก้ว',
+    inferno: '1 ช็อต / หมดแก้ว',
+    shot: '3/4 เป๊ก',
+  },
+  '1/4 เป๊ก': {
+    mild: '1/4 เป๊ก',
+    hardcore: '1/4 เป๊ก',
+    inferno: '1/2 เป๊ก',
+    shot: '1/4 เป๊ก',
+  },
+  '¼ เป๊ก': {
+    mild: '1/4 เป๊ก',
+    hardcore: '1/4 เป๊ก',
+    inferno: '1/2 เป๊ก',
+    shot: '1/4 เป๊ก',
+  },
+  '1/2 เป๊ก': {
+    mild: '1/4 เป๊ก',
+    hardcore: '1/2 เป๊ก',
+    inferno: '1 เป๊กเต็ม',
+    shot: '1/2 เป๊ก',
+  },
+  '½ เป๊ก': {
+    mild: '1/4 เป๊ก',
+    hardcore: '1/2 เป๊ก',
+    inferno: '1 เป๊กเต็ม',
+    shot: '1/2 เป๊ก',
+  },
+  '3/4 เป๊ก': {
+    mild: '1/2 เป๊ก',
+    hardcore: '3/4 เป๊ก',
+    inferno: '1 เป๊กเต็ม',
+    shot: '3/4 เป๊ก',
+  },
+  '¾ เป๊ก': {
+    mild: '1/2 เป๊ก',
+    hardcore: '3/4 เป๊ก',
+    inferno: '1 เป๊กเต็ม',
+    shot: '3/4 เป๊ก',
+  },
+  '1 เป๊กเต็ม': {
+    mild: '1/2 เป๊ก',
+    hardcore: '1 เป๊กเต็ม',
+    inferno: '2 เป๊กเต็ม',
+    shot: '1 เป๊กเต็ม',
   },
   '1 ช็อต': {
-    mild: 'ครึ่งช็อต',
+    mild: '1/2 เป๊ก',
     hardcore: '1 ช็อต',
     inferno: '2 ช็อต',
+    shot: '1 เป๊กเต็ม',
   },
   หมดแก้ว: {
     mild: 'ครึ่งแก้ว',
     hardcore: 'หมดแก้ว',
     inferno: 'หมดแก้ว + 1 ช็อต',
+    shot: '1 เป๊กเต็ม',
   },
-  'สลับแก้ว + จิบเปิดประเดิม': {
-    mild: 'สลับแก้ว + 1 อึก',
-    hardcore: 'สลับแก้ว + 2 อึก',
+  'สลับแก้ว + จิบ 1 อึก': {
+    mild: 'สลับแก้ว + จิบเบาๆ',
+    hardcore: 'สลับแก้ว + 1 อึก',
     inferno: 'สลับแก้ว + ครึ่งแก้ว',
+    shot: 'ส่งเป๊ก + 1/4 เป๊ก',
   },
 };
 
 const DOUBLED_PENALTY_MAP: Record<string, string> = {
+  'จิบเบาๆ': '1 อึก (×2)',
   '1 อึก': '2 อึก (×2)',
   '2 อึก': '4 อึก / ครึ่งแก้ว (×2)',
+  '1/4 เป๊ก': '1/2 เป๊ก (×2)',
+  '1/2 เป๊ก': '1 เป๊กเต็ม! (×2)',
+  '3/4 เป๊ก': '1 เป๊กครึ่ง! (×2)',
+  '1 เป๊กเต็ม': '2 เป๊กเต็ม! (×2)',
+  '2 เป๊กเต็ม': '4 เป๊กเต็ม! (×2)',
   ครึ่งช็อต: '1 ช็อตเต็ม (×2)',
   ครึ่งแก้ว: '1 แก้วเต็ม! (×2)',
   '1 ช็อต': '2 ช็อตติด! (×2)',
+  '1 ช็อต / หมดแก้ว': '2 ช็อต หรือหมดแก้ว! (×2)',
   '2 ช็อต': '4 ช็อต หรือหมดแก้ว! (×2)',
   หมดแก้ว: 'หมดแก้ว × 2! (×2)',
   'หมดแก้ว + 1 ช็อต': 'หมดแก้ว × 2 + 2 ช็อต! (×2)',
+  'สลับแก้ว + จิบเบาๆ': 'สลับแก้ว + 1 อึก (×2)',
   'สลับแก้ว + 1 อึก': 'สลับแก้ว + 2 อึก (×2)',
-  'สลับแก้ว + 2 อึก': 'สลับแก้ว + ครึ่งแก้ว (×2)',
   'สลับแก้ว + ครึ่งแก้ว': 'สลับแก้ว + หมดแก้ว! (×2)',
+  'ส่งเป๊ก + 1/4 เป๊ก': 'ส่งเป๊ก + 1/2 เป๊ก (×2)',
+  'ส่งเป๊ก + 1/2 เป๊ก': 'ส่งเป๊ก + 1 เป๊กเต็ม! (×2)',
 };
+
+const SHOT_CARD_COPY_OVERRIDES: Record<
+  string,
+  { title: string; target?: string; description: string }
+> = {
+  'inst-1': {
+    title: 'ใครรอดนานสุดโดน',
+    target: 'คนที่ไม่ได้ยกนานสุด',
+    description: 'ใครที่ยังไม่ได้ยกเป๊กมานานที่สุดในวงตอนนี้ รินแล้วยกเลย!',
+  },
+  'curse-7': {
+    title: 'ถือเป๊กติดมือ',
+    target: 'ผู้จั่ว (3 ตา)',
+    description: 'ถือแก้วเป๊กหรือแก้วน้ำตามไว้ในมือห้ามวางบนโต๊ะจนครบ 3 ตา วางเมื่อไรโดน!',
+  },
+  'chaos-2': {
+    title: 'ส่งเป๊กฝั่งซ้าย',
+    target: 'ทุกคนในวง',
+    description: 'รินเป๊กแล้วส่งให้คนฝั่งซ้ายยกดื่มพร้อมกันทั้งวง!',
+  },
+  'chaos-4': {
+    title: 'เป๊กกลางมรณะ',
+    target: 'ทุกคนริน · ผู้จั่วดื่ม',
+    description: 'เพื่อนช่วยกันรินรวมลงแก้วช็อตให้เต็ม 1 เป๊ก แล้วผู้จั่วยกให้เกลี้ยง!',
+  },
+};
+
+/** Returns card title/target/description adapted for the current mode (e.g. shot glass wording) */
+export function resolveCardCopy(
+  card: Pick<BlackoutCard, 'id' | 'title' | 'target' | 'description'>,
+  intensity: BlackoutIntensity,
+): { title: string; target?: string; description: string } {
+  if (intensity === 'shot') {
+    const override = SHOT_CARD_COPY_OVERRIDES[card.id];
+    if (override) return override;
+  }
+  return {
+    title: card.title,
+    target: card.target,
+    description: card.description,
+  };
+}
 
 const NON_SCALABLE_EFFECTS = new Set<BlackoutChaosEffect>([
   'double_next',
@@ -405,27 +584,28 @@ const NON_SCALABLE_EFFECTS = new Set<BlackoutChaosEffect>([
  * and whether the x2 multiplier from a previous chaos card applies to this draw.
  */
 export function resolveCardPenalty(
-  card: Pick<BlackoutCard, 'basePenalty' | 'effect'>,
+  card: Pick<BlackoutCard, 'basePenalty' | 'shotPenalty' | 'effect'>,
   intensity: BlackoutIntensity,
   multiplier: 1 | 2 = 1,
 ): string {
-  const raw = card.basePenalty.trim() || '1 ช็อต';
+  const raw = card.basePenalty.trim() || '2 อึก';
 
   if (card.effect && NON_SCALABLE_EFFECTS.has(card.effect)) {
     if (multiplier === 2 && card.effect === 'double_next') {
-      return 'คูณสองต่อเนื่อง! บทลงโทษใบหน้า ×2';
+      return 'คูณสองต่อเนื่อง! ใบถัดไปดื่ม ×2';
     }
     return raw;
   }
 
-  const mapped = PENALTY_SCALE_MAP[raw]?.[intensity];
   const scaled =
-    mapped ??
-    (intensity === 'mild'
-      ? `${raw} (ลดครึ่งหนึ่ง)`
-      : intensity === 'inferno'
-        ? `${raw} + เพิ่มอีก 1 ช็อต`
-        : raw);
+    intensity === 'shot' && card.shotPenalty?.trim()
+      ? card.shotPenalty.trim()
+      : (PENALTY_SCALE_MAP[raw]?.[intensity] ??
+        (intensity === 'mild'
+          ? `${raw} (ลดครึ่งหนึ่ง)`
+          : intensity === 'inferno'
+            ? `${raw} + เพิ่มอีก 1 อึก`
+            : raw));
 
   if (multiplier === 2) {
     return DOUBLED_PENALTY_MAP[scaled] ?? `${scaled} (×2 เท่า!)`;

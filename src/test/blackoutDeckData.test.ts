@@ -3,6 +3,7 @@ import {
   advanceActiveCurses,
   buildShuffledDeckIds,
   DEFAULT_BLACKOUT_CARDS,
+  resolveCardCopy,
   resolveCardPenalty,
   type ActiveCurseEffect,
   type BlackoutCard,
@@ -47,7 +48,7 @@ describe('Blackout Deck Data', () => {
 
   it('scales penalties across mild, hardcore, inferno, and x2 multiplier', () => {
     const shotCard = { basePenalty: '1 ช็อต' };
-    expect(resolveCardPenalty(shotCard, 'mild', 1)).toBe('ครึ่งช็อต');
+    expect(resolveCardPenalty(shotCard, 'mild', 1)).toBe('1/2 เป๊ก');
     expect(resolveCardPenalty(shotCard, 'hardcore', 1)).toBe('1 ช็อต');
     expect(resolveCardPenalty(shotCard, 'inferno', 1)).toBe('2 ช็อต');
     expect(resolveCardPenalty(shotCard, 'hardcore', 2)).toContain('×2');
@@ -55,12 +56,44 @@ describe('Blackout Deck Data', () => {
     const halfGlassCard = { basePenalty: 'ครึ่งแก้ว' };
     expect(resolveCardPenalty(halfGlassCard, 'mild', 1)).toBe('1 อึก');
     expect(resolveCardPenalty(halfGlassCard, 'hardcore', 1)).toBe('ครึ่งแก้ว');
-    expect(resolveCardPenalty(halfGlassCard, 'inferno', 1)).toBe('หมดแก้ว');
+    expect(resolveCardPenalty(halfGlassCard, 'inferno', 1)).toBe('1 ช็อต / หมดแก้ว');
     expect(resolveCardPenalty(halfGlassCard, 'hardcore', 2)).toBe('1 แก้วเต็ม! (×2)');
+
+    const twoSipsCard = { basePenalty: '2 อึก' };
+    expect(resolveCardPenalty(twoSipsCard, 'mild', 1)).toBe('1 อึก');
+    expect(resolveCardPenalty(twoSipsCard, 'hardcore', 1)).toBe('2 อึก');
+    expect(resolveCardPenalty(twoSipsCard, 'inferno', 1)).toBe('ครึ่งแก้ว');
 
     const customTextCard = { basePenalty: 'วิดพื้น 10 ที' };
     expect(resolveCardPenalty(customTextCard, 'hardcore', 1)).toBe('วิดพื้น 10 ที');
     expect(resolveCardPenalty(customTextCard, 'hardcore', 2)).toBe('วิดพื้น 10 ที (×2 เท่า!)');
+  });
+
+  it('supports 1/4, 1/2, 3/4, and 1 เป๊กเต็ม base shot penalties and doubles properly on x2', () => {
+    expect(resolveCardPenalty({ basePenalty: '1/4 เป๊ก' }, 'shot', 1)).toBe('1/4 เป๊ก');
+    expect(resolveCardPenalty({ basePenalty: '1/4 เป๊ก' }, 'shot', 2)).toBe('1/2 เป๊ก (×2)');
+    expect(resolveCardPenalty({ basePenalty: '1/2 เป๊ก' }, 'shot', 1)).toBe('1/2 เป๊ก');
+    expect(resolveCardPenalty({ basePenalty: '1/2 เป๊ก' }, 'shot', 2)).toBe('1 เป๊กเต็ม! (×2)');
+    expect(resolveCardPenalty({ basePenalty: '3/4 เป๊ก' }, 'shot', 1)).toBe('3/4 เป๊ก');
+    expect(resolveCardPenalty({ basePenalty: '3/4 เป๊ก' }, 'shot', 2)).toBe('1 เป๊กครึ่ง! (×2)');
+    expect(resolveCardPenalty({ basePenalty: '1 เป๊กเต็ม' }, 'shot', 1)).toBe('1 เป๊กเต็ม');
+    expect(resolveCardPenalty({ basePenalty: '1 เป๊กเต็ม' }, 'shot', 2)).toBe('2 เป๊กเต็ม! (×2)');
+    expect(resolveCardPenalty({ basePenalty: 'หมดแก้ว' }, 'shot', 1)).toBe('1 เป๊กเต็ม');
+    expect(resolveCardPenalty({ basePenalty: 'หมดแก้ว' }, 'shot', 2)).toBe('2 เป๊กเต็ม! (×2)');
+
+    // Default deck includes all 4 shot levels (1/4, 1/2, 3/4, 1 เป๊กเต็ม) with max base 1 เป๊กเต็ม
+    const shotLevels = new Set(
+      DEFAULT_BLACKOUT_CARDS.map((c) => c.shotPenalty).filter(Boolean),
+    );
+    expect(shotLevels.has('1/4 เป๊ก')).toBe(true);
+    expect(shotLevels.has('1/2 เป๊ก')).toBe(true);
+    expect(shotLevels.has('3/4 เป๊ก')).toBe(true);
+    expect(shotLevels.has('1 เป๊กเต็ม')).toBe(true);
+
+    // Glass-specific card copy adapts naturally for shot circles
+    const inst1 = DEFAULT_BLACKOUT_CARDS.find((c) => c.id === 'inst-1')!;
+    expect(resolveCardCopy(inst1, 'hardcore').title).toBe('แก้วเต็มสุดรับไป');
+    expect(resolveCardCopy(inst1, 'shot').title).toBe('ใครรอดนานสุดโดน');
   });
 
   it('builds a shuffled deck respecting custom cards and disabled cards', () => {

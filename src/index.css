@@ -250,11 +250,11 @@
 }
 
 .animate-blackout-flip {
-  animation: blackout-card-flip 0.68s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation: blackout-card-flip 0.46s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 }
 
 .animate-blackout-face-reveal {
-  animation: blackout-face-reveal 0.68s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation: blackout-face-reveal 0.46s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 }
 
 .animate-blackout-glow-pulse {

@@ -2,17 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Flame,
+  HelpCircle,
   History,
   Layers,
   Link2,
   Plus,
   RotateCcw,
   Shield,
-  ShieldCheck,
   Shuffle,
+  SkipForward,
   Skull,
-  Sparkles,
   Swords,
+  Target,
   Trash2,
   Users,
   Volume2,
@@ -27,11 +28,28 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
+import {
   advanceActiveCurses,
   buildShuffledDeckIds,
   CARD_TYPE_META,
   DEFAULT_BLACKOUT_CARDS,
   INTENSITY_LEVELS,
+  resolveCardCopy,
   resolveCardPenalty,
   type ActiveCurseEffect,
   type BlackoutCard,
@@ -88,10 +106,11 @@ interface BlackoutGameState {
 }
 
 const STORAGE_KEY = 'dd_blackout_deck_state_v1';
+const FLIP_DURATION_MS = 460;
 const MAX_PLAYERS = 12;
 const MAX_HISTORY = 60;
 const VALID_CARD_TYPES = new Set<BlackoutCardType>(['instant', 'curse', 'duel', 'chaos']);
-const VALID_INTENSITIES = new Set<BlackoutIntensity>(['mild', 'hardcore', 'inferno']);
+const VALID_INTENSITIES = new Set<BlackoutIntensity>(['mild', 'hardcore', 'inferno', 'shot']);
 
 const CARD_THEME: Record<
   BlackoutCardType,
@@ -102,12 +121,12 @@ const CARD_THEME: Record<
     cardShadow: string;
     dramaticShadow: string;
     badge: string;
+    targetPill: string;
     emblem: string;
     penaltyBox: string;
     penaltyLabel: string;
     ambientGlow: string;
     historyIcon: string;
-    countPill: string;
   }
 > = {
   instant: {
@@ -117,12 +136,12 @@ const CARD_THEME: Record<
     cardShadow: '0 22px 50px -14px rgba(245, 158, 11, 0.32)',
     dramaticShadow: '0 0 42px -6px rgba(245, 158, 11, 0.5)',
     badge: 'border-amber-400/40 bg-amber-500/20 text-amber-200',
+    targetPill: 'border-amber-400/25 bg-amber-500/10 text-amber-200',
     emblem: 'bg-amber-500/20 text-amber-300 ring-amber-400/40',
-    penaltyBox: 'border-amber-400/30 bg-amber-500/12',
+    penaltyBox: 'border-amber-400/35 bg-amber-500/15',
     penaltyLabel: 'text-amber-200/80',
     ambientGlow: 'bg-amber-500/15',
     historyIcon: 'bg-amber-500/15 text-amber-300 ring-amber-400/25',
-    countPill: 'border-amber-400/25 bg-amber-500/10 text-amber-200',
   },
   curse: {
     Icon: Skull,
@@ -131,12 +150,12 @@ const CARD_THEME: Record<
     cardShadow: '0 22px 52px -12px rgba(139, 92, 246, 0.42)',
     dramaticShadow: '0 0 50px -4px rgba(167, 139, 250, 0.65)',
     badge: 'border-violet-400/45 bg-violet-500/20 text-violet-200',
+    targetPill: 'border-violet-400/30 bg-violet-500/15 text-violet-200',
     emblem: 'bg-violet-500/20 text-violet-300 ring-violet-400/45',
     penaltyBox: 'border-violet-400/35 bg-violet-500/15',
     penaltyLabel: 'text-violet-200/85',
     ambientGlow: 'bg-violet-500/20',
     historyIcon: 'bg-violet-500/15 text-violet-300 ring-violet-400/25',
-    countPill: 'border-violet-400/25 bg-violet-500/10 text-violet-200',
   },
   duel: {
     Icon: Swords,
@@ -145,12 +164,12 @@ const CARD_THEME: Record<
     cardShadow: '0 22px 50px -14px rgba(6, 182, 212, 0.35)',
     dramaticShadow: '0 0 42px -6px rgba(34, 211, 238, 0.5)',
     badge: 'border-cyan-400/40 bg-cyan-500/20 text-cyan-200',
+    targetPill: 'border-cyan-400/25 bg-cyan-500/10 text-cyan-200',
     emblem: 'bg-cyan-500/20 text-cyan-300 ring-cyan-400/40',
-    penaltyBox: 'border-cyan-400/30 bg-cyan-500/12',
+    penaltyBox: 'border-cyan-400/35 bg-cyan-500/15',
     penaltyLabel: 'text-cyan-200/80',
     ambientGlow: 'bg-cyan-500/15',
     historyIcon: 'bg-cyan-500/15 text-cyan-300 ring-cyan-400/25',
-    countPill: 'border-cyan-400/25 bg-cyan-500/10 text-cyan-200',
   },
   chaos: {
     Icon: Flame,
@@ -159,12 +178,12 @@ const CARD_THEME: Record<
     cardShadow: '0 24px 56px -12px rgba(239, 68, 68, 0.48)',
     dramaticShadow: '0 0 56px -4px rgba(239, 68, 68, 0.72)',
     badge: 'border-red-400/50 bg-red-500/25 text-red-100',
+    targetPill: 'border-red-400/35 bg-red-500/15 text-red-200',
     emblem: 'bg-red-500/25 text-red-300 ring-red-400/50',
     penaltyBox: 'border-red-400/40 bg-red-500/15',
     penaltyLabel: 'text-red-200/85',
     ambientGlow: 'bg-red-500/22',
     historyIcon: 'bg-red-500/15 text-red-300 ring-red-400/30',
-    countPill: 'border-red-400/30 bg-red-500/12 text-red-200',
   },
 };
 
@@ -370,13 +389,13 @@ const BlackoutDeckStack = ({
     {!disabled && remaining > 2 && (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-[380px] w-[268px] translate-x-2.5 translate-y-2.5 rotate-[2.5deg] rounded-2xl border border-red-500/15 bg-[#190a0e]/75 sm:h-[420px] sm:w-[300px]"
+        className="pointer-events-none absolute h-[360px] w-[272px] translate-x-2.5 translate-y-2.5 rotate-[2.5deg] rounded-2xl border border-red-500/15 bg-[#190a0e]/75 sm:h-[400px] sm:w-[308px]"
       />
     )}
     {!disabled && remaining > 1 && (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-[380px] w-[268px] -translate-x-1.5 translate-y-1.5 -rotate-[1.8deg] rounded-2xl border border-red-400/20 bg-[#200c11]/85 sm:h-[420px] sm:w-[300px]"
+        className="pointer-events-none absolute h-[360px] w-[272px] -translate-x-1.5 translate-y-1.5 -rotate-[1.8deg] rounded-2xl border border-red-400/20 bg-[#200c11]/85 sm:h-[400px] sm:w-[308px]"
       />
     )}
 
@@ -385,7 +404,7 @@ const BlackoutDeckStack = ({
       onClick={onClick}
       disabled={disabled}
       aria-label="แตะกองไพ่เพื่อจั่วการ์ดสายแข็ง"
-      className={`group relative h-[380px] w-[268px] overflow-hidden rounded-2xl border bg-gradient-to-br from-[#2a0c12] via-[#170a0e] to-[#0b0709] transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-red-400 sm:h-[420px] sm:w-[300px] ${
+      className={`group relative h-[360px] w-[272px] overflow-hidden rounded-2xl border bg-gradient-to-br from-[#2a0c12] via-[#170a0e] to-[#0b0709] transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-red-400 sm:h-[400px] sm:w-[308px] ${
         nextMultiplier === 2
           ? 'border-red-400/70 shadow-[0_20px_50px_-10px_rgba(239,68,68,0.55)]'
           : 'border-red-500/30 shadow-[0_22px_48px_-14px_rgba(0,0,0,0.75)]'
@@ -395,7 +414,6 @@ const BlackoutDeckStack = ({
           : 'cursor-pointer hover:-translate-y-1.5 hover:border-red-400/60 active:scale-[0.98] animate-float'
       }`}
     >
-      {/* Lattice pattern */}
       <div
         className="absolute inset-0 opacity-20"
         style={{
@@ -404,20 +422,16 @@ const BlackoutDeckStack = ({
         }}
       />
       <div className="absolute inset-3 rounded-xl border border-red-400/25 transition-colors duration-300 group-hover:border-red-400/50" />
-      <div className="absolute inset-4 rounded-lg border border-white/[0.06]" />
 
       <div className="relative z-10 flex h-full flex-col items-center justify-center gap-4 px-5 text-center">
-        <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-red-500/25 to-orange-500/20 text-red-300 ring-1 ring-red-400/45 shadow-[0_0_28px_-4px_rgba(239,68,68,0.5)] transition-transform duration-300 group-hover:scale-110">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-red-500/25 to-orange-500/20 text-red-300 ring-1 ring-red-400/45 shadow-[0_0_28px_-4px_rgba(239,68,68,0.5)] transition-transform duration-300 group-hover:scale-110">
           <Flame className="h-8 w-8" strokeWidth={1.8} />
         </div>
 
         <div>
-          <p className="font-display text-[11px] font-bold tracking-[0.22em] text-red-300/80 uppercase">
-            Blackout Deck
-          </p>
-          <p className="mt-1 text-xl font-bold text-foreground">แตะเพื่อจั่วการ์ด</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            โหมดเมาไม่กลับบ้าน · เปิดวัดใจทีละใบ
+          <p className="text-xl font-bold text-foreground">แตะเพื่อจั่วการ์ด</p>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            เปิดทีละใบ อ่านแล้วทำตามคำสั่งได้เลย
           </p>
         </div>
 
@@ -429,7 +443,7 @@ const BlackoutDeckStack = ({
   </div>
 );
 
-/** 3D Flipping Blackout Card Visual */
+/** 3D Flipping Blackout Card Visual — clean, large typography, instant readability */
 const BlackoutCardStageVisual = ({
   draw,
   intensity,
@@ -449,6 +463,7 @@ const BlackoutCardStageVisual = ({
   const meta = CARD_TYPE_META[card.type];
   const theme = CARD_THEME[card.type];
   const TypeIcon = theme.Icon;
+  const copy = resolveCardCopy(card, intensity);
   const resolvedPenalty = resolveCardPenalty(card, intensity, multiplier);
 
   return (
@@ -458,10 +473,10 @@ const BlackoutCardStageVisual = ({
       disabled={disabled}
       aria-label={
         disabled
-          ? `การ์ด ${card.title}`
-          : `การ์ด ${card.title} แตะเพื่อจั่วใบถัดไป`
+          ? `การ์ด ${copy.title}`
+          : `การ์ด ${copy.title} แตะเพื่อจั่วใบถัดไป`
       }
-      className={`relative h-[396px] w-[280px] rounded-2xl text-left transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-red-400 sm:h-[436px] sm:w-[316px] ${
+      className={`relative h-[372px] w-[284px] rounded-2xl text-left transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-red-400 sm:h-[410px] sm:w-[324px] ${
         disabled ? 'cursor-default' : 'cursor-pointer hover:scale-[1.015] active:scale-[0.985]'
       }`}
       style={{ perspective: '1150px' }}
@@ -488,10 +503,7 @@ const BlackoutCardStageVisual = ({
             } as React.CSSProperties
           }
         >
-          {/* Decorative inner frame */}
           <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-white/[0.08]" />
-
-          {/* Subtle top radial aura */}
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute -top-16 left-1/2 h-44 w-44 -translate-x-1/2 rounded-full blur-3xl ${theme.ambientGlow} ${
@@ -510,10 +522,10 @@ const BlackoutCardStageVisual = ({
               } as React.CSSProperties
             }
           >
-            {/* Top Row: Type Pill + Badges */}
+            {/* Top Row: Type Pill + x2 / Custom Badge */}
             <div className="flex items-center justify-between gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold tracking-wide ${theme.badge}`}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${theme.badge}`}
               >
                 <TypeIcon className="h-3.5 w-3.5" />
                 <span>{meta.label}</span>
@@ -523,73 +535,70 @@ const BlackoutCardStageVisual = ({
               </span>
 
               {multiplier === 2 ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-red-400/60 bg-gradient-to-r from-red-600/80 to-orange-500/80 px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-sm">
+                <span className="inline-flex items-center gap-1 rounded-full border border-red-400/60 bg-gradient-to-r from-red-600/85 to-orange-500/85 px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-sm">
                   <Zap className="h-3 w-3" />
                   <span>×2 เท่า!</span>
                 </span>
+              ) : playerName ? (
+                <span className="max-w-[125px] truncate rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-foreground/90">
+                  {playerName}
+                </span>
               ) : card.isCustom ? (
                 <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                  การ์ดวงเรา
+                  สร้างเอง
                 </span>
-              ) : (
-                <span className="font-display text-[10px] font-semibold tracking-widest text-white/35 uppercase">
-                  Blackout
-                </span>
-              )}
+              ) : null}
             </div>
 
-            {/* Center Content */}
-            <div className="my-auto flex flex-col items-center py-3 text-center">
+            {/* Center Content: Target + Big Headline + 1-line Rule */}
+            <div className="my-auto flex flex-col items-center py-2 text-center">
               <div
-                className={`mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl ring-1 ${theme.emblem}`}
+                className={`mb-3 flex h-12 w-12 items-center justify-center rounded-2xl ring-1 ${theme.emblem}`}
               >
-                <TypeIcon className="h-7 w-7" strokeWidth={1.8} />
+                <TypeIcon className="h-6 w-6" strokeWidth={1.9} />
               </div>
 
+              {copy.target && (
+                <span
+                  className={`mb-2 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${theme.targetPill}`}
+                >
+                  <Target className="h-3 w-3 shrink-0" />
+                  <span>{copy.target}</span>
+                </span>
+              )}
+
               <h2 className="text-xl font-bold leading-snug tracking-tight text-foreground sm:text-2xl">
-                {card.title}
+                {copy.title}
               </h2>
 
-              <p className="mt-2.5 text-xs leading-relaxed text-foreground/85 sm:text-sm">
-                {card.description}
+              <p className="mt-2.5 text-sm leading-relaxed text-foreground/85 sm:text-[15px]">
+                {copy.description}
               </p>
 
-              {/* Dynamic chaos effect readout for Curse Detonate */}
+              {/* Dynamic chaos readout for Curse Detonate */}
               {card.effect === 'curse_detonate' && detonationSummary && (
-                <div className="mt-3 w-full rounded-xl border border-red-400/35 bg-black/35 px-3 py-2 text-center text-[11px]">
+                <div className="mt-3 w-full rounded-xl border border-red-400/35 bg-black/35 px-3 py-2 text-center text-xs font-semibold">
                   {detonationSummary.hitCount > 0 ? (
-                    <p className="font-semibold text-red-200">
-                      💥 มีคำสาปค้างอยู่ {detonationSummary.hitCount} รายการ — คนติดคำสาปดื่มทันที!
+                    <p className="text-red-200">
+                      💥 มีคำสาปค้าง {detonationSummary.hitCount} รายการ — คนติดคำสาปดื่มทันที!
                     </p>
                   ) : (
-                    <p className="font-semibold text-amber-200">
-                      💥 ไม่มีคำสาปค้างอยู่ — {playerName ? `${playerName} โดนเองเต็มๆ!` : 'ผู้จั่วโดนเองเต็มๆ!'}
+                    <p className="text-amber-200">
+                      💥 ไม่มีคำสาปค้าง — {playerName ? `${playerName} ดื่มเอง!` : 'ผู้จั่วดื่มเอง!'}
                     </p>
                   )}
                 </div>
               )}
             </div>
 
-            {/* Bottom Penalty Banner */}
-            <div className="space-y-2">
-              <div className={`rounded-xl border px-3.5 py-2.5 text-center backdrop-blur-sm ${theme.penaltyBox}`}>
-                <p className={`text-[10px] font-semibold tracking-wider uppercase ${theme.penaltyLabel}`}>
-                  {multiplier === 2 ? '🔥 บทลงโทษรอบนี้ (คูณสอง!)' : 'บทลงโทษรอบนี้'}
-                </p>
-                <p className="mt-0.5 text-base font-bold leading-snug text-foreground sm:text-lg">
-                  {resolvedPenalty}
-                </p>
-              </div>
-
-              {playerName && (
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
-                  <Users className="h-3 w-3 text-red-300" />
-                  <span>ผู้จั่วใบนี้:</span>
-                  <span className="max-w-[160px] truncate font-semibold text-foreground">
-                    {playerName}
-                  </span>
-                </div>
-              )}
+            {/* Bottom Penalty Box */}
+            <div className={`rounded-xl border px-3.5 py-3 text-center backdrop-blur-sm ${theme.penaltyBox}`}>
+              <p className={`text-[11px] font-semibold ${theme.penaltyLabel}`}>
+                {multiplier === 2 ? '🔥 บทลงโทษรอบนี้ (คูณสอง!)' : 'บทลงโทษรอบนี้'}
+              </p>
+              <p className="mt-0.5 text-lg font-extrabold leading-snug text-foreground sm:text-xl">
+                {resolvedPenalty}
+              </p>
             </div>
           </div>
         </div>
@@ -684,21 +693,6 @@ const BlackoutDeckGame = () => {
   const progressPercent =
     totalEnabledCards > 0 ? Math.min(100, (remainingCount / totalEnabledCards) * 100) : 0;
 
-  // Remaining cards breakdown by type
-  const remainingByType = useMemo(() => {
-    const counts: Record<BlackoutCardType, number> = {
-      instant: 0,
-      curse: 0,
-      duel: 0,
-      chaos: 0,
-    };
-    for (const id of state.deckIds) {
-      const card = allCardsMap.get(id);
-      if (card) counts[card.type]++;
-    }
-    return counts;
-  }, [state.deckIds, allCardsMap]);
-
   const activePlayer =
     state.playersEnabled && state.players.length > 0
       ? state.players[state.currentTurnIndex % state.players.length]
@@ -713,15 +707,34 @@ const BlackoutDeckGame = () => {
     requestAnimationFrame(() => {
       setIsShaking(true);
       setDramaticGlow(true);
-      shakeTimerRef.current = setTimeout(() => setIsShaking(false), 520);
-      glowTimerRef.current = setTimeout(() => setDramaticGlow(false), 1800);
+      shakeTimerRef.current = setTimeout(() => setIsShaking(false), 480);
+      glowTimerRef.current = setTimeout(() => setDramaticGlow(false), 1500);
     });
   }, []);
+
+  const triggerFlipEffects = useCallback(
+    (cardType: BlackoutCardType, soundEnabled: boolean) => {
+      if (soundEnabled) {
+        playBlackoutCardSound(cardType);
+      }
+
+      if (cardType === 'curse' || cardType === 'chaos') {
+        triggerBlackoutVibration(cardType);
+        triggerShakeAndGlow();
+      } else {
+        setDramaticGlow(false);
+      }
+
+      if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
+      setIsFlipping(true);
+      flipTimerRef.current = setTimeout(() => setIsFlipping(false), FLIP_DURATION_MS);
+    },
+    [triggerShakeAndGlow],
+  );
 
   const handleDrawCard = useCallback(() => {
     if (isFlipping || state.deckIds.length === 0) return;
 
-    // Pick first resolvable card from top of deck
     let pickedIndex = -1;
     let pickedCard: BlackoutCard | undefined;
     for (let i = 0; i < state.deckIds.length; i++) {
@@ -738,7 +751,7 @@ const BlackoutDeckGame = () => {
     const drawId = `${Date.now()}-${state.drawCount + 1}`;
     const drawerName = activePlayer;
 
-    // 1. Advance active curses / soul links countdown by 1 turn
+    // 1. Advance existing curses / soul links countdown by 1 turn
     const { remaining: decrementedEffects } = advanceActiveCurses(state.activeCurses);
 
     // 2. Apply pending x2 multiplier to this card and compute next turn's multiplier
@@ -746,14 +759,15 @@ const BlackoutDeckGame = () => {
     const nextMultiplierAfter: 1 | 2 = pickedCard.effect === 'double_next' ? 2 : 1;
 
     // 3. Add newly triggered curses / soul link / reverse shield
+    const cardCopy = resolveCardCopy(pickedCard, state.intensity);
     const nextActiveCurses = [...decrementedEffects];
     if (pickedCard.type === 'curse') {
       const turns = pickedCard.durationTurns ?? 3;
       nextActiveCurses.unshift({
         instanceId: `curse-${drawId}`,
         cardId: pickedCard.id,
-        title: pickedCard.title,
-        description: pickedCard.description,
+        title: cardCopy.title,
+        description: cardCopy.description,
         kind: 'curse',
         remainingTurns: turns,
         totalTurns: turns,
@@ -764,8 +778,8 @@ const BlackoutDeckGame = () => {
       nextActiveCurses.unshift({
         instanceId: `link-${drawId}`,
         cardId: pickedCard.id,
-        title: pickedCard.title,
-        description: pickedCard.description,
+        title: cardCopy.title,
+        description: cardCopy.description,
         kind: 'soul_link',
         remainingTurns: turns,
         totalTurns: turns,
@@ -794,30 +808,15 @@ const BlackoutDeckGame = () => {
       };
     }
 
-    // 5. Audio, Haptics & Animations
-    if (state.soundEnabled) {
-      playBlackoutCardSound(pickedCard.type);
-    }
+    triggerFlipEffects(pickedCard.type, state.soundEnabled);
 
-    if (pickedCard.type === 'curse' || pickedCard.type === 'chaos') {
-      triggerBlackoutVibration(pickedCard.type);
-      triggerShakeAndGlow();
-    } else {
-      setDramaticGlow(false);
-    }
-
-    if (flipTimerRef.current) clearTimeout(flipTimerRef.current);
-    setIsFlipping(true);
-    flipTimerRef.current = setTimeout(() => setIsFlipping(false), 680);
-
-    // 6. History snapshot
     const penaltyText = resolveCardPenalty(pickedCard, state.intensity, appliedMultiplier);
     const historyEntry: BlackoutHistoryItem = {
       drawId,
       drawNumber: state.drawCount + 1,
       cardId: pickedCard.id,
-      title: pickedCard.title,
-      description: pickedCard.description,
+      title: cardCopy.title,
+      description: cardCopy.description,
       type: pickedCard.type,
       penaltyText,
       multiplier: appliedMultiplier,
@@ -845,7 +844,127 @@ const BlackoutDeckGame = () => {
       drawCount: prev.drawCount + 1,
       history: [historyEntry, ...prev.history].slice(0, MAX_HISTORY),
     }));
-  }, [isFlipping, state, allCardsMap, activePlayer, triggerShakeAndGlow]);
+  }, [isFlipping, state, allCardsMap, activePlayer, triggerFlipEffects]);
+
+  /**
+   * Skip the current card cleanly if it doesn't fit the circle (e.g. nobody matches the rule):
+   * - Reverts any curse/shield/x2 spawned by the skipped card
+   * - Puts the skipped card at the bottom of the deck and flips the next card without extra turn countdown
+   */
+  const handleSkipCurrentCard = useCallback(() => {
+    if (isFlipping || !state.currentDraw || state.deckIds.length === 0) return;
+
+    let pickedIndex = -1;
+    let replacementCard: BlackoutCard | undefined;
+    for (let i = 0; i < state.deckIds.length; i++) {
+      const candidate = allCardsMap.get(state.deckIds[i]);
+      if (candidate) {
+        pickedIndex = i;
+        replacementCard = candidate;
+        break;
+      }
+    }
+    if (!replacementCard || pickedIndex === -1) return;
+
+    const skipped = state.currentDraw;
+    const drawId = `${Date.now()}-skip-${state.drawCount}`;
+    const restDeckIds = [...state.deckIds.slice(pickedIndex + 1), skipped.card.id];
+
+    // Remove effects spawned by the skipped card
+    const cleanedCurses = state.activeCurses.filter(
+      (c) => c.instanceId !== `curse-${skipped.drawId}` && c.instanceId !== `link-${skipped.drawId}`,
+    );
+    const cleanedShields = state.reverseShields.filter(
+      (s) => s.instanceId !== `shield-${skipped.drawId}`,
+    );
+
+    // Carry over x2 multiplier that belonged to this draw
+    const appliedMultiplier: 1 | 2 = skipped.multiplier;
+    const nextMultiplierAfter: 1 | 2 = replacementCard.effect === 'double_next' ? 2 : 1;
+
+    const replacementCopy = resolveCardCopy(replacementCard, state.intensity);
+    const nextActiveCurses = [...cleanedCurses];
+    if (replacementCard.type === 'curse') {
+      const turns = replacementCard.durationTurns ?? 3;
+      nextActiveCurses.unshift({
+        instanceId: `curse-${drawId}`,
+        cardId: replacementCard.id,
+        title: replacementCopy.title,
+        description: replacementCopy.description,
+        kind: 'curse',
+        remainingTurns: turns,
+        totalTurns: turns,
+        ownerName: skipped.playerName,
+      });
+    } else if (replacementCard.effect === 'soul_link') {
+      const turns = replacementCard.durationTurns ?? 3;
+      nextActiveCurses.unshift({
+        instanceId: `link-${drawId}`,
+        cardId: replacementCard.id,
+        title: replacementCopy.title,
+        description: replacementCopy.description,
+        kind: 'soul_link',
+        remainingTurns: turns,
+        totalTurns: turns,
+        ownerName: skipped.playerName,
+      });
+    }
+
+    const nextReverseShields = [...cleanedShields];
+    if (replacementCard.effect === 'reverse_shield') {
+      nextReverseShields.unshift({
+        instanceId: `shield-${drawId}`,
+        ownerName: skipped.playerName,
+        createdAt: Date.now(),
+      });
+    }
+
+    let detonationSummary: CurrentDrawState['detonationSummary'];
+    if (replacementCard.effect === 'curse_detonate') {
+      const liveCurses = cleanedCurses.filter((item) => item.kind === 'curse');
+      detonationSummary = {
+        hitCount: liveCurses.length,
+        affectedLabels: liveCurses.map((c) =>
+          c.ownerName ? `${c.ownerName} (${c.title})` : c.title,
+        ),
+      };
+    }
+
+    triggerFlipEffects(replacementCard.type, state.soundEnabled);
+
+    const penaltyText = resolveCardPenalty(replacementCard, state.intensity, appliedMultiplier);
+    const replacementHistoryItem: BlackoutHistoryItem = {
+      drawId,
+      drawNumber: state.drawCount,
+      cardId: replacementCard.id,
+      title: replacementCopy.title,
+      description: replacementCopy.description,
+      type: replacementCard.type,
+      penaltyText,
+      multiplier: appliedMultiplier,
+      playerName: skipped.playerName,
+      timestamp: Date.now(),
+    };
+
+    setState((prev) => ({
+      ...prev,
+      deckIds: restDeckIds,
+      currentDraw: {
+        drawId,
+        card: replacementCard,
+        multiplier: appliedMultiplier,
+        playerName: skipped.playerName,
+        detonationSummary,
+      },
+      activeCurses: nextActiveCurses,
+      reverseShields: nextReverseShields,
+      nextMultiplier: nextMultiplierAfter,
+      history: [
+        replacementHistoryItem,
+        ...prev.history.filter((item) => item.drawId !== skipped.drawId),
+      ].slice(0, MAX_HISTORY),
+    }));
+  }, [isFlipping, state, allCardsMap, triggerFlipEffects]);
 
   const handleReshuffleDeck = useCallback(() => {
     if (state.soundEnabled) playShuffleSound();
@@ -960,6 +1079,7 @@ const BlackoutDeckGame = () => {
     if (!trimmed || state.players.length >= MAX_PLAYERS) return;
     setState((prev) => ({
       ...prev,
+      playersEnabled: true,
       players: [...prev.players, trimmed],
     }));
     setPlayerDraft('');
@@ -980,9 +1100,6 @@ const BlackoutDeckGame = () => {
     setState((prev) => ({ ...prev, history: [] }));
   };
 
-  const activeIntensityConfig =
-    INTENSITY_LEVELS.find((lvl) => lvl.id === state.intensity) ?? INTENSITY_LEVELS[1];
-
   const hasActiveEffects =
     state.nextMultiplier === 2 ||
     state.activeCurses.length > 0 ||
@@ -991,82 +1108,146 @@ const BlackoutDeckGame = () => {
   const stageAmbientGlowClass =
     state.intensity === 'inferno'
       ? 'bg-red-600/24'
-      : state.currentDraw
-        ? CARD_THEME[state.currentDraw.card.type].ambientGlow
-        : 'bg-red-500/15';
+      : state.intensity === 'shot'
+        ? 'bg-cyan-500/20'
+        : state.currentDraw
+          ? CARD_THEME[state.currentDraw.card.type].ambientGlow
+          : 'bg-red-500/15';
 
   return (
     <div className="min-h-screen flex flex-col">
       <AppHeader />
 
       <main
-        className={`mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-9 ${
+        className={`mx-auto flex w-full max-w-lg flex-1 flex-col items-center px-4 py-6 sm:px-6 sm:py-8 ${
           isShaking ? 'animate-shot-shake' : ''
         }`}
       >
-        {/* Top Heading + Sound Toggle */}
-        <div className="relative mb-5 flex flex-col items-center text-center sm:mb-6">
-          <div className="flex w-full items-center justify-between sm:justify-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-red-400/35 bg-red-500/15 px-3 py-1 text-[11px] font-medium text-red-300">
-              <Flame className="h-3.5 w-3.5" />
-              <span>Blackout Deck · รอบที่ {state.roundNumber}</span>
+        {/* Compact Header */}
+        <div className="relative mb-4 flex w-full flex-col items-center text-center">
+          <div className="flex w-full items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-red-400/30 bg-red-500/15 px-2.5 py-1 text-[11px] font-medium text-red-300">
+              <Flame className="h-3 w-3" />
+              <span>รอบที่ {state.roundNumber}</span>
             </span>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
-              }
-              aria-label={state.soundEnabled ? 'ปิดเสียงเอฟเฟกต์' : 'เปิดเสียงเอฟเฟกต์'}
-              className="gap-1.5 rounded-full border-white/10 bg-white/[0.04] px-3 text-xs hover:bg-white/[0.08] sm:absolute sm:right-0 sm:top-0"
-            >
-              {state.soundEnabled ? (
-                <>
+            <div className="flex items-center gap-1.5">
+              {/* Quick How-to-Play Dialog */}
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1 rounded-full border-white/10 bg-white/[0.04] px-2.5 text-xs text-muted-foreground hover:bg-white/[0.08] hover:text-foreground"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" />
+                    <span>วิธีเล่น</span>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-sm rounded-2xl border-white/10 bg-popover/95 backdrop-blur-xl">
+                  <DialogHeader className="text-left">
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
+                      <Flame className="h-4 w-4 text-red-400" />
+                      <span>วิธีเล่นการ์ดสายแข็ง (3 ขั้นตอน)</span>
+                    </DialogTitle>
+                    <DialogDescription className="text-xs text-muted-foreground">
+                      เล่นง่ายมาก แค่เปิดการ์ดแล้วทำตามคำสั่งทีละใบ
+                    </DialogDescription>
+                  </DialogHeader>
+
+                  <ol className="mt-2 space-y-2.5 text-xs leading-relaxed text-foreground/90">
+                    <li className="flex gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] p-2.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-500/20 font-bold text-red-300">
+                        1
+                      </span>
+                      <span>
+                        เลือกโหมดด้านบน (<strong>ตึงๆ</strong> เล่นง่าย /{' '}
+                        <strong>สายแข็ง</strong> กำลังดี / <strong>นรกแตก</strong> โหดสุด /{' '}
+                        <strong>สายช็อต</strong> เล่นเป็นเป๊ก 1/4–1 เป๊กเต็ม (โดน ×2 คูณสองตามกฎ))
+                      </span>
+                    </li>
+                    <li className="flex gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] p-2.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-500/20 font-bold text-red-300">
+                        2
+                      </span>
+                      <span>
+                        แตะที่การ์ดเพื่อเปิดใบใหม่ ดูว่า<strong>ใครโดน</strong> แล้วทำตามคำสั่ง (ถ้าไม่เข้ากับวง กดปุ่ม <strong>ข้ามใบนี้</strong> ได้เลย)
+                      </span>
+                    </li>
+                    <li className="flex gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] p-2.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-500/20 font-bold text-red-300">
+                        3
+                      </span>
+                      <span>
+                        ถ้าได้<strong>คำสาป</strong>หรือ<strong>คูณสอง (×2)</strong> ระบบจะขึ้นแถบเตือนและนับถอยหลังให้อัตโนมัติ ไม่ต้องจำเอง!
+                      </span>
+                    </li>
+                  </ol>
+
+                  <div className="mt-3 grid grid-cols-2 gap-1.5 text-[11px]">
+                    {(['instant', 'curse', 'duel', 'chaos'] as BlackoutCardType[]).map((type) => {
+                      const meta = CARD_TYPE_META[type];
+                      const theme = CARD_THEME[type];
+                      return (
+                        <div
+                          key={type}
+                          className={`rounded-xl border px-2.5 py-2 ${theme.badge}`}
+                        >
+                          <p className="font-bold">
+                            {meta.emoji} {meta.label}
+                          </p>
+                          <p className="mt-0.5 text-[10px] opacity-85">{meta.tagline}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              {/* Sound Toggle */}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
+                }
+                aria-label={state.soundEnabled ? 'ปิดเสียงเอฟเฟกต์' : 'เปิดเสียงเอฟเฟกต์'}
+                className="h-8 gap-1 rounded-full border-white/10 bg-white/[0.04] px-2.5 text-xs hover:bg-white/[0.08]"
+              >
+                {state.soundEnabled ? (
                   <Volume2 className="h-3.5 w-3.5 text-red-300" />
-                  <span>เสียงเปิด</span>
-                </>
-              ) : (
-                <>
+                ) : (
                   <VolumeX className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span className="text-muted-foreground">ปิดเสียง</span>
-                </>
-              )}
-            </Button>
+                )}
+                <span className="hidden sm:inline">
+                  {state.soundEnabled ? 'เสียงเปิด' : 'ปิดเสียง'}
+                </span>
+              </Button>
+            </div>
           </div>
 
-          <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             การ์ดสายแข็ง
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            โหมดเมาไม่กลับบ้าน — จั่วการ์ดคำสั่งพิเศษ คำสาป 3 ตา ดวล 1v1 และป่วนทั้งวง
+          <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+            แตะการ์ดเพื่อจั่วทีละใบ อ่านแล้วทำตามคำสั่งได้เลย
           </p>
-        </div>
 
-        {/* Intensity Mode Switcher Bar */}
-        <section
-          aria-label="เลือกระดับความแรง"
-          className={`glass-surface mb-5 rounded-2xl p-2.5 transition-all duration-300 sm:p-3 ${
-            state.intensity === 'inferno'
-              ? 'border-red-500/45 shadow-[0_12px_40px_-14px_rgba(239,68,68,0.45)]'
-              : ''
-          }`}
-        >
-          <div className="grid grid-cols-3 gap-2">
+          {/* Compact Mode / Intensity Switcher (including dedicated Shot Mode) */}
+          <div
+            role="group"
+            aria-label="เลือกระดับความแรง"
+            className="mt-4 grid w-full grid-cols-2 gap-1 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-1 sm:grid-cols-4"
+          >
             {INTENSITY_LEVELS.map((level) => {
               const active = state.intensity === level.id;
               const activeStyles: Record<BlackoutIntensity, string> = {
-                mild: 'border-emerald-400/50 bg-emerald-500/18 text-emerald-100 shadow-[0_0_20px_-8px_rgba(16,185,129,0.55)]',
-                hardcore:
-                  'border-amber-400/55 bg-amber-500/20 text-amber-100 shadow-[0_0_20px_-8px_rgba(245,158,11,0.55)]',
-                inferno:
-                  'border-red-500/70 bg-gradient-to-br from-red-600/35 to-orange-600/25 text-red-50 shadow-[0_0_26px_-6px_rgba(239,68,68,0.65)]',
-              };
-              const badgeDot: Record<BlackoutIntensity, string> = {
-                mild: 'bg-emerald-400',
-                hardcore: 'bg-amber-400',
-                inferno: 'bg-red-500',
+                mild: 'border-emerald-400/50 bg-emerald-500/20 text-emerald-100',
+                hardcore: 'border-amber-400/55 bg-amber-500/20 text-amber-100',
+                inferno: 'border-red-500/70 bg-red-600/35 text-red-50',
+                shot: 'border-cyan-400/60 bg-cyan-500/20 text-cyan-100',
               };
 
               return (
@@ -1074,540 +1255,333 @@ const BlackoutDeckGame = () => {
                   key={level.id}
                   type="button"
                   onClick={() => setState((prev) => ({ ...prev, intensity: level.id }))}
-                  className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2 text-center transition-all duration-200 sm:px-3 sm:py-2.5 ${
+                  className={`flex flex-col items-center justify-center rounded-xl border px-2 py-1.5 text-center transition-all ${
                     active
                       ? activeStyles[level.id]
-                      : 'border-white/[0.06] bg-white/[0.02] text-muted-foreground hover:bg-white/[0.06] hover:text-foreground'
+                      : 'border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'
                   }`}
                 >
-                  <div className="flex items-center gap-1.5">
-                    <span className={`h-2 w-2 rounded-full ${badgeDot[level.id]}`} />
-                    <span className="text-xs font-bold sm:text-sm">{level.label}</span>
-                    <span className="hidden text-[11px] opacity-70 sm:inline">
-                      ({level.englishLabel})
-                    </span>
-                  </div>
-                  <span className="mt-0.5 text-[10px] opacity-80 sm:text-[11px]">
-                    {level.summary}
+                  <span className="text-xs font-bold sm:text-sm">
+                    {level.id === 'shot' ? `🥃 ${level.label}` : level.label}
                   </span>
+                  <span className="text-[10px] opacity-80">{level.summary}</span>
                 </button>
               );
             })}
           </div>
 
           {state.intensity === 'inferno' && (
-            <div className="mt-2.5 flex items-center justify-center gap-2 rounded-xl border border-red-500/35 bg-red-950/55 px-3 py-2 text-center text-xs font-medium text-red-200 animate-fade-up">
+            <div className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-red-500/40 bg-red-950/60 px-3 py-1.5 text-xs font-medium text-red-200 animate-fade-up">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-400" />
-              <span>
-                โหมดนรกแตกทำงานอยู่ — บทลงโทษทุกใบอัปเกรดระดับสูงสุด เตรียมตัวเตรียมใจให้พร้อม!
-              </span>
+              <span>โหมดนรกแตกทำงานอยู่ — บทลงโทษระดับสูงสุด!</span>
             </div>
           )}
-        </section>
 
-        {/* Main 2-Column Layout */}
-        <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* LEFT / MAIN STAGE */}
-          <section className="glass-surface relative flex flex-col rounded-2xl p-4 sm:p-6 lg:col-span-7">
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute top-1/2 left-1/2 -z-10 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-colors duration-500 ${stageAmbientGlowClass}`}
-            />
+          {state.intensity === 'shot' && (
+            <div className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-950/55 px-3 py-1.5 text-xs font-medium text-cyan-100 animate-fade-up">
+              <Wine className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
+              <span>โหมดสายช็อต — 1/4 · 1/2 · 3/4 ถึง 1 เป๊กเต็ม (โดน ×2 คูณสองตามกฎ!)</span>
+            </div>
+          )}
 
-            {/* Compact HUD */}
-            <div className="mb-4 grid grid-cols-3 gap-2.5">
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-center">
-                <p className="text-[11px] text-muted-foreground">การ์ดคงเหลือ</p>
-                <p className="mt-0.5 font-display text-lg font-bold text-foreground tabular-nums sm:text-xl">
-                  {remainingCount}
-                  <span className="text-xs font-normal text-muted-foreground">
-                    /{totalEnabledCards} ใบ
-                  </span>
-                </p>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-red-500 via-orange-400 to-amber-400 transition-all duration-500"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-center">
-                <p className="text-[11px] text-muted-foreground">คำสาปทำงานอยู่</p>
-                <p className="mt-0.5 flex items-center justify-center gap-1.5 font-display text-lg font-bold text-violet-300 tabular-nums sm:text-xl">
-                  <Skull className="h-4 w-4 text-violet-400" />
-                  <span>{state.activeCurses.length}</span>
-                </p>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">
-                  {state.activeCurses.length > 0 ? 'กำลังนับถอยหลัง' : 'ยังไม่มีคำสาป'}
-                </p>
-              </div>
-
+          {/* Slim Deck Progress Bar */}
+          <div className="mt-3.5 flex w-full max-w-xs flex-col gap-1">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-muted-foreground">
+                {remainingCount > 0 ? 'การ์ดคงเหลือ' : 'จั่วครบทั้งสำรับแล้ว'}
+              </span>
+              <span className="font-semibold text-foreground tabular-nums">
+                {remainingCount} / {totalEnabledCards} ใบ
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
               <div
-                className={`rounded-xl border px-3 py-2.5 text-center transition-colors ${
-                  state.intensity === 'inferno'
-                    ? 'border-red-500/40 bg-red-500/12'
-                    : state.intensity === 'hardcore'
-                      ? 'border-amber-400/30 bg-amber-500/10'
-                      : 'border-emerald-400/30 bg-emerald-500/10'
-                }`}
+                className="h-full rounded-full bg-gradient-to-r from-red-500 via-orange-400 to-amber-400 transition-all duration-500"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Slim Active Turn Indicator (only if players enabled) */}
+        {activePlayer && (
+          <div className="mb-3 flex w-full max-w-sm items-center justify-between gap-3 rounded-xl border border-red-400/30 bg-red-500/10 px-3.5 py-2 animate-fade-up">
+            <div className="flex min-w-0 items-center gap-2">
+              <Users className="h-3.5 w-3.5 shrink-0 text-red-300" />
+              <span className="text-xs text-muted-foreground">ตาของ:</span>
+              <span className="truncate text-sm font-semibold text-foreground">
+                {activePlayer}
+              </span>
+            </div>
+            {state.players.length > 1 && (
+              <button
+                type="button"
+                onClick={() =>
+                  setState((prev) => ({
+                    ...prev,
+                    currentTurnIndex: (prev.currentTurnIndex + 1) % prev.players.length,
+                  }))
+                }
+                className="shrink-0 text-xs font-medium text-red-300 hover:text-red-200"
               >
-                <p className="text-[11px] text-muted-foreground">ความแรง</p>
-                <p
-                  className={`mt-0.5 text-base font-bold sm:text-lg ${
-                    state.intensity === 'inferno'
-                      ? 'text-red-300'
-                      : state.intensity === 'hardcore'
-                        ? 'text-amber-300'
-                        : 'text-emerald-300'
+                ข้ามตา
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Compact Active Effects Strip (only visible when x2 / curses / shields exist) */}
+        {hasActiveEffects && (
+          <div
+            aria-label="สถานะพิเศษที่กำลังทำงานอยู่"
+            className="mb-4 flex w-full max-w-sm flex-col gap-2 animate-fade-up"
+          >
+            {state.nextMultiplier === 2 && (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-red-400/60 bg-gradient-to-r from-red-600/35 via-orange-500/25 to-red-600/35 px-3.5 py-2 shadow-[0_0_24px_-6px_rgba(239,68,68,0.6)]">
+                <span className="text-xs font-extrabold text-red-100 sm:text-sm">
+                  🔥 ตาถัดไปคูณ 2 (x2)
+                </span>
+                <span className="rounded-full bg-red-500 px-2 py-0.5 font-display text-[11px] font-extrabold text-white">
+                  ×2
+                </span>
+              </div>
+            )}
+
+            {state.activeCurses.map((effect) => {
+              const isSoulLink = effect.kind === 'soul_link';
+              return (
+                <div
+                  key={effect.instanceId}
+                  className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs ${
+                    isSoulLink
+                      ? 'border-red-400/35 bg-red-500/12'
+                      : 'border-violet-400/35 bg-violet-500/12'
                   }`}
                 >
-                  {activeIntensityConfig.label}
-                </p>
-                <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
-                  {activeIntensityConfig.summary}
-                </p>
-              </div>
-            </div>
-
-            {/* Active Player Turn Indicator (when enabled) */}
-            {activePlayer && (
-              <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-2.5 animate-fade-up">
-                <div className="flex min-w-0 items-center gap-2">
-                  <Users className="h-4 w-4 shrink-0 text-red-300" />
-                  <span className="text-xs text-muted-foreground">ตาของ:</span>
-                  <span className="truncate text-sm font-semibold text-foreground">
-                    {activePlayer}
-                  </span>
-                </div>
-                {state.players.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setState((prev) => ({
-                        ...prev,
-                        currentTurnIndex: (prev.currentTurnIndex + 1) % prev.players.length,
-                      }))
-                    }
-                    className="shrink-0 text-xs font-medium text-red-300 transition-colors hover:text-red-200"
-                  >
-                    ข้ามตา
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* === ACTIVE EFFECTS BAR (x2 Banner + Active Curses + Reverse Shields) === */}
-            {hasActiveEffects && (
-              <div
-                aria-label="สถานะพิเศษที่กำลังทำงานอยู่"
-                className="mb-5 space-y-2.5 rounded-2xl border border-white/[0.08] bg-black/25 p-3 animate-fade-up"
-              >
-                {/* x2 Multiplier Banner */}
-                {state.nextMultiplier === 2 && (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-red-400/60 bg-gradient-to-r from-red-600/35 via-orange-500/25 to-red-600/35 px-3.5 py-2.5 shadow-[0_0_24px_-6px_rgba(239,68,68,0.6)]">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-500/30 text-orange-200 ring-1 ring-red-300/50">
-                        <Flame className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-extrabold text-red-100 sm:text-sm">
-                          🔥 ตาถัดไปคูณ 2 (x2)
-                        </p>
-                        <p className="text-[11px] text-red-200/85">
-                          บทลงโทษของการ์ดใบถัดไปจะเบิ้ลเป็น 2 เท่าทันที!
-                        </p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-red-500 px-2.5 py-0.5 font-display text-xs font-extrabold text-white">
-                      ×2
+                  <div className="flex min-w-0 items-center gap-2">
+                    {isSoulLink ? (
+                      <Link2 className="h-3.5 w-3.5 shrink-0 text-red-300" />
+                    ) : (
+                      <Skull className="h-3.5 w-3.5 shrink-0 text-violet-300" />
+                    )}
+                    <span className="truncate font-semibold text-foreground">
+                      {effect.title}
+                      {effect.ownerName ? ` · ${effect.ownerName}` : ''}
                     </span>
                   </div>
-                )}
 
-                {/* Active Curses & Soul Links List */}
-                {state.activeCurses.length > 0 && (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between px-0.5">
-                      <span className="flex items-center gap-1.5 text-[11px] font-semibold text-violet-300">
-                        <Skull className="h-3.5 w-3.5" />
-                        <span>คำสาปและพันธะที่ยังมีผลอยู่ ({state.activeCurses.length})</span>
-                      </span>
-                      <span className="text-[10px] text-muted-foreground">
-                        นับถอยหลังอัตโนมัติทุกครั้งที่จั่ว
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      {state.activeCurses.map((effect) => {
-                        const isSoulLink = effect.kind === 'soul_link';
-                        const isLastTurn = effect.remainingTurns === 1;
-                        return (
-                          <div
-                            key={effect.instanceId}
-                            className={`flex items-center justify-between gap-2.5 rounded-xl border px-3 py-2 text-xs ${
-                              isSoulLink
-                                ? 'border-red-400/35 bg-red-500/12'
-                                : 'border-violet-400/35 bg-violet-500/12'
-                            }`}
-                          >
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              <span
-                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ring-1 ${
-                                  isSoulLink
-                                    ? 'bg-red-500/20 text-red-300 ring-red-400/40'
-                                    : 'bg-violet-500/20 text-violet-300 ring-violet-400/40'
-                                }`}
-                              >
-                                {isSoulLink ? (
-                                  <Link2 className="h-3.5 w-3.5" />
-                                ) : (
-                                  <Skull className="h-3.5 w-3.5" />
-                                )}
-                              </span>
-                              <div className="min-w-0">
-                                <p className="truncate font-semibold text-foreground">
-                                  {effect.title}
-                                  {effect.ownerName && (
-                                    <span className="ml-1.5 font-medium text-violet-200">
-                                      · {effect.ownerName}
-                                    </span>
-                                  )}
-                                </p>
-                                {/* Turn progress pips */}
-                                <div className="mt-1 flex items-center gap-1">
-                                  {Array.from({ length: effect.totalTurns }, (_, idx) => (
-                                    <span
-                                      key={idx}
-                                      className={`h-1.5 w-4 rounded-full transition-colors ${
-                                        idx < effect.remainingTurns
-                                          ? isSoulLink
-                                            ? 'bg-red-400'
-                                            : 'bg-violet-400'
-                                          : 'bg-white/15'
-                                      }`}
-                                    />
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="flex shrink-0 items-center gap-1.5">
-                              <span
-                                className={`rounded-full border px-2 py-0.5 text-[11px] font-bold tabular-nums ${
-                                  isLastTurn
-                                    ? 'border-amber-400/45 bg-amber-500/20 text-amber-200'
-                                    : isSoulLink
-                                      ? 'border-red-400/40 bg-red-500/20 text-red-100'
-                                      : 'border-violet-400/40 bg-violet-500/20 text-violet-100'
-                                }`}
-                              >
-                                เหลือ {effect.remainingTurns} ตา
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => dismissCurse(effect.instanceId)}
-                                aria-label={`ยกเลิกคำสาป ${effect.title}`}
-                                title="ยกเลิกคำสาปนี้"
-                                className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
-                              >
-                                <X className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                        effect.remainingTurns === 1
+                          ? 'bg-amber-500/25 text-amber-200'
+                          : isSoulLink
+                            ? 'bg-red-500/25 text-red-100'
+                            : 'bg-violet-500/25 text-violet-100'
+                      }`}
+                    >
+                      เหลือ {effect.remainingTurns} ตา
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => dismissCurse(effect.instanceId)}
+                      aria-label={`ยกเลิกคำสาป ${effect.title}`}
+                      className="rounded-md p-0.5 text-muted-foreground hover:bg-white/10 hover:text-foreground"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
                   </div>
-                )}
-
-                {/* Reverse Shields */}
-                {state.reverseShields.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    {state.reverseShields.map((shield) => (
-                      <div
-                        key={shield.instanceId}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 py-1 pr-1.5 pl-2.5 text-[11px] font-medium text-cyan-100"
-                      >
-                        <Shield className="h-3 w-3 text-cyan-300" />
-                        <span>
-                          โล่สะท้อนกลับ{shield.ownerName ? ` (${shield.ownerName})` : ''}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => dismissShield(shield.instanceId)}
-                          aria-label="ใช้โล่สะท้อนกลับแล้ว"
-                          className="rounded-full bg-cyan-500/25 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-100 transition-colors hover:bg-cyan-500/45"
-                        >
-                          ใช้แล้ว
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* === CARD STAGE === */}
-            <div className="flex flex-1 flex-col items-center justify-center py-2">
-              {totalEnabledCards === 0 ? (
-                <div className="flex h-[360px] w-full max-w-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-6 text-center">
-                  <Layers className="mb-3 h-10 w-10 text-muted-foreground" />
-                  <p className="text-sm font-semibold text-foreground">
-                    ปิดการ์ดไว้ครบทุกใบแล้ว
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    เปิดใช้งานการ์ดอย่างน้อย 1 ใบใน “จัดการสำรับ” หรือรีเซ็ตกลับ 30 ใบเริ่มต้น
-                  </p>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handleResetDefaultDeck}
-                    className="mt-4 gap-1.5 rounded-xl"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    <span>รีเซ็ตสำรับ 30 ใบ</span>
-                  </Button>
                 </div>
-              ) : state.currentDraw ? (
-                <BlackoutCardStageVisual
-                  draw={state.currentDraw}
-                  intensity={state.intensity}
-                  isFlipping={isFlipping}
-                  isDramaticGlow={dramaticGlow}
-                  disabled={remainingCount === 0 || isFlipping}
-                  onClick={handleDrawCard}
-                />
-              ) : (
-                <BlackoutDeckStack
-                  remaining={remainingCount}
-                  total={totalEnabledCards}
-                  nextMultiplier={state.nextMultiplier}
-                  disabled={remainingCount === 0 || isFlipping}
-                  onClick={handleDrawCard}
-                />
-              )}
-            </div>
+              );
+            })}
 
-            {/* Primary Draw / Reshuffle CTA */}
-            <div className="mt-5 flex flex-col items-center gap-3">
-              <div className="w-full max-w-xs">
-                {remainingCount > 0 ? (
-                  <Button
-                    type="button"
-                    size="lg"
-                    disabled={isFlipping}
-                    onClick={handleDrawCard}
-                    className={`h-12 w-full gap-2 rounded-xl text-base font-bold text-white shadow-lg transition-all ${
-                      state.nextMultiplier === 2
-                        ? 'bg-gradient-to-r from-red-600 via-orange-500 to-red-600 shadow-red-600/35 hover:from-red-500 hover:to-orange-400'
-                        : 'bg-gradient-to-r from-red-600 to-orange-500 shadow-red-500/25 hover:from-red-500 hover:to-orange-400'
-                    }`}
+            {state.reverseShields.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {state.reverseShields.map((shield) => (
+                  <div
+                    key={shield.instanceId}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 py-1 pr-1.5 pl-2.5 text-[11px] font-medium text-cyan-100"
                   >
-                    <Flame className="h-4 w-4" />
+                    <Shield className="h-3 w-3 text-cyan-300" />
                     <span>
-                      {isFlipping
-                        ? 'กำลังเปิดการ์ด...'
-                        : state.nextMultiplier === 2
-                          ? 'จั่วการ์ดใบถัดไป (×2!)'
-                          : state.currentDraw
-                            ? 'จั่วการ์ดใบถัดไป'
-                            : 'จั่วการ์ดใบแรก'}
+                      โล่สะท้อนกลับ{shield.ownerName ? ` (${shield.ownerName})` : ''}
                     </span>
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    size="lg"
-                    disabled={totalEnabledCards === 0}
-                    onClick={handleReshuffleDeck}
-                    className="h-12 w-full gap-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-base font-bold text-white shadow-lg shadow-red-500/25 hover:from-red-500 hover:to-orange-400"
-                  >
-                    <Shuffle className="h-4 w-4" />
-                    <span>จั่วครบสำรับแล้ว · สับสำรับเริ่มรอบใหม่</span>
-                  </Button>
-                )}
+                    <button
+                      type="button"
+                      onClick={() => dismissShield(shield.instanceId)}
+                      aria-label="ใช้โล่สะท้อนกลับแล้ว"
+                      className="rounded-full bg-cyan-500/25 px-1.5 py-0.5 text-[10px] font-semibold hover:bg-cyan-500/45"
+                    >
+                      ใช้แล้ว
+                    </button>
+                  </div>
+                ))}
               </div>
+            )}
+          </div>
+        )}
 
-              {/* Secondary Controls Toolbar */}
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <BlackoutDeckManagerModal
-                  customCards={state.customCards}
-                  disabledCardIds={state.disabledCardIds}
-                  onAddCard={handleAddCustomCard}
-                  onToggleCard={handleToggleCard}
-                  onDeleteCustomCard={handleDeleteCustomCard}
-                  onResetDefaultDeck={handleResetDefaultDeck}
-                />
+        {/* === HERO CARD STAGE === */}
+        <div className="relative flex w-full flex-1 flex-col items-center justify-center py-1">
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-1/2 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-colors duration-500 ${stageAmbientGlowClass}`}
+          />
 
+          {totalEnabledCards === 0 ? (
+            <div className="glass-surface flex h-[340px] w-full max-w-[300px] flex-col items-center justify-center rounded-2xl p-6 text-center">
+              <Layers className="mb-3 h-10 w-10 text-muted-foreground" />
+              <p className="text-sm font-semibold text-foreground">ปิดการ์ดไว้ครบทุกใบแล้ว</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                กดรีเซ็ตเพื่อเปิดสำรับเริ่มต้น 30 ใบได้เลย
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleResetDefaultDeck}
+                className="mt-4 gap-1.5 rounded-xl"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>รีเซ็ตสำรับ 30 ใบ</span>
+              </Button>
+            </div>
+          ) : state.currentDraw ? (
+            <BlackoutCardStageVisual
+              draw={{
+                ...state.currentDraw,
+                card: allCardsMap.get(state.currentDraw.card.id) ?? state.currentDraw.card,
+              }}
+              intensity={state.intensity}
+              isFlipping={isFlipping}
+              isDramaticGlow={dramaticGlow}
+              disabled={remainingCount === 0 || isFlipping}
+              onClick={handleDrawCard}
+            />
+          ) : (
+            <BlackoutDeckStack
+              remaining={remainingCount}
+              total={totalEnabledCards}
+              nextMultiplier={state.nextMultiplier}
+              disabled={remainingCount === 0 || isFlipping}
+              onClick={handleDrawCard}
+            />
+          )}
+        </div>
+
+        {/* === PRIMARY ACTIONS === */}
+        <div className="mt-5 flex w-full max-w-xs flex-col items-center gap-2">
+          {remainingCount > 0 ? (
+            <div className="flex w-full items-center gap-2">
+              <Button
+                type="button"
+                size="lg"
+                disabled={isFlipping}
+                onClick={handleDrawCard}
+                className={`h-12 flex-1 gap-2 rounded-xl text-base font-bold text-white shadow-lg transition-all ${
+                  state.nextMultiplier === 2
+                    ? 'bg-gradient-to-r from-red-600 via-orange-500 to-red-600 shadow-red-600/35 hover:from-red-500 hover:to-orange-400'
+                    : 'bg-gradient-to-r from-red-600 to-orange-500 shadow-red-500/25 hover:from-red-500 hover:to-orange-400'
+                }`}
+              >
+                <Flame className="h-4 w-4" />
+                <span>
+                  {isFlipping
+                    ? 'กำลังเปิดการ์ด...'
+                    : state.nextMultiplier === 2
+                      ? 'จั่วการ์ดใบถัดไป (×2!)'
+                      : state.currentDraw
+                        ? 'จั่วการ์ดใบถัดไป'
+                        : 'จั่วการ์ดใบแรก'}
+                </span>
+              </Button>
+
+              {state.currentDraw && (
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
-                  disabled={totalEnabledCards === 0}
-                  onClick={handleReshuffleDeck}
-                  className="gap-2 rounded-xl border-white/10 bg-white/[0.03] hover:bg-white/[0.08]"
+                  size="lg"
+                  disabled={isFlipping}
+                  onClick={handleSkipCurrentCard}
+                  aria-label="ข้ามใบนี้แล้วเปิดใบใหม่"
+                  title="ข้ามใบนี้ (เปิดใบอื่นแทน)"
+                  className="h-12 shrink-0 gap-1.5 rounded-xl border-white/10 bg-white/[0.04] px-3.5 text-xs font-semibold hover:bg-white/[0.09]"
                 >
-                  <Shuffle className="h-4 w-4 text-muted-foreground" />
-                  <span>สับสำรับใหม่</span>
+                  <SkipForward className="h-4 w-4" />
+                  <span>ข้าม</span>
                 </Button>
-              </div>
-            </div>
-
-            {/* Remaining Cards Breakdown by Type */}
-            <div className="mt-5 border-t border-white/[0.07] pt-4">
-              <p className="mb-2 text-center text-[11px] font-medium text-muted-foreground">
-                การ์ดที่ยังเหลืออยู่ในกองแยกตามประเภท
-              </p>
-              <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-                {(['instant', 'curse', 'duel', 'chaos'] as BlackoutCardType[]).map((type) => {
-                  const meta = CARD_TYPE_META[type];
-                  const theme = CARD_THEME[type];
-                  const Icon = theme.Icon;
-                  return (
-                    <div
-                      key={type}
-                      className={`flex flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center ${theme.countPill}`}
-                    >
-                      <div className="flex items-center gap-1">
-                        <Icon className="h-3 w-3 shrink-0" />
-                        <span className="truncate text-[10px] font-semibold sm:text-[11px]">
-                          {meta.shortLabel}
-                        </span>
-                      </div>
-                      <span className="mt-0.5 font-display text-sm font-bold tabular-nums">
-                        {remainingByType[type]}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* RIGHT COLUMN: Optional Players + History Panel */}
-          <div className="flex flex-col gap-5 lg:col-span-5">
-            {/* Optional Players Section */}
-            <section className="glass-surface rounded-2xl p-5 sm:p-6">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-red-300" />
-                  <div>
-                    <h2 className="text-sm font-semibold text-foreground sm:text-base">
-                      รายชื่อผู้เล่น (ไม่บังคับ)
-                    </h2>
-                    <p className="text-[11px] text-muted-foreground">
-                      สลับตาจั่วและติดป้ายชื่อคนโดนคำสาปอัตโนมัติ
-                    </p>
-                  </div>
-                </div>
-                <Switch
-                  checked={state.playersEnabled}
-                  onCheckedChange={(checked) =>
-                    setState((prev) => ({ ...prev, playersEnabled: checked }))
-                  }
-                  aria-label="เปิดระบบรายชื่อผู้เล่น"
-                />
-              </div>
-
-              {state.playersEnabled ? (
-                <div className="mt-4 space-y-3 animate-fade-up">
-                  <div className="flex gap-2">
-                    <Input
-                      value={playerDraft}
-                      disabled={state.players.length >= MAX_PLAYERS}
-                      onChange={(e) => setPlayerDraft(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && addPlayer()}
-                      placeholder="พิมพ์ชื่อเพื่อนแล้วกด Enter"
-                      className="h-9 rounded-xl border-white/10 bg-white/[0.04] text-sm focus-visible:ring-red-400"
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={addPlayer}
-                      disabled={!playerDraft.trim() || state.players.length >= MAX_PLAYERS}
-                      className="h-9 shrink-0 gap-1 rounded-xl px-3"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>เพิ่ม</span>
-                    </Button>
-                  </div>
-
-                  {state.players.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">
-                      ยังไม่มีรายชื่อ (สามารถจั่วการ์ดเล่นได้ทันทีโดยไม่ต้องใส่ชื่อ)
-                    </p>
-                  ) : (
-                    <div className="flex flex-wrap gap-1.5">
-                      {state.players.map((name, idx) => {
-                        const isCurrent =
-                          idx === state.currentTurnIndex % state.players.length;
-                        return (
-                          <span
-                            key={`${name}-${idx}`}
-                            className={`inline-flex items-center gap-1.5 rounded-full border py-1 pr-1.5 pl-2.5 text-xs font-medium ${
-                              isCurrent
-                                ? 'border-red-400/55 bg-red-500/20 text-red-100'
-                                : 'border-white/10 bg-white/[0.04] text-foreground'
-                            }`}
-                          >
-                            <span className="max-w-[120px] truncate">{name}</span>
-                            <button
-                              type="button"
-                              onClick={() => removePlayer(idx)}
-                              aria-label={`ลบ ${name}`}
-                              className="rounded-full p-0.5 text-muted-foreground hover:bg-white/10 hover:text-destructive"
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </span>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="mt-3.5 flex items-center gap-2 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-xs text-muted-foreground">
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-300" />
-                  <span>เล่นได้ทันทีไม่ต้องกรอกชื่อ หรือเปิดสวิตช์เมื่ออยากให้ระบบสลับเทิร์น</span>
-                </div>
               )}
-            </section>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              size="lg"
+              disabled={totalEnabledCards === 0}
+              onClick={handleReshuffleDeck}
+              className="h-12 w-full gap-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-base font-bold text-white shadow-lg shadow-red-500/25 hover:from-red-500 hover:to-orange-400"
+            >
+              <Shuffle className="h-4 w-4" />
+              <span>สับสำรับเริ่มรอบใหม่</span>
+            </Button>
+          )}
+        </div>
 
-            {/* Drawn Card History Panel */}
-            <section className="glass-surface rounded-2xl p-5 sm:p-6">
-              <div className="mb-3.5 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <History className="h-4 w-4 text-red-300" />
-                  <h2 className="text-sm font-semibold text-foreground sm:text-base">
+        {/* === SECONDARY TOOLBAR (Clean drawers/modals just like ไพ่ปาร์ตี้) === */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          {/* History Drawer */}
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5 rounded-xl border-white/10 bg-white/[0.03] hover:bg-white/[0.08]"
+              >
+                <History className="h-4 w-4 text-muted-foreground" />
+                <span>ประวัติ</span>
+                {state.history.length > 0 && (
+                  <span className="rounded-full bg-red-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-red-200 tabular-nums">
+                    {state.history.length}
+                  </span>
+                )}
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="right"
+              className="w-[88vw] overflow-y-auto border-white/10 bg-background/95 backdrop-blur-xl sm:max-w-md"
+            >
+              <SheetHeader className="text-left">
+                <div className="flex items-center justify-between pr-6">
+                  <SheetTitle className="text-lg font-semibold text-foreground">
                     ประวัติการ์ดที่ออกไปแล้ว
-                  </h2>
+                  </SheetTitle>
                   {state.history.length > 0 && (
-                    <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-semibold text-red-200 tabular-nums">
-                      {state.history.length}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={clearHistory}
+                      className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>ล้าง</span>
+                    </button>
                   )}
                 </div>
-
-                {state.history.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={clearHistory}
-                    className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-destructive"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>ล้างประวัติ</span>
-                  </button>
-                )}
-              </div>
+                <SheetDescription className="text-xs text-muted-foreground">
+                  เรียงจากใบล่าสุด ({state.history.length} ใบ)
+                </SheetDescription>
+              </SheetHeader>
 
               {state.history.length === 0 ? (
-                <div className="flex items-center gap-2.5 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-5 text-xs text-muted-foreground">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400/80" />
-                  <span>ยังไม่มีประวัติการจั่ว กดจั่วการ์ดใบแรกเพื่อเปิดศึกได้เลย!</span>
+                <div className="mt-16 flex flex-col items-center justify-center text-center">
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.04] text-muted-foreground ring-1 ring-white/10">
+                    <Layers className="h-5 w-5" />
+                  </div>
+                  <p className="text-sm font-medium text-foreground">ยังไม่มีประวัติการจั่ว</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    เริ่มจั่วการ์ดใบแรกเพื่อบันทึกประวัติในรอบนี้
+                  </p>
                 </div>
               ) : (
-                <ul className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
+                <ul className="mt-5 space-y-2 pb-6">
                   {state.history.map((item, idx) => {
                     const theme = CARD_THEME[item.type];
                     const meta = CARD_TYPE_META[item.type];
@@ -1615,7 +1589,7 @@ const BlackoutDeckGame = () => {
                     return (
                       <li
                         key={item.drawId}
-                        className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 transition-colors ${
+                        className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 ${
                           idx === 0
                             ? 'border-red-400/35 bg-red-500/[0.08]'
                             : 'border-white/[0.07] bg-white/[0.03]'
@@ -1626,13 +1600,12 @@ const BlackoutDeckGame = () => {
                         >
                           <Icon className="h-4 w-4" />
                         </span>
-
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="font-display text-[11px] font-semibold text-muted-foreground tabular-nums">
                               #{item.drawNumber}
                             </span>
-                            <span className="truncate text-xs font-semibold text-foreground sm:text-sm">
+                            <span className="truncate text-sm font-semibold text-foreground">
                               {item.title}
                             </span>
                             {item.multiplier === 2 && (
@@ -1641,8 +1614,7 @@ const BlackoutDeckGame = () => {
                               </span>
                             )}
                           </div>
-
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             <span>{meta.label}</span>
                             {item.playerName && <span> · {item.playerName}</span>}
                             <span> · </span>
@@ -1656,8 +1628,132 @@ const BlackoutDeckGame = () => {
                   })}
                 </ul>
               )}
-            </section>
-          </div>
+            </SheetContent>
+          </Sheet>
+
+          {/* Optional Players Modal */}
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5 rounded-xl border-white/10 bg-white/[0.03] hover:bg-white/[0.08]"
+              >
+                <Users className="h-4 w-4 text-muted-foreground" />
+                <span>ผู้เล่น</span>
+                {state.playersEnabled && state.players.length > 0 && (
+                  <span className="rounded-full bg-red-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-red-200 tabular-nums">
+                    {state.players.length}
+                  </span>
+                )}
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-sm rounded-2xl border-white/10 bg-popover/95 backdrop-blur-xl">
+              <DialogHeader className="text-left">
+                <DialogTitle className="flex items-center gap-2 text-base font-semibold text-foreground">
+                  <Users className="h-4 w-4 text-red-300" />
+                  <span>รายชื่อผู้เล่น (ไม่บังคับ)</span>
+                </DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground">
+                  ใส่ชื่อเพื่อนเพื่อให้ระบบสลับตาจั่วและขึ้นชื่อคนติดคำสาปให้อัตโนมัติ
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="mt-2 space-y-4">
+                <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
+                  <span className="text-xs font-medium text-foreground">
+                    เปิดแสดงชื่อผู้เล่นสลับตา
+                  </span>
+                  <Switch
+                    checked={state.playersEnabled}
+                    onCheckedChange={(checked) =>
+                      setState((prev) => ({ ...prev, playersEnabled: checked }))
+                    }
+                    aria-label="เปิดระบบรายชื่อผู้เล่น"
+                  />
+                </div>
+
+                <div className="flex gap-2">
+                  <Input
+                    value={playerDraft}
+                    disabled={state.players.length >= MAX_PLAYERS}
+                    onChange={(e) => setPlayerDraft(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && addPlayer()}
+                    placeholder="พิมพ์ชื่อเพื่อนแล้วกด Enter"
+                    className="h-9 rounded-xl border-white/10 bg-white/[0.04] text-sm focus-visible:ring-red-400"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={addPlayer}
+                    disabled={!playerDraft.trim() || state.players.length >= MAX_PLAYERS}
+                    className="h-9 shrink-0 gap-1 rounded-xl px-3"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>เพิ่ม</span>
+                  </Button>
+                </div>
+
+                {state.players.length === 0 ? (
+                  <p className="text-center text-xs text-muted-foreground">
+                    ยังไม่มีรายชื่อ (สามารถปิดหน้าต่างแล้วจั่วเล่นได้ทันที)
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    {state.players.map((name, idx) => {
+                      const isCurrent =
+                        state.playersEnabled &&
+                        idx === state.currentTurnIndex % state.players.length;
+                      return (
+                        <span
+                          key={`${name}-${idx}`}
+                          className={`inline-flex items-center gap-1.5 rounded-full border py-1 pr-1.5 pl-2.5 text-xs font-medium ${
+                            isCurrent
+                              ? 'border-red-400/55 bg-red-500/20 text-red-100'
+                              : 'border-white/10 bg-white/[0.04] text-foreground'
+                          }`}
+                        >
+                          <span className="max-w-[120px] truncate">{name}</span>
+                          <button
+                            type="button"
+                            onClick={() => removePlayer(idx)}
+                            aria-label={`ลบ ${name}`}
+                            className="rounded-full p-0.5 text-muted-foreground hover:bg-white/10 hover:text-destructive"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          {/* Deck Manager Modal */}
+          <BlackoutDeckManagerModal
+            customCards={state.customCards}
+            disabledCardIds={state.disabledCardIds}
+            onAddCard={handleAddCustomCard}
+            onToggleCard={handleToggleCard}
+            onDeleteCustomCard={handleDeleteCustomCard}
+            onResetDefaultDeck={handleResetDefaultDeck}
+          />
+
+          {/* Reshuffle Button */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={totalEnabledCards === 0}
+            onClick={handleReshuffleDeck}
+            className="gap-1.5 rounded-xl border-white/10 bg-white/[0.03] hover:bg-white/[0.08]"
+          >
+            <RotateCcw className="h-4 w-4 text-muted-foreground" />
+            <span>สับใหม่</span>
+          </Button>
         </div>
       </main>
     </div>
