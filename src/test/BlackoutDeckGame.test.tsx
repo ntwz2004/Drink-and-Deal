@@ -31,8 +31,8 @@ describe('BlackoutDeckGame UI & Persistence', () => {
       </MemoryRouter>,
     );
 
-    // Initially 30 cards remaining
-    expect(screen.getByText('เหลือ 30 / 30 ใบ')).toBeInTheDocument();
+    // Initially 60 cards remaining
+    expect(screen.getByText('เหลือ 60 / 60 ใบ')).toBeInTheDocument();
 
     // Switch intensity to Inferno
     fireEvent.click(screen.getByRole('button', { name: /นรกแตก/i }));
@@ -44,12 +44,12 @@ describe('BlackoutDeckGame UI & Persistence', () => {
       vi.advanceTimersByTime(500);
     });
 
-    // Deck count decreased to 29 and history recorded 1 item
-    expect(screen.getByText('29 / 30 ใบ')).toBeInTheDocument();
+    // Deck count decreased to 59 and history recorded 1 item
+    expect(screen.getByText('59 / 60 ใบ')).toBeInTheDocument();
     const savedRaw = window.localStorage.getItem(STORAGE_KEY);
     expect(savedRaw).toBeTruthy();
     const saved = JSON.parse(savedRaw!);
-    expect(saved.deckIds).toHaveLength(29);
+    expect(saved.deckIds).toHaveLength(59);
     expect(saved.intensity).toBe('inferno');
     expect(saved.history).toHaveLength(1);
 
@@ -62,7 +62,7 @@ describe('BlackoutDeckGame UI & Persistence', () => {
     );
 
     expect(screen.getByText(/โหมดนรกแตกทำงานอยู่/i)).toBeInTheDocument();
-    expect(screen.getByText('29 / 30 ใบ')).toBeInTheDocument();
+    expect(screen.getByText('59 / 60 ใบ')).toBeInTheDocument();
   });
 
   it('tracks x2 multiplier banner, active curse countdown, and skipping a card cleanly', () => {
@@ -184,5 +184,127 @@ describe('BlackoutDeckGame UI & Persistence', () => {
       vi.advanceTimersByTime(500);
     });
     expect(screen.getByText('2 เป๊กเต็ม! (×2)')).toBeInTheDocument();
+  });
+
+  it('renders dynamic rolled shirt color, battery target %, and age rules with working re-roll button', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        deckIds: ['inst-2', 'inst-3', 'inst-8'],
+        currentDraw: null,
+        activeCurses: [],
+        reverseShields: [],
+        nextMultiplier: 1,
+        intensity: 'hardcore',
+        customCards: [],
+        disabledCardIds: [],
+        playersEnabled: false,
+        players: [],
+        currentTurnIndex: 0,
+        history: [],
+        soundEnabled: false,
+        roundNumber: 1,
+        drawCount: 0,
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/blackout']}>
+        <BlackoutDeckGame />
+      </MemoryRouter>,
+    );
+
+    // 1. Shirt color card (inst-2)
+    fireEvent.click(screen.getByRole('button', { name: /จั่วการ์ดใบแรก/i }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    const shirtBadgeBefore = screen.getByText(/สีที่สุ่มได้:/).textContent;
+    fireEvent.click(screen.getByRole('button', { name: /สุ่มสีเสื้อใหม่/i }));
+    const shirtBadgeAfter = screen.getByText(/สีที่สุ่มได้:/).textContent;
+    expect(shirtBadgeAfter).not.toBe(shirtBadgeBefore);
+
+    // 2. Battery closest number card (inst-3)
+    fireEvent.click(screen.getByRole('button', { name: /จั่วการ์ดใบถัดไป/i }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByText('เป้าหมายรอบนี้')).toBeInTheDocument();
+    const batteryTitleBefore = screen.getByRole('heading', { level: 2 }).textContent;
+    expect(batteryTitleBefore).toMatch(/แบตใกล้ \d+% สุดโดน!/);
+    fireEvent.click(screen.getByRole('button', { name: /สุ่มเลขแบตใหม่/i }));
+    const batteryTitleAfter = screen.getByRole('heading', { level: 2 }).textContent;
+    expect(batteryTitleAfter).toMatch(/แบตใกล้ \d+% สุดโดน!/);
+    expect(batteryTitleAfter).not.toBe(batteryTitleBefore);
+
+    // 3. Age/birthday card (inst-8) — even on the last card in deck, re-roll still works!
+    fireEvent.click(screen.getByRole('button', { name: /จั่วการ์ดใบถัดไป/i }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    const ageBadgeBefore = screen.getByText(/สุ่มได้:/).textContent;
+    fireEvent.click(screen.getByRole('button', { name: /สุ่มเงื่อนไขอายุใหม่/i }));
+    const ageBadgeAfter = screen.getByText(/สุ่มได้:/).textContent;
+    expect(ageBadgeAfter).not.toBe(ageBadgeBefore);
+  });
+
+  it('syncs active curse strip when re-rolling a dynamic curse and supports new dynamic duel/chaos cards', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        deckIds: ['curse-8', 'duel-10', 'chaos-7'],
+        currentDraw: null,
+        activeCurses: [],
+        reverseShields: [],
+        nextMultiplier: 1,
+        intensity: 'hardcore',
+        customCards: [],
+        disabledCardIds: [],
+        playersEnabled: false,
+        players: [],
+        currentTurnIndex: 0,
+        history: [],
+        soundEnabled: false,
+        roundNumber: 1,
+        drawCount: 0,
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/blackout']}>
+        <BlackoutDeckGame />
+      </MemoryRouter>,
+    );
+
+    // 1. Dynamic curse (curse-8): re-rolling updates both card heading and active curse strip
+    fireEvent.click(screen.getByRole('button', { name: /จั่วการ์ดใบแรก/i }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    const curseTitleBefore = screen.getByRole('heading', { level: 2 }).textContent!;
+    expect(screen.getAllByText(curseTitleBefore).length).toBeGreaterThanOrEqual(2);
+    fireEvent.click(screen.getByRole('button', { name: /สุ่มคำต้องห้ามใหม่/i }));
+    const curseTitleAfter = screen.getByRole('heading', { level: 2 }).textContent!;
+    expect(curseTitleAfter).not.toBe(curseTitleBefore);
+    expect(screen.getAllByText(curseTitleAfter).length).toBeGreaterThanOrEqual(2);
+
+    // 2. Dynamic duel stopwatch (duel-10)
+    fireEvent.click(screen.getByRole('button', { name: /จั่วการ์ดใบถัดไป/i }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    const duelBefore = screen.getByRole('heading', { level: 2 }).textContent!;
+    expect(duelBefore).toMatch(/ดวลจับเวลา \d+\.00 วิ!/);
+    fireEvent.click(screen.getByRole('button', { name: /สุ่มเวลาเป้าหมายใหม่/i }));
+    expect(screen.getByRole('heading', { level: 2 }).textContent).not.toBe(duelBefore);
+
+    // 3. Dynamic chaos dice (chaos-7)
+    fireEvent.click(screen.getByRole('button', { name: /จั่วการ์ดใบถัดไป/i }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    const diceBefore = screen.getByText(/สุ่มได้: แต้ม \d/).textContent!;
+    fireEvent.click(screen.getByRole('button', { name: /ทอยลูกเต๋าใหม่/i }));
+    expect(screen.getByText(/สุ่มได้: แต้ม \d/).textContent).not.toBe(diceBefore);
   });
 });

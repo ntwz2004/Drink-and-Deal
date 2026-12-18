@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  BatteryCharging,
+  Dices,
   Flame,
   HelpCircle,
   History,
@@ -48,12 +50,16 @@ import {
   buildShuffledDeckIds,
   CARD_TYPE_META,
   DEFAULT_BLACKOUT_CARDS,
+  DYNAMIC_RULE_REROLL_LABEL,
   INTENSITY_LEVELS,
+  isBlackoutDynamicRule,
   resolveCardCopy,
   resolveCardPenalty,
+  rollDynamicCardCondition,
   type ActiveCurseEffect,
   type BlackoutCard,
   type BlackoutCardType,
+  type BlackoutDynamicRoll,
   type BlackoutIntensity,
   type ReverseShieldEffect,
 } from '@/lib/blackoutDeckData';
@@ -81,6 +87,7 @@ interface CurrentDrawState {
   card: BlackoutCard;
   multiplier: 1 | 2;
   playerName: string | null;
+  dynamicRoll?: BlackoutDynamicRoll;
   detonationSummary?: {
     hitCount: number;
     affectedLabels: string[];
@@ -112,6 +119,22 @@ const MAX_HISTORY = 60;
 const VALID_CARD_TYPES = new Set<BlackoutCardType>(['instant', 'curse', 'duel', 'chaos']);
 const VALID_INTENSITIES = new Set<BlackoutIntensity>(['mild', 'hardcore', 'inferno', 'shot']);
 
+function isValidDynamicRoll(value: unknown): value is BlackoutDynamicRoll {
+  if (!value || typeof value !== 'object') return false;
+  const r = value as Partial<BlackoutDynamicRoll>;
+  return (
+    isBlackoutDynamicRule(r.rule) &&
+    typeof r.badgeLabel === 'string' &&
+    r.badgeLabel.length > 0 &&
+    typeof r.title === 'string' &&
+    r.title.length > 0 &&
+    typeof r.target === 'string' &&
+    r.target.length > 0 &&
+    typeof r.description === 'string' &&
+    r.description.length > 0
+  );
+}
+
 const CARD_THEME: Record<
   BlackoutCardType,
   {
@@ -127,6 +150,9 @@ const CARD_THEME: Record<
     penaltyLabel: string;
     ambientGlow: string;
     historyIcon: string;
+    dynamicPill: string;
+    dynamicIcon: string;
+    rerollBtn: string;
   }
 > = {
   instant: {
@@ -142,6 +168,10 @@ const CARD_THEME: Record<
     penaltyLabel: 'text-amber-200/80',
     ambientGlow: 'bg-amber-500/15',
     historyIcon: 'bg-amber-500/15 text-amber-300 ring-amber-400/25',
+    dynamicPill: 'border-amber-400/40 bg-black/40 text-amber-100',
+    dynamicIcon: 'text-amber-300',
+    rerollBtn:
+      'border-amber-400/35 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20 hover:text-amber-100',
   },
   curse: {
     Icon: Skull,
@@ -156,6 +186,10 @@ const CARD_THEME: Record<
     penaltyLabel: 'text-violet-200/85',
     ambientGlow: 'bg-violet-500/20',
     historyIcon: 'bg-violet-500/15 text-violet-300 ring-violet-400/25',
+    dynamicPill: 'border-violet-400/45 bg-black/40 text-violet-100',
+    dynamicIcon: 'text-violet-300',
+    rerollBtn:
+      'border-violet-400/35 bg-violet-500/10 text-violet-200 hover:bg-violet-500/20 hover:text-violet-100',
   },
   duel: {
     Icon: Swords,
@@ -170,6 +204,10 @@ const CARD_THEME: Record<
     penaltyLabel: 'text-cyan-200/80',
     ambientGlow: 'bg-cyan-500/15',
     historyIcon: 'bg-cyan-500/15 text-cyan-300 ring-cyan-400/25',
+    dynamicPill: 'border-cyan-400/45 bg-black/40 text-cyan-100',
+    dynamicIcon: 'text-cyan-300',
+    rerollBtn:
+      'border-cyan-400/35 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20 hover:text-cyan-100',
   },
   chaos: {
     Icon: Flame,
@@ -184,6 +222,10 @@ const CARD_THEME: Record<
     penaltyLabel: 'text-red-200/85',
     ambientGlow: 'bg-red-500/22',
     historyIcon: 'bg-red-500/15 text-red-300 ring-red-400/30',
+    dynamicPill: 'border-red-400/45 bg-black/40 text-red-100',
+    dynamicIcon: 'text-red-300',
+    rerollBtn:
+      'border-red-400/40 bg-red-500/12 text-red-200 hover:bg-red-500/22 hover:text-red-100',
   },
 };
 
@@ -255,12 +297,23 @@ function loadPersistedState(): BlackoutGameState {
 
     const disabledSet = new Set(disabledCardIds);
 
-    const deckIds = Array.isArray(parsed.deckIds)
+    const rawDeckIds = Array.isArray(parsed.deckIds)
       ? parsed.deckIds.filter(
           (id): id is string =>
             typeof id === 'string' && allValidIdSet.has(id) && !disabledSet.has(id),
         )
       : buildShuffledDeckIds(customCards, disabledCardIds);
+
+    // Seamless upgrade: if a returning player had an untouched legacy 30-card default deck,
+    // upgrade them automatically to the full 60-card deck.
+    const deckIds =
+      !parsed.currentDraw &&
+      customCards.length === 0 &&
+      disabledCardIds.length === 0 &&
+      rawDeckIds.length === 30 &&
+      DEFAULT_BLACKOUT_CARDS.length > 30
+        ? buildShuffledDeckIds(customCards, disabledCardIds)
+        : rawDeckIds;
 
     const intensity: BlackoutIntensity =
       typeof parsed.intensity === 'string' &&
@@ -268,31 +321,41 @@ function loadPersistedState(): BlackoutGameState {
         ? (parsed.intensity as BlackoutIntensity)
         : 'hardcore';
 
+    const defaultCardsById = new Map(DEFAULT_BLACKOUT_CARDS.map((c) => [c.id, c]));
+
     const currentDraw: CurrentDrawState | null =
       parsed.currentDraw &&
       typeof parsed.currentDraw === 'object' &&
       typeof parsed.currentDraw.drawId === 'string' &&
       isValidCardObject(parsed.currentDraw.card)
-        ? {
-            drawId: parsed.currentDraw.drawId,
-            card: parsed.currentDraw.card,
-            multiplier: parsed.currentDraw.multiplier === 2 ? 2 : 1,
-            playerName:
-              typeof parsed.currentDraw.playerName === 'string'
-                ? parsed.currentDraw.playerName
-                : null,
-            detonationSummary:
-              parsed.currentDraw.detonationSummary &&
-              typeof parsed.currentDraw.detonationSummary.hitCount === 'number' &&
-              Array.isArray(parsed.currentDraw.detonationSummary.affectedLabels)
-                ? {
-                    hitCount: parsed.currentDraw.detonationSummary.hitCount,
-                    affectedLabels: parsed.currentDraw.detonationSummary.affectedLabels.filter(
-                      (s): s is string => typeof s === 'string',
-                    ),
-                  }
-                : undefined,
-          }
+        ? (() => {
+            const latestCard =
+              defaultCardsById.get(parsed.currentDraw.card.id) ?? parsed.currentDraw.card;
+            const restoredRoll = isValidDynamicRoll(parsed.currentDraw.dynamicRoll)
+              ? parsed.currentDraw.dynamicRoll
+              : rollDynamicCardCondition(latestCard);
+            return {
+              drawId: parsed.currentDraw.drawId,
+              card: latestCard,
+              multiplier: parsed.currentDraw.multiplier === 2 ? 2 : 1,
+              playerName:
+                typeof parsed.currentDraw.playerName === 'string'
+                  ? parsed.currentDraw.playerName
+                  : null,
+              dynamicRoll: restoredRoll,
+              detonationSummary:
+                parsed.currentDraw.detonationSummary &&
+                typeof parsed.currentDraw.detonationSummary.hitCount === 'number' &&
+                Array.isArray(parsed.currentDraw.detonationSummary.affectedLabels)
+                  ? {
+                      hitCount: parsed.currentDraw.detonationSummary.hitCount,
+                      affectedLabels: parsed.currentDraw.detonationSummary.affectedLabels.filter(
+                        (s): s is string => typeof s === 'string',
+                      ),
+                    }
+                  : undefined,
+            };
+          })()
         : null;
 
     const activeCurses: ActiveCurseEffect[] = Array.isArray(parsed.activeCurses)
@@ -459,12 +522,12 @@ const BlackoutCardStageVisual = ({
   disabled: boolean;
   onClick: () => void;
 }) => {
-  const { card, multiplier, playerName, detonationSummary } = draw;
+  const { card, multiplier, playerName, dynamicRoll, detonationSummary } = draw;
   const meta = CARD_TYPE_META[card.type];
   const theme = CARD_THEME[card.type];
   const TypeIcon = theme.Icon;
-  const copy = resolveCardCopy(card, intensity);
-  const resolvedPenalty = resolveCardPenalty(card, intensity, multiplier);
+  const copy = resolveCardCopy(card, intensity, dynamicRoll);
+  const resolvedPenalty = resolveCardPenalty(card, intensity, multiplier, dynamicRoll);
 
   return (
     <button
@@ -476,7 +539,7 @@ const BlackoutCardStageVisual = ({
           ? `การ์ด ${copy.title}`
           : `การ์ด ${copy.title} แตะเพื่อจั่วใบถัดไป`
       }
-      className={`relative h-[372px] w-[284px] rounded-2xl text-left transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-red-400 sm:h-[410px] sm:w-[324px] ${
+      className={`relative h-[396px] w-[288px] rounded-2xl text-left transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-red-400 sm:h-[432px] sm:w-[328px] ${
         disabled ? 'cursor-default' : 'cursor-pointer hover:scale-[1.015] active:scale-[0.985]'
       }`}
       style={{ perspective: '1150px' }}
@@ -551,11 +614,16 @@ const BlackoutCardStageVisual = ({
             </div>
 
             {/* Center Content: Target + Big Headline + 1-line Rule */}
-            <div className="my-auto flex flex-col items-center py-2 text-center">
+            <div className="my-auto flex flex-col items-center py-1.5 text-center">
               <div
-                className={`mb-3 flex h-12 w-12 items-center justify-center rounded-2xl ring-1 ${theme.emblem}`}
+                className={`flex items-center justify-center rounded-2xl ring-1 ${theme.emblem} ${
+                  dynamicRoll ? 'mb-2 h-10 w-10' : 'mb-3 h-12 w-12'
+                }`}
               >
-                <TypeIcon className="h-6 w-6" strokeWidth={1.9} />
+                <TypeIcon
+                  className={dynamicRoll ? 'h-5 w-5' : 'h-6 w-6'}
+                  strokeWidth={1.9}
+                />
               </div>
 
               {copy.target && (
@@ -567,13 +635,81 @@ const BlackoutCardStageVisual = ({
                 </span>
               )}
 
-              <h2 className="text-xl font-bold leading-snug tracking-tight text-foreground sm:text-2xl">
+              <h2
+                key={dynamicRoll ? `title-${dynamicRoll.variantKey ?? dynamicRoll.badgeLabel}` : 'static-title'}
+                className="text-xl font-bold leading-snug tracking-tight text-foreground sm:text-2xl"
+              >
                 {copy.title}
               </h2>
 
-              <p className="mt-2.5 text-sm leading-relaxed text-foreground/85 sm:text-[15px]">
+              <p className="mt-2 text-xs leading-relaxed text-foreground/85 sm:text-sm">
                 {copy.description}
               </p>
+
+              {/* Dynamic Rolled Condition Highlight */}
+              {dynamicRoll && dynamicRoll.rule === 'battery_closest' && (
+                <div
+                  key={dynamicRoll.variantKey ?? dynamicRoll.badgeLabel}
+                  className="mt-3 w-full rounded-xl border border-amber-400/40 bg-black/40 px-3.5 py-2.5 animate-fade-up"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-amber-200/90">
+                      <BatteryCharging className="h-3.5 w-3.5 text-amber-300" />
+                      <span>เป้าหมายรอบนี้</span>
+                    </span>
+                    <span className="font-display text-lg font-extrabold text-amber-200 tabular-nums">
+                      {dynamicRoll.rolledNumber}%
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        (dynamicRoll.rolledNumber ?? 50) <= 20
+                          ? 'bg-red-500'
+                          : (dynamicRoll.rolledNumber ?? 50) <= 50
+                            ? 'bg-amber-400'
+                            : 'bg-emerald-400'
+                      }`}
+                      style={{
+                        width: `${Math.max(4, Math.min(100, dynamicRoll.rolledNumber ?? 50))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {dynamicRoll && dynamicRoll.rule === 'shirt_color' && (
+                <div
+                  key={dynamicRoll.variantKey ?? dynamicRoll.badgeLabel}
+                  className="mt-3 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-black/40 px-3.5 py-1.5 text-xs font-bold text-foreground animate-fade-up"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 rounded-full ring-1 ring-white/45"
+                    style={
+                      dynamicRoll.swatchPattern === 'striped'
+                        ? {
+                            backgroundImage:
+                              'repeating-linear-gradient(45deg, #f8fafc 0 3px, #ef4444 3px 6px, #38bdf8 6px 9px)',
+                          }
+                        : { backgroundColor: dynamicRoll.swatchHex ?? '#f59e0b' }
+                    }
+                  />
+                  <span>สีที่สุ่มได้: {dynamicRoll.badgeLabel}</span>
+                </div>
+              )}
+
+              {dynamicRoll &&
+                dynamicRoll.rule !== 'battery_closest' &&
+                dynamicRoll.rule !== 'shirt_color' && (
+                  <div
+                    key={dynamicRoll.variantKey ?? dynamicRoll.badgeLabel}
+                    className={`mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold animate-fade-up ${theme.dynamicPill}`}
+                  >
+                    <Dices className={`h-3.5 w-3.5 shrink-0 ${theme.dynamicIcon}`} />
+                    <span className="truncate">สุ่มได้: {dynamicRoll.badgeLabel}</span>
+                  </div>
+                )}
 
               {/* Dynamic chaos readout for Curse Detonate */}
               {card.effect === 'curse_detonate' && detonationSummary && (
@@ -758,8 +894,9 @@ const BlackoutDeckGame = () => {
     const appliedMultiplier: 1 | 2 = state.nextMultiplier;
     const nextMultiplierAfter: 1 | 2 = pickedCard.effect === 'double_next' ? 2 : 1;
 
-    // 3. Add newly triggered curses / soul link / reverse shield
-    const cardCopy = resolveCardCopy(pickedCard, state.intensity);
+    // 3. Roll dynamic condition (if applicable) & add newly triggered curses / soul link / reverse shield
+    const dynamicRoll = rollDynamicCardCondition(pickedCard);
+    const cardCopy = resolveCardCopy(pickedCard, state.intensity, dynamicRoll);
     const nextActiveCurses = [...decrementedEffects];
     if (pickedCard.type === 'curse') {
       const turns = pickedCard.durationTurns ?? 3;
@@ -810,7 +947,12 @@ const BlackoutDeckGame = () => {
 
     triggerFlipEffects(pickedCard.type, state.soundEnabled);
 
-    const penaltyText = resolveCardPenalty(pickedCard, state.intensity, appliedMultiplier);
+    const penaltyText = resolveCardPenalty(
+      pickedCard,
+      state.intensity,
+      appliedMultiplier,
+      dynamicRoll,
+    );
     const historyEntry: BlackoutHistoryItem = {
       drawId,
       drawNumber: state.drawCount + 1,
@@ -832,6 +974,7 @@ const BlackoutDeckGame = () => {
         card: pickedCard,
         multiplier: appliedMultiplier,
         playerName: drawerName,
+        dynamicRoll,
         detonationSummary,
       },
       activeCurses: nextActiveCurses,
@@ -882,7 +1025,12 @@ const BlackoutDeckGame = () => {
     const appliedMultiplier: 1 | 2 = skipped.multiplier;
     const nextMultiplierAfter: 1 | 2 = replacementCard.effect === 'double_next' ? 2 : 1;
 
-    const replacementCopy = resolveCardCopy(replacementCard, state.intensity);
+    const replacementDynamicRoll = rollDynamicCardCondition(replacementCard);
+    const replacementCopy = resolveCardCopy(
+      replacementCard,
+      state.intensity,
+      replacementDynamicRoll,
+    );
     const nextActiveCurses = [...cleanedCurses];
     if (replacementCard.type === 'curse') {
       const turns = replacementCard.durationTurns ?? 3;
@@ -932,7 +1080,12 @@ const BlackoutDeckGame = () => {
 
     triggerFlipEffects(replacementCard.type, state.soundEnabled);
 
-    const penaltyText = resolveCardPenalty(replacementCard, state.intensity, appliedMultiplier);
+    const penaltyText = resolveCardPenalty(
+      replacementCard,
+      state.intensity,
+      appliedMultiplier,
+      replacementDynamicRoll,
+    );
     const replacementHistoryItem: BlackoutHistoryItem = {
       drawId,
       drawNumber: state.drawCount,
@@ -954,6 +1107,7 @@ const BlackoutDeckGame = () => {
         card: replacementCard,
         multiplier: appliedMultiplier,
         playerName: skipped.playerName,
+        dynamicRoll: replacementDynamicRoll,
         detonationSummary,
       },
       activeCurses: nextActiveCurses,
@@ -965,6 +1119,53 @@ const BlackoutDeckGame = () => {
       ].slice(0, MAX_HISTORY),
     }));
   }, [isFlipping, state, allCardsMap, triggerFlipEffects]);
+
+  const handleRerollDynamicCondition = useCallback(() => {
+    if (isFlipping || !state.currentDraw) return;
+
+    const currentCard = allCardsMap.get(state.currentDraw.card.id) ?? state.currentDraw.card;
+    const nextRoll = rollDynamicCardCondition(
+      currentCard,
+      Math.random,
+      state.currentDraw.dynamicRoll,
+    );
+    if (!nextRoll) return;
+
+    if (state.soundEnabled) playShuffleSound();
+
+    const targetDrawId = state.currentDraw.drawId;
+    const updatedPenaltyText = resolveCardPenalty(
+      currentCard,
+      state.intensity,
+      state.currentDraw.multiplier,
+      nextRoll,
+    );
+    setState((prev) => {
+      if (!prev.currentDraw || prev.currentDraw.drawId !== targetDrawId) return prev;
+      return {
+        ...prev,
+        currentDraw: {
+          ...prev.currentDraw,
+          dynamicRoll: nextRoll,
+        },
+        activeCurses: prev.activeCurses.map((effect) =>
+          effect.instanceId === `curse-${targetDrawId}`
+            ? { ...effect, title: nextRoll.title, description: nextRoll.description }
+            : effect,
+        ),
+        history: prev.history.map((item) =>
+          item.drawId === targetDrawId
+            ? {
+                ...item,
+                title: nextRoll.title,
+                description: nextRoll.description,
+                penaltyText: updatedPenaltyText,
+              }
+            : item,
+        ),
+      };
+    });
+  }, [isFlipping, state.currentDraw, state.intensity, state.soundEnabled, allCardsMap]);
 
   const handleReshuffleDeck = useCallback(() => {
     if (state.soundEnabled) playShuffleSound();
@@ -1433,7 +1634,7 @@ const BlackoutDeckGame = () => {
               <Layers className="mb-3 h-10 w-10 text-muted-foreground" />
               <p className="text-sm font-semibold text-foreground">ปิดการ์ดไว้ครบทุกใบแล้ว</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                กดรีเซ็ตเพื่อเปิดสำรับเริ่มต้น 30 ใบได้เลย
+                กดรีเซ็ตเพื่อเปิดสำรับเริ่มต้น {DEFAULT_BLACKOUT_CARDS.length} ใบได้เลย
               </p>
               <Button
                 type="button"
@@ -1442,7 +1643,7 @@ const BlackoutDeckGame = () => {
                 className="mt-4 gap-1.5 rounded-xl"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>รีเซ็ตสำรับ 30 ใบ</span>
+                <span>รีเซ็ตสำรับ {DEFAULT_BLACKOUT_CARDS.length} ใบ</span>
               </Button>
             </div>
           ) : state.currentDraw ? (
@@ -1470,6 +1671,22 @@ const BlackoutDeckGame = () => {
 
         {/* === PRIMARY ACTIONS === */}
         <div className="mt-5 flex w-full max-w-xs flex-col items-center gap-2">
+          {state.currentDraw?.dynamicRoll && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isFlipping}
+              onClick={handleRerollDynamicCondition}
+              className={`h-9 w-full gap-1.5 rounded-xl text-xs font-semibold ${
+                CARD_THEME[state.currentDraw.card.type].rerollBtn
+              }`}
+            >
+              <Dices className="h-3.5 w-3.5" />
+              <span>{DYNAMIC_RULE_REROLL_LABEL[state.currentDraw.dynamicRoll.rule]}</span>
+            </Button>
+          )}
+
           {remainingCount > 0 ? (
             <div className="flex w-full items-center gap-2">
               <Button

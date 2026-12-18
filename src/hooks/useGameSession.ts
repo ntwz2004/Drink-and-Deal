@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 
 const DEVICE_KEY = 'dd_device_id';
+const LOCAL_SESSION_PREFIX = 'dd_session_';
+
+const HAS_SUPABASE_CONFIG = Boolean(
+  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+);
+
+async function getSupabaseClient() {
+  const { supabase } = await import('@/integrations/supabase/client');
+  return supabase;
+}
 
 export function getDeviceId(): string {
   let id = localStorage.getItem(DEVICE_KEY);
@@ -15,7 +24,8 @@ export function getDeviceId(): string {
 type StateKey = 'card_state' | 'dice_state' | 'wheel_state';
 
 /**
- * Persists a game state object to Lovable Cloud, keyed by a random device id.
+ * Persists a game state object to Lovable Cloud (Supabase), keyed by a random device id.
+ * Falls back to localStorage when Supabase env vars are not configured.
  * The stored state is only cleared when clear() is called (the "เริ่มใหม่" button).
  */
 export function useGameSession<T extends object>(key: StateKey) {
@@ -27,6 +37,18 @@ export function useGameSession<T extends object>(key: StateKey) {
     let active = true;
     (async () => {
       try {
+        if (!HAS_SUPABASE_CONFIG) {
+          const stored = localStorage.getItem(`${LOCAL_SESSION_PREFIX}${key}`);
+          if (stored) {
+            const raw = JSON.parse(stored);
+            if (active && raw && typeof raw === 'object' && Object.keys(raw).length > 0) {
+              setInitial(raw as T);
+            }
+          }
+          return;
+        }
+
+        const supabase = await getSupabaseClient();
         const { data } = await supabase
           .from('game_sessions')
           .select(key)
@@ -52,13 +74,25 @@ export function useGameSession<T extends object>(key: StateKey) {
     (state: T) => {
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => {
-        supabase
-          .from('game_sessions')
-          .upsert(
-            { device_id: getDeviceId(), [key]: state } as never,
-            { onConflict: 'device_id' },
+        if (!HAS_SUPABASE_CONFIG) {
+          try {
+            localStorage.setItem(`${LOCAL_SESSION_PREFIX}${key}`, JSON.stringify(state));
+          } catch {
+            // ignore storage quota errors
+          }
+          return;
+        }
+
+        getSupabaseClient()
+          .then((supabase) =>
+            supabase
+              .from('game_sessions')
+              .upsert(
+                { device_id: getDeviceId(), [key]: state } as never,
+                { onConflict: 'device_id' },
+              ),
           )
-          .then(() => undefined);
+          .catch(() => undefined);
       }, 400);
     },
     [key],
@@ -66,6 +100,16 @@ export function useGameSession<T extends object>(key: StateKey) {
 
   const clear = useCallback(async () => {
     if (timer.current) clearTimeout(timer.current);
+    if (!HAS_SUPABASE_CONFIG) {
+      try {
+        localStorage.removeItem(`${LOCAL_SESSION_PREFIX}${key}`);
+      } catch {
+        // ignore storage errors
+      }
+      return;
+    }
+
+    const supabase = await getSupabaseClient();
     await supabase
       .from('game_sessions')
       .upsert({ device_id: getDeviceId(), [key]: {} } as never, { onConflict: 'device_id' });

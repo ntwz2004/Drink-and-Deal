@@ -3,37 +3,42 @@ import {
   advanceActiveCurses,
   buildShuffledDeckIds,
   DEFAULT_BLACKOUT_CARDS,
+  DYNAMIC_RULE_REROLL_LABEL,
+  isBlackoutDynamicRule,
   resolveCardCopy,
   resolveCardPenalty,
+  rollDynamicCardCondition,
+  SHIRT_COLOR_OPTIONS,
+  THAI_MONTHS,
   type ActiveCurseEffect,
   type BlackoutCard,
 } from '@/lib/blackoutDeckData';
 
 describe('Blackout Deck Data', () => {
-  it('contains exactly 30 unique cards with the exact 10/7/7/6 type distribution', () => {
-    expect(DEFAULT_BLACKOUT_CARDS).toHaveLength(30);
+  it('contains exactly 60 unique cards with the exact 20/14/14/12 type distribution', () => {
+    expect(DEFAULT_BLACKOUT_CARDS).toHaveLength(60);
 
     const ids = DEFAULT_BLACKOUT_CARDS.map((c) => c.id);
-    expect(new Set(ids).size).toBe(30);
+    expect(new Set(ids).size).toBe(60);
 
     const titles = DEFAULT_BLACKOUT_CARDS.map((c) => c.title);
-    expect(new Set(titles).size).toBe(30);
+    expect(new Set(titles).size).toBe(60);
 
     const instant = DEFAULT_BLACKOUT_CARDS.filter((c) => c.type === 'instant');
     const curse = DEFAULT_BLACKOUT_CARDS.filter((c) => c.type === 'curse');
     const duel = DEFAULT_BLACKOUT_CARDS.filter((c) => c.type === 'duel');
     const chaos = DEFAULT_BLACKOUT_CARDS.filter((c) => c.type === 'chaos');
 
-    expect(instant).toHaveLength(10);
-    expect(curse).toHaveLength(7);
-    expect(duel).toHaveLength(7);
-    expect(chaos).toHaveLength(6);
+    expect(instant).toHaveLength(20);
+    expect(curse).toHaveLength(14);
+    expect(duel).toHaveLength(14);
+    expect(chaos).toHaveLength(12);
 
     for (const c of curse) {
       expect(c.durationTurns).toBe(3);
     }
 
-    const chaosEffects = new Set(chaos.map((c) => c.effect));
+    const chaosEffects = new Set(chaos.map((c) => c.effect).filter(Boolean));
     expect(chaosEffects).toEqual(
       new Set([
         'double_next',
@@ -110,7 +115,7 @@ describe('Blackout Deck Data', () => {
     const disabled = ['inst-1', 'curse-1'];
 
     const deck = buildShuffledDeckIds(custom, disabled);
-    expect(deck).toHaveLength(30 + 1 - 2);
+    expect(deck).toHaveLength(60 + 1 - 2);
     expect(deck).toContain('custom-1');
     expect(deck).not.toContain('inst-1');
     expect(deck).not.toContain('curse-1');
@@ -144,5 +149,100 @@ describe('Blackout Deck Data', () => {
     expect(turn3.remaining).toHaveLength(0);
     expect(turn3.expired).toHaveLength(1);
     expect(turn3.expired[0].instanceId).toBe('c1');
+  });
+
+  it('rolls dynamic shirt colors beyond black/white and never repeats on re-roll', () => {
+    const shirtCard = DEFAULT_BLACKOUT_CARDS.find((c) => c.id === 'inst-2')!;
+    expect(shirtCard.dynamicRule).toBe('shirt_color');
+    expect(SHIRT_COLOR_OPTIONS.length).toBeGreaterThanOrEqual(10);
+
+    const first = rollDynamicCardCondition(shirtCard, () => 0)!;
+    const second = rollDynamicCardCondition(shirtCard, () => 0, first)!;
+    const colorful = rollDynamicCardCondition(shirtCard, () => 0.5)!;
+
+    expect(first.rule).toBe('shirt_color');
+    expect(second.variantKey).not.toBe(first.variantKey);
+    expect(colorful.badgeLabel).not.toBe('สีดำ');
+    expect(colorful.badgeLabel).not.toBe('สีขาว');
+
+    const resolved = resolveCardCopy(shirtCard, 'hardcore', colorful);
+    expect(resolved.title).toBe(colorful.title);
+    expect(resolved.description).toBe(colorful.description);
+  });
+
+  it('rolls a random battery target between 1% and 100% and changes on re-roll', () => {
+    const batteryCard = DEFAULT_BLACKOUT_CARDS.find((c) => c.id === 'inst-3')!;
+    expect(batteryCard.dynamicRule).toBe('battery_closest');
+
+    const minRoll = rollDynamicCardCondition(batteryCard, () => 0)!;
+    const midRoll = rollDynamicCardCondition(batteryCard, () => 0.62)!;
+    const maxRoll = rollDynamicCardCondition(batteryCard, () => 0.999)!;
+    const rerolled = rollDynamicCardCondition(batteryCard, () => 0, minRoll)!;
+
+    expect(minRoll.rolledNumber).toBe(1);
+    expect(midRoll.rolledNumber).toBe(63);
+    expect(midRoll.title).toContain('63%');
+    expect(midRoll.description).toContain('ใกล้ 63% ที่สุด');
+    expect(maxRoll.rolledNumber).toBe(100);
+    expect(rerolled.rolledNumber).not.toBe(minRoll.rolledNumber);
+    expect(rerolled.rolledNumber).toBeGreaterThanOrEqual(1);
+    expect(rerolled.rolledNumber).toBeLessThanOrEqual(100);
+  });
+
+  it('rolls varied age/birthday, relationship, and arrival rules instead of fixed targets', () => {
+    const ageCard = DEFAULT_BLACKOUT_CARDS.find((c) => c.id === 'inst-8')!;
+    const relCard = DEFAULT_BLACKOUT_CARDS.find((c) => c.id === 'inst-5')!;
+    const arrivalCard = DEFAULT_BLACKOUT_CARDS.find((c) => c.id === 'inst-6')!;
+
+    const older = rollDynamicCardCondition(ageCard, () => 0.05)!;
+    const younger = rollDynamicCardCondition(ageCard, () => 0.25)!;
+    const closest = rollDynamicCardCondition(ageCard, () => 0.45)!;
+    const day = rollDynamicCardCondition(ageCard, () => 0.65)!;
+    const month = rollDynamicCardCondition(ageCard, () => 0.95)!;
+
+    expect(older.badgeLabel).toContain('มากกว่าผู้จั่ว');
+    expect(younger.badgeLabel).toContain('น้อยกว่าผู้จั่ว');
+    expect(closest.badgeLabel).toContain('ใกล้ผู้จั่ว');
+    expect(day.rolledNumber).toBeGreaterThanOrEqual(1);
+    expect(day.rolledNumber).toBeLessThanOrEqual(31);
+    expect(THAI_MONTHS.some((m) => month.badgeLabel.includes(m))).toBe(true);
+
+    const ageReroll = rollDynamicCardCondition(ageCard, () => 0, older)!;
+    expect(ageReroll.variantKey).not.toBe(older.variantKey);
+
+    const relFirst = rollDynamicCardCondition(relCard, () => 0)!;
+    const relSecond = rollDynamicCardCondition(relCard, () => 0, relFirst)!;
+    expect(relSecond.variantKey).not.toBe(relFirst.variantKey);
+
+    const arrFirst = rollDynamicCardCondition(arrivalCard, () => 0)!;
+    const arrSecond = rollDynamicCardCondition(arrivalCard, () => 0, arrFirst)!;
+    expect(arrSecond.variantKey).not.toBe(arrFirst.variantKey);
+  });
+
+  it('supports clean dynamic rolling and non-repeating re-rolls across all 26 dynamic cards', () => {
+    const dynamicCards = DEFAULT_BLACKOUT_CARDS.filter((c) => Boolean(c.dynamicRule));
+    expect(dynamicCards).toHaveLength(26);
+
+    for (const card of dynamicCards) {
+      expect(isBlackoutDynamicRule(card.dynamicRule)).toBe(true);
+      expect(DYNAMIC_RULE_REROLL_LABEL[card.dynamicRule!].length).toBeGreaterThan(0);
+
+      const first = rollDynamicCardCondition(card, () => 0);
+      expect(first).toBeDefined();
+      expect(first!.title.length).toBeGreaterThan(0);
+      expect(first!.target.length).toBeGreaterThan(0);
+      expect(first!.description.length).toBeGreaterThan(0);
+      expect(first!.badgeLabel.length).toBeGreaterThan(0);
+
+      const second = rollDynamicCardCondition(card, () => 0, first);
+      expect(second).toBeDefined();
+      expect(second!.variantKey).not.toBe(first!.variantKey);
+    }
+
+    // Mystery box lucky pass honors penaltyOverride cleanly
+    const mysteryCard = DEFAULT_BLACKOUT_CARDS.find((c) => c.id === 'inst-20')!;
+    const luckyPass = rollDynamicCardCondition(mysteryCard, () => 0)!;
+    expect(luckyPass.penaltyOverride).toContain('รอดฟรี');
+    expect(resolveCardPenalty(mysteryCard, 'inferno', 2, luckyPass)).toContain('รอดฟรี');
   });
 });

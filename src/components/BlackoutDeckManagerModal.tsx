@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  Dices,
   Flame,
   Plus,
   RotateCcw,
@@ -427,6 +428,12 @@ const BlackoutDeckManagerModal = ({
                               <Icon className="h-3 w-3" />
                               <span>{meta.label}</span>
                             </span>
+                            {card.dynamicRule && (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                                <Dices className="h-2.5 w-2.5" />
+                                <span>สุ่มเงื่อนไข</span>
+                              </span>
+                            )}
                             {card.isCustom && (
                               <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
                                 สร้างเอง
@@ -480,7 +487,7 @@ const BlackoutDeckManagerModal = ({
             className="gap-1.5 rounded-xl border-white/10 bg-white/[0.03] text-xs hover:border-red-400/35 hover:bg-red-500/10 hover:text-red-200"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>รีเซ็ตสำรับกลับค่าเริ่มต้น 30 ใบ</span>
+            <span>รีเซ็ตสำรับกลับค่าเริ่มต้น {DEFAULT_BLACKOUT_CARDS.length} ใบ</span>
           </Button>
 
           <Button
