@@ -97,12 +97,13 @@ const CardPips = ({ rank, suit, colorClass }: Props) => {
       {layout.map((pos, i) => (
         <span
           key={i}
-          className={`absolute leading-none ${colorClass}`}
+          className={`absolute leading-none ${colorClass} ${
+            isAce ? 'text-[4.5rem] sm:text-[5.5rem]' : 'text-[1.7rem] sm:text-[2.1rem]'
+          }`}
           style={{
             top: `${pos.top}%`,
             left: `${pos.left}%`,
             transform: `translate(-50%, -50%) ${pos.flip ? 'rotate(180deg)' : ''}`,
-            fontSize: isAce ? '5.5rem' : '2.1rem',
           }}
         >
           {suit}

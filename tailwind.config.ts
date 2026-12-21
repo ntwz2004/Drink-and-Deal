@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -17,7 +18,6 @@ export default {
         sans: ['"IBM Plex Sans Thai"', "system-ui", "sans-serif"],
         display: ['"Anuphan"', '"Fraunces"', '"IBM Plex Sans Thai"', "system-ui", "sans-serif"],
         serif: ['"Fraunces"', '"Anuphan"', "Georgia", "serif"],
-        kanit: ['"Anuphan"', '"IBM Plex Sans Thai"', "system-ui", "sans-serif"],
       },
       colors: {
         "card-red": "hsl(var(--card-red))",
@@ -25,10 +25,22 @@ export default {
         "card-face": "hsl(var(--card-face))",
         felt: {
           deep: "hsl(var(--felt-deep))",
+          header: "hsl(var(--felt-header))",
+          sheet: "hsl(var(--felt-sheet))",
+          surface: "hsl(var(--felt-surface))",
           DEFAULT: "hsl(var(--background))",
+          elevated: "hsl(var(--felt-elevated))",
           raised: "hsl(var(--card))",
+          banner: "hsl(var(--felt-banner))",
+          hover: "hsl(var(--felt-hover))",
           rail: "hsl(var(--felt-rail))",
         },
+        overlay: "hsl(var(--overlay))",
+        safe: {
+          DEFAULT: "hsl(var(--safe))",
+          foreground: "hsl(var(--safe-foreground))",
+        },
+        "danger-soft": "hsl(var(--danger-soft))",
         ivory: {
           DEFAULT: "hsl(var(--ivory))",
           muted: "hsl(var(--ivory-muted))",
@@ -77,16 +89,6 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        sidebar: {
-          DEFAULT: "hsl(var(--sidebar-background))",
-          foreground: "hsl(var(--sidebar-foreground))",
-          primary: "hsl(var(--sidebar-primary))",
-          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
-          accent: "hsl(var(--sidebar-accent))",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
-          border: "hsl(var(--sidebar-border))",
-          ring: "hsl(var(--sidebar-ring))",
-        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -103,21 +105,7 @@ export default {
         "lacquer-pressed": "0 1px 0 0 hsl(0 64% 26%), 0 4px 10px -6px rgba(2, 8, 5, 0.8)",
         "felt-press": "0 2px 0 0 hsl(154 52% 5%), 0 6px 14px -8px rgba(2, 8, 5, 0.75)",
       },
-      keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
-      },
-      animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-      },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;

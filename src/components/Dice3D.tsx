@@ -117,7 +117,7 @@ const Dice3D = ({
       onClick={onClick}
       disabled={isRolling}
       aria-label={label}
-      className="cursor-pointer border-none bg-transparent p-0 outline-none transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97] disabled:cursor-default focus-visible:ring-2 focus-visible:ring-primary"
+      className="relative cursor-pointer border-none bg-transparent p-0 outline-none transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97] disabled:cursor-default focus-visible:ring-2 focus-visible:ring-primary"
       style={{
         perspective: `${size * 5}px`,
         width: size,
@@ -125,8 +125,15 @@ const Dice3D = ({
         borderRadius: `${radius}px`,
       }}
     >
+      {/* Grounded contact shadow on felt tray */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -bottom-2.5 left-1/2 h-3 w-[82%] -translate-x-1/2 rounded-full bg-black/60 blur-[6px] transition-all duration-300 ${
+          isRolling ? 'scale-75 opacity-40' : 'scale-100 opacity-75'
+        }`}
+      />
       <div
-        className="relative h-full w-full"
+        className="pointer-events-none relative h-full w-full motion-reduce:!transition-none"
         style={{
           transformStyle: 'preserve-3d',
           transition: 'transform 1.6s cubic-bezier(0.15, 0.8, 0.3, 1)',

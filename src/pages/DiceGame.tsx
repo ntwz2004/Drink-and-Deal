@@ -33,14 +33,41 @@ function normalizeFaces(faces: unknown, count: number): number[] {
   return Array.from({ length: count }, (_, i) => valid[i] ?? ((i % 6) + 1));
 }
 
-function getResponsiveDiceSize(viewportWidth: number, diceCount: number): number {
+function getResponsiveDiceSize(
+  trayWidth: number | null,
+  viewportWidth: number,
+  diceCount: number,
+): number {
   const isTiny = viewportWidth < 380;
+  const isCompactPhone = viewportWidth < 430;
   const isMobile = viewportWidth < 640;
-  if (diceCount === 1) return isTiny ? 136 : isMobile ? 160 : 184;
-  if (diceCount === 2) return isTiny ? 104 : isMobile ? 118 : 138;
-  if (diceCount === 3) return isTiny ? 84 : isMobile ? 96 : 114;
-  if (diceCount === 4) return isTiny ? 86 : isMobile ? 96 : 112;
-  return isTiny ? 76 : isMobile ? 86 : 102;
+
+  const horizontalPadding = isMobile ? 24 : 40;
+  const fallbackTrayWidth = Math.max(244, viewportWidth - (isMobile ? 64 : 120));
+  const innerWidth = Math.max(200, (trayWidth && trayWidth > 0 ? trayWidth : fallbackTrayWidth) - horizontalPadding);
+
+  if (diceCount === 1) {
+    const cap = isTiny ? 136 : isMobile ? 156 : 184;
+    return Math.max(88, Math.min(cap, Math.floor(innerWidth * 0.62)));
+  }
+  if (diceCount === 2) {
+    const gap = isMobile ? 24 : 40;
+    const cap = isTiny ? 96 : isMobile ? 112 : 138;
+    return Math.max(68, Math.min(cap, Math.floor((innerWidth - gap - 16) / 2)));
+  }
+  if (diceCount === 4) {
+    const gap = isMobile ? 20 : 32;
+    const cap = isTiny ? 84 : isMobile ? 96 : 112;
+    return Math.max(64, Math.min(cap, Math.floor((innerWidth - gap - 16) / 2)));
+  }
+  if (diceCount === 3) {
+    const gap = isMobile ? 14 : 28;
+    const cap = isCompactPhone ? 74 : isMobile ? 88 : 112;
+    return Math.max(54, Math.min(cap, Math.floor((innerWidth - gap * 2 - 12) / 3)));
+  }
+  const gap = isMobile ? 14 : 28;
+  const cap = isCompactPhone ? 68 : isMobile ? 80 : 100;
+  return Math.max(54, Math.min(cap, Math.floor((innerWidth - gap * 2 - 12) / 3)));
 }
 
 const DiceGame = () => {
@@ -53,8 +80,10 @@ const DiceGame = () => {
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1024,
   );
+  const [trayWidth, setTrayWidth] = useState<number | null>(null);
   const [popupOpen, setPopupOpen] = useState(false);
   const rollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const trayRef = useRef<HTMLDivElement | null>(null);
 
   const { loaded, initial, save, clear } = useGameSession<DiceState>('dice_state');
 
@@ -98,12 +127,39 @@ const DiceGame = () => {
     });
   }, [loaded, isRolling, players, diceCount, results, displayFaces, save]);
 
-  // Track viewport width for responsive dice sizing
+  // Track viewport & actual dice tray width for overflow-safe responsive sizing
   useEffect(() => {
-    const update = () => setViewportWidth(window.innerWidth);
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
+    const updateViewport = () => setViewportWidth(window.innerWidth);
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+
+    const el = trayRef.current;
+    if (!el) {
+      return () => window.removeEventListener('resize', updateViewport);
+    }
+
+    const measureTray = () => {
+      if (el.clientWidth > 0) setTrayWidth(el.clientWidth);
+    };
+    measureTray();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver((entries) => {
+        const width = entries[0]?.contentRect?.width;
+        if (width && width > 0) setTrayWidth(width);
+      });
+      observer.observe(el);
+      return () => {
+        observer.disconnect();
+        window.removeEventListener('resize', updateViewport);
+      };
+    }
+
+    window.addEventListener('resize', measureTray);
+    return () => {
+      window.removeEventListener('resize', measureTray);
+      window.removeEventListener('resize', updateViewport);
+    };
   }, []);
 
   useEffect(
@@ -113,7 +169,7 @@ const DiceGame = () => {
     [],
   );
 
-  const diceSize = getResponsiveDiceSize(viewportWidth, diceCount);
+  const diceSize = getResponsiveDiceSize(trayWidth, viewportWidth, diceCount);
 
   const handleDiceCountChange = (nextCount: number) => {
     if (isRolling) return;
@@ -195,27 +251,27 @@ const DiceGame = () => {
     diceCount === 1
       ? 'flex items-center justify-center'
       : diceCount === 2
-        ? 'flex flex-wrap items-center justify-center gap-7 sm:gap-10'
+        ? 'flex flex-wrap items-center justify-center gap-6 sm:gap-10'
         : diceCount === 4
-          ? 'grid grid-cols-2 place-items-center gap-6 sm:gap-8'
-          : 'grid grid-cols-3 place-items-center gap-4 sm:gap-7';
+          ? 'grid grid-cols-2 place-items-center gap-5 sm:gap-8'
+          : 'grid grid-cols-3 place-items-center gap-3.5 sm:gap-7';
 
   return (
     <div className="min-h-screen flex flex-col">
       <AppHeader />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-5 sm:px-6 sm:py-9">
         {/* Heading */}
-        <div className="mb-8 flex flex-col items-center text-center">
+        <div className="mb-5 flex flex-col items-center text-center sm:mb-8">
           <div className="table-kicker">
-            <span>TABLE 04</span>
+            <span className="kicker-en">TABLE 04</span>
             <span className="inline-block h-px w-8 bg-primary/45" aria-hidden="true" />
             <span>ลูกเต๋า 3 มิติ · 1–{MAX_DICE} ลูก</span>
           </div>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ivory sm:text-4xl">
+          <h1 className="mt-1.5 font-display text-2xl font-bold leading-snug text-ivory sm:mt-2 sm:text-4xl">
             ทอยลูกเต๋า 3D
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:mt-1.5 sm:text-sm">
             เพิ่มลูกเต๋าได้ถึง {MAX_DICE} ลูก และใส่ชื่อเพื่อนประจำหน้า 1–6 (สูงสุด 6 คน) ออกหน้าใครคนนั้นรับจบ
           </p>
         </div>
@@ -223,14 +279,14 @@ const DiceGame = () => {
         {/* Main 2-column layout */}
         <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           {/* Dice Stage — Recessed Baize Dice Tray */}
-          <section className="felt-panel flex flex-col items-center justify-center p-5 sm:p-8 lg:col-span-7">
+          <section className="felt-panel flex flex-col items-center justify-center p-4 sm:p-8 lg:col-span-7">
             {/* Dice Count Stepper */}
             <div className="mb-4 flex w-full flex-wrap items-center justify-between gap-3">
-              <span className="font-serif text-xs font-bold tracking-[0.14em] uppercase text-primary/90">
+              <span className="font-display text-xs font-bold leading-normal text-primary">
                 จำนวนลูกเต๋าบนโต๊ะ
               </span>
 
-              <div className="felt-well flex items-center gap-1.5 p-1">
+              <div className="felt-well flex items-center gap-1 p-1">
                 <Button
                   type="button"
                   variant="ghost"
@@ -238,14 +294,14 @@ const DiceGame = () => {
                   disabled={isRolling || diceCount <= MIN_DICE}
                   onClick={() => handleDiceCountChange(diceCount - 1)}
                   aria-label="ลดจำนวนลูกเต๋า"
-                  className="h-8 w-8 rounded-lg"
+                  className="h-11 w-11 rounded-lg"
                 >
-                  <Minus className="h-3.5 w-3.5" />
+                  <Minus className="h-4 w-4" />
                 </Button>
 
                 <span
                   data-testid="dice-count-value"
-                  className="min-w-[68px] text-center font-serif text-sm font-extrabold text-ivory tabular-nums"
+                  className="min-w-[68px] text-center font-sans text-sm font-bold text-ivory tabular-nums"
                 >
                   {diceCount} ลูก
                 </span>
@@ -257,15 +313,18 @@ const DiceGame = () => {
                   disabled={isRolling || diceCount >= MAX_DICE}
                   onClick={() => handleDiceCountChange(diceCount + 1)}
                   aria-label="เพิ่มจำนวนลูกเต๋า"
-                  className="h-8 w-8 rounded-lg"
+                  className="h-11 w-11 rounded-lg"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4" />
                 </Button>
               </div>
             </div>
 
             {/* Recessed Dice Tray */}
-            <div className="felt-well relative flex min-h-[240px] w-full items-center justify-center border-dashed border-primary/30 px-5 py-8 sm:min-h-[272px] sm:py-10">
+            <div
+              ref={trayRef}
+              className="felt-well relative isolate flex min-h-[228px] w-full items-center justify-center border-dashed border-primary/30 px-3 py-7 sm:min-h-[272px] sm:px-5 sm:py-10"
+            >
               <div className={trayGridClass}>
                 {displayFaces.map((face, idx) => (
                   <Dice3D
@@ -291,7 +350,7 @@ const DiceGame = () => {
               onClick={roll}
               disabled={isRolling}
               size="lg"
-              className="mt-4 w-full max-w-xs gap-2"
+              className="relative z-10 mt-4 w-full max-w-xs gap-2"
             >
               <Dices className="h-5 w-5" />
               <span>
@@ -303,23 +362,23 @@ const DiceGame = () => {
               </span>
             </Button>
 
-            {/* Latest Result Banner */}
+            {/* Latest Result Ticket — Aged Ivory Tabletop Plaque */}
             {results && !isRolling && (
               <button
                 type="button"
                 onClick={() => setPopupOpen(true)}
-                className="mt-6 flex w-full max-w-md items-center justify-between gap-4 rounded-xl border border-primary/45 bg-[#193D2D] px-4 py-3.5 text-left shadow-felt-press transition-transform hover:border-primary/70 active:translate-y-[1px] animate-scale-in"
+                className="ivory-stock mt-5 flex w-full max-w-md items-center justify-between gap-4 rounded-xl border-2 border-ivory-edge px-4 py-3.5 text-left text-card-black shadow-card-physical transition-all hover:border-primary active:translate-y-[1px] animate-scale-in"
               >
                 {singleResult !== null ? (
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="ivory-stock flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#C6B89A] font-serif text-xl font-extrabold text-card-red shadow-sm">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-card-black/15 bg-white/75 font-serif text-xl font-extrabold text-card-red shadow-sm">
                       {singleResult}
                     </span>
                     <div className="min-w-0">
-                      <p className="font-serif text-[11px] font-bold tracking-wider uppercase text-primary">
+                      <p className="font-display text-xs font-bold leading-normal text-card-red">
                         ผลรอบล่าสุด
                       </p>
-                      <p className="truncate font-display text-base font-bold text-ivory">
+                      <p className="truncate py-0.5 font-display text-base font-bold leading-normal text-card-black">
                         {singleWinner ? `${singleWinner} (หน้า ${singleResult})` : `ออกแต้มหน้า ${singleResult}`}
                       </p>
                     </div>
@@ -327,21 +386,21 @@ const DiceGame = () => {
                 ) : (
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-serif text-[11px] font-bold tracking-wider uppercase text-primary">
+                      <p className="font-display text-xs font-bold leading-normal text-card-red">
                         ผลรวม {totalSum} แต้ม
                       </p>
                       <div className="flex flex-wrap gap-1">
                         {results.map((face, i) => (
                           <span
                             key={`res-${i}`}
-                            className="ivory-stock inline-flex h-6 w-6 items-center justify-center rounded-md border border-[#C6B89A] font-serif text-xs font-extrabold text-card-red"
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-card-black/15 bg-white/80 font-serif text-xs font-extrabold text-card-red"
                           >
                             {face}
                           </span>
                         ))}
                       </div>
                     </div>
-                    <p className="mt-1.5 truncate font-display text-sm font-bold text-ivory">
+                    <p className="mt-1 truncate py-0.5 font-display text-sm font-bold leading-normal text-card-black">
                       {hitEntries
                         .map((entry) => {
                           const label = entry.playerName || `หน้า ${entry.face}`;
@@ -351,19 +410,23 @@ const DiceGame = () => {
                     </p>
                   </div>
                 )}
-                <span className="shrink-0 text-xs font-bold text-primary">ดูผล</span>
+                <span className="shrink-0 rounded-lg bg-felt px-3 py-1.5 text-xs font-bold text-ivory shadow-sm">
+                  ดูผล
+                </span>
               </button>
             )}
           </section>
 
-          {/* Dealer Player Roster Panel (strictly max 6 players for faces 1–6) */}
-          <section className="felt-panel p-6 lg:col-span-5">
-            <div className="mb-4 flex items-center justify-between gap-2 border-b border-primary/15 pb-3.5">
+          {/* Dealer Player Ledger (strictly max 6 players for faces 1–6) */}
+          <section className="felt-panel p-5 sm:p-6 lg:col-span-5">
+            <div className="mb-4 flex items-center justify-between gap-2 border-b border-primary/20 pb-3.5">
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-primary" />
-                <h2 className="font-display text-base font-bold text-ivory">รายชื่อประจำหน้าเต๋า</h2>
+                <h2 className="font-display text-base font-bold leading-snug text-ivory">
+                  ป้ายชื่อประจำหน้าเต๋า
+                </h2>
               </div>
-              <span className="font-serif text-xs font-bold text-primary/90 tabular-nums">
+              <span className="font-sans text-xs font-bold text-primary/90 tabular-nums">
                 {filledCount}/6 คน · สูงสุด 6 คน
               </span>
             </div>
@@ -384,8 +447,8 @@ const DiceGame = () => {
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-serif text-sm font-extrabold ${
                         isWinnerSlot
-                          ? 'ivory-stock border border-[#C6B89A] text-card-red shadow-sm'
-                          : 'border border-primary/25 bg-[#123023] text-primary'
+                          ? 'ivory-stock border border-ivory-edge text-card-red shadow-sm'
+                          : 'border border-primary/25 bg-felt-elevated text-primary'
                       }`}
                     >
                       {num}
@@ -409,7 +472,7 @@ const DiceGame = () => {
             <div className="mt-5 flex justify-end border-t border-primary/15 pt-4">
               <Button onClick={resetGame} variant="outline" size="sm" className="gap-2">
                 <RotateCcw className="h-3.5 w-3.5 text-primary/80" />
-                <span>ล้างข้อมูลเริ่มใหม่</span>
+                <span>ล้างโต๊ะเริ่มใหม่</span>
               </Button>
             </div>
           </section>
@@ -420,20 +483,20 @@ const DiceGame = () => {
           <DialogContent className="max-w-sm text-center">
             {singleResult !== null ? (
               <>
-                <div className="ivory-stock mx-auto mb-1 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[#C6B89A] shadow-card-physical">
+                <div className="ivory-stock mx-auto mb-1 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-ivory-edge shadow-card-physical">
                   <span className="font-serif text-3xl font-extrabold text-card-red">
                     {singleResult}
                   </span>
                 </div>
-                <DialogTitle className="flex items-center justify-center gap-1.5 font-serif text-xs font-bold tracking-[0.15em] uppercase text-primary">
-                  <Trophy className="h-3.5 w-3.5" />
+                <DialogTitle className="flex items-center justify-center gap-1.5 font-display text-sm font-bold text-primary">
+                  <Trophy className="h-4 w-4" />
                   <span>ออกแต้มหน้า {singleResult}</span>
                 </DialogTitle>
                 <DialogDescription className="sr-only">
-                  แสดงผลการทอยลูกเต๋าและผู้เล่นที่ตรงกับหมายเลขที่ออก
+                  แสดงผลการทอยลูกเต๋าและผู้เล่นที่ตรงกับแต้มหน้าเต๋าที่ออก
                 </DialogDescription>
-                <p className="mt-1 break-words font-display text-3xl font-bold text-ivory">
-                  {singleWinner || `หมายเลข ${singleResult}`}
+                <p className="mt-1 break-words font-display text-3xl font-bold leading-snug text-ivory">
+                  {singleWinner || `แต้มหน้า ${singleResult}`}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {singleWinner ? 'ถึงคิวคุณแล้ว จัดไปเลย!' : `ลูกเต๋าออกหน้า ${singleResult} ในรอบนี้`}
@@ -446,15 +509,15 @@ const DiceGame = () => {
                   {(results ?? []).map((face, i) => (
                     <span
                       key={`modal-die-${i}`}
-                      className="ivory-stock flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#C6B89A] font-serif text-2xl font-extrabold text-card-red shadow-card-physical"
+                      className="ivory-stock flex h-12 w-12 items-center justify-center rounded-xl border-2 border-ivory-edge font-serif text-2xl font-extrabold text-card-red shadow-card-physical"
                     >
                       {face}
                     </span>
                   ))}
                 </div>
 
-                <DialogTitle className="flex items-center justify-center gap-1.5 font-serif text-xs font-bold tracking-[0.15em] uppercase text-primary">
-                  <Trophy className="h-3.5 w-3.5" />
+                <DialogTitle className="flex items-center justify-center gap-1.5 font-display text-sm font-bold text-primary">
+                  <Trophy className="h-4 w-4" />
                   <span>ทอย {diceCount} ลูก · ผลรวม {totalSum} แต้ม</span>
                 </DialogTitle>
                 <DialogDescription className="sr-only">
@@ -468,15 +531,15 @@ const DiceGame = () => {
                       className="felt-well flex items-center justify-between gap-2 px-3.5 py-2"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <span className="ivory-stock flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#C6B89A] font-serif text-xs font-extrabold text-card-red">
+                        <span className="ivory-stock flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-ivory-edge font-serif text-xs font-extrabold text-card-red">
                           {entry.face}
                         </span>
-                        <span className="truncate font-display text-sm font-bold text-ivory">
-                          {entry.playerName || `หมายเลข ${entry.face}`}
+                        <span className="truncate py-0.5 font-display text-sm font-bold leading-normal text-ivory">
+                          {entry.playerName || `แต้มหน้า ${entry.face}`}
                         </span>
                       </div>
                       {entry.count > 1 ? (
-                        <span className="shrink-0 rounded-md bg-lacquer px-2 py-0.5 font-serif text-[11px] font-extrabold text-ivory">
+                        <span className="shrink-0 rounded-md bg-lacquer px-2 py-0.5 font-sans text-[11px] font-bold text-ivory">
                           โดนเบิ้ล ×{entry.count}
                         </span>
                       ) : (

@@ -14,28 +14,28 @@ const AppHeader = () => {
   const isHome = pathname === '/';
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-primary/25 bg-[#0A1D15]/95 shadow-[0_10px_28px_-14px_rgba(2,8,5,0.9)] backdrop-blur-md">
+    <header className="sticky top-0 z-30 w-full border-b border-primary/30 bg-felt-header shadow-[0_10px_28px_-14px_rgba(2,8,5,0.92),inset_0_1px_0_rgba(246,241,227,0.06)]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Top Brand + Desktop Nav Row */}
-        <div className="flex h-14 items-center justify-between gap-4 md:h-16">
+        <div className="flex h-12 items-center justify-between gap-4 md:h-16">
           <Link
             to="/"
-            className="group flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary sm:gap-3"
           >
             {/* Brass Club Crest */}
             <span
               aria-hidden="true"
-              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/50 bg-[#123023] text-primary shadow-[inset_0_1px_0_rgba(246,241,227,0.14),0_2px_0_0_#06140E] transition-transform duration-150 group-hover:-translate-y-0.5 group-active:translate-y-0"
+              className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/50 bg-felt-elevated text-primary shadow-[inset_0_1px_0_rgba(246,241,227,0.14),0_2px_0_0_#06140E] transition-transform duration-150 group-hover:-translate-y-0.5 group-active:translate-y-0 md:h-9 md:w-9"
             >
-              <span className="font-serif text-lg leading-none">♠</span>
+              <span className="font-serif text-base leading-none md:text-lg">♠</span>
             </span>
 
-            <div className="flex items-baseline gap-2.5 leading-none">
-              <span className="font-serif text-lg font-bold tracking-tight text-ivory sm:text-xl">
+            <div className="flex items-baseline gap-2.5">
+              <span className="font-serif text-lg font-bold leading-none tracking-tight text-ivory sm:text-xl">
                 Drink &amp; Deal
               </span>
               <span className="hidden h-3 w-px bg-primary/30 lg:inline-block" aria-hidden="true" />
-              <span className="hidden text-xs font-medium tracking-wide text-muted-foreground lg:inline">
+              <span className="hidden text-xs font-medium leading-normal tracking-normal text-muted-foreground lg:inline">
                 โต๊ะเกมวงเหล้า
               </span>
             </div>
@@ -85,7 +85,7 @@ const AppHeader = () => {
             <Link
               to="/"
               aria-label="กลับหน้าโต๊ะ"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-[#123023] px-3 py-1.5 text-xs font-medium text-ivory/90 shadow-felt-press transition-transform active:translate-y-[1px] md:hidden"
+              className="relative inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-primary/25 bg-felt-elevated px-3 py-1.5 text-xs font-medium text-ivory/90 shadow-felt-press transition-transform before:absolute before:-inset-1 before:content-[''] active:translate-y-[1px] md:hidden"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-primary" />
               <span>หน้าโต๊ะ</span>
@@ -93,7 +93,7 @@ const AppHeader = () => {
           )}
         </div>
 
-        {/* Mobile Tab Strip — crisp typographic strip without cramped pill container or tiny icons */}
+        {/* Mobile Tab Strip — 44px tap targets with Thai vowel/tone-mark safe padding */}
         <nav
           aria-label="เมนูเลือกเกมมือถือ"
           className="grid grid-cols-5 border-t border-primary/15 md:hidden"
@@ -106,11 +106,11 @@ const AppHeader = () => {
                 to={path}
                 aria-label={label}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex items-center justify-center py-2.5 text-center text-xs font-semibold transition-colors ${
-                  active ? 'text-primary' : 'text-ivory/65 hover:text-ivory'
+                className={`relative flex min-h-[44px] items-center justify-center py-2 text-center text-xs font-semibold transition-colors ${
+                  active ? 'text-primary' : 'text-ivory/70 hover:text-ivory'
                 }`}
               >
-                <span className="truncate px-1">{shortLabel}</span>
+                <span className="truncate px-1 py-0.5 leading-normal">{shortLabel}</span>
                 {active && (
                   <span
                     aria-hidden="true"

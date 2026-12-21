@@ -73,29 +73,33 @@ const Index = () => {
     <div className="min-h-screen flex flex-col">
       <AppHeader />
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 py-4 sm:px-6 sm:py-9">
         {/* Tabletop Header */}
-        <div className="mb-7 flex w-full flex-col items-center text-center">
+        <div className="mb-4 flex w-full flex-col items-center text-center sm:mb-7">
           <div className="table-kicker">
-            <span>DECK 01</span>
+            <span className="kicker-en">DECK 01</span>
             <span className="inline-block h-px w-8 bg-primary/45" aria-hidden="true" />
             <span>สำรับมาตรฐาน 52 ใบ</span>
           </div>
 
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ivory sm:text-4xl">
+          <h1 className="mt-1.5 font-display text-2xl font-bold leading-snug text-ivory sm:mt-2 sm:text-4xl">
             ไพ่ปาร์ตี้
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p
+            className={`mt-1 text-xs leading-relaxed text-muted-foreground sm:mt-1.5 sm:text-sm ${
+              drawnCard ? 'hidden sm:block' : ''
+            }`}
+          >
             แตะกองไพ่หรือกดปุ่มด้านล่างเพื่อเปิดทีละใบ แล้วทำตามกติกาประจำแต้ม
           </p>
 
           {/* Recessed Brass Deck Gauge */}
-          <div className="mt-5 flex w-full max-w-xs flex-col gap-1.5">
+          <div className="mt-3 flex w-full max-w-xs flex-col gap-1.5 sm:mt-5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">
                 {remaining > 0 ? 'ไพ่คงเหลือในสำรับ' : 'จั่วครบทั้งสำรับแล้ว'}
               </span>
-              <span className="font-serif font-bold text-primary tabular-nums">
+              <span className="font-sans font-bold text-primary tabular-nums">
                 {remaining} / {TOTAL} ใบ
               </span>
             </div>
@@ -109,7 +113,7 @@ const Index = () => {
         </div>
 
         {/* Card Stage */}
-        <div className="relative flex w-full max-w-md flex-1 flex-col items-center justify-center gap-6">
+        <div className="relative flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 sm:gap-6">
           {drawnCard ? (
             <>
               <PlayingCard
@@ -122,17 +126,17 @@ const Index = () => {
               {/* Dealer Rule Placard */}
               <div
                 key={drawnCard.id}
-                className="felt-panel w-full p-5 text-center animate-fade-up"
+                className="felt-panel w-full p-4 text-center animate-fade-up sm:p-5"
               >
-                <div className="mb-2.5 flex items-center justify-center gap-2.5">
+                <div className="mb-2 flex items-center justify-center gap-2.5 sm:mb-2.5">
                   <span
-                    className={`ivory-stock inline-flex items-center gap-1 rounded-md border border-[#C6B89A] px-2.5 py-0.5 font-serif text-xs font-extrabold shadow-sm ${
+                    className={`ivory-stock inline-flex items-center gap-1 rounded-md border border-ivory-edge px-2.5 py-0.5 font-serif text-xs font-extrabold shadow-sm ${
                       isRedSuit(drawnCard.suit) ? 'text-card-red' : 'text-card-black'
                     }`}
                   >
                     {drawnCard.rank} {drawnCard.suit}
                   </span>
-                  <span className="font-serif text-[11px] font-bold tracking-[0.14em] uppercase text-primary/90">
+                  <span className="font-display text-xs font-bold leading-normal text-primary">
                     กติการอบนี้
                   </span>
                 </div>
@@ -179,7 +183,7 @@ const Index = () => {
         </div>
 
         {/* Secondary Tabletop Toolbar */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-8">
           <HistoryPanel history={history} rules={rules} />
           <RulesModal rules={rules} onSave={setRules} />
           <Button

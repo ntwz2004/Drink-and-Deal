@@ -31,12 +31,12 @@ const Home = () => {
         <section className="grid grid-cols-1 items-end gap-8 pb-9 md:grid-cols-12 md:pb-11 animate-fade-up">
           <div className="md:col-span-8">
             <div className="table-kicker">
-              <span>SPEAKEASY TABLETOP</span>
+              <span className="kicker-en">SPEAKEASY TABLETOP</span>
               <span className="inline-block h-px w-10 bg-primary/45" aria-hidden="true" />
               <span>5 เกมประจำโต๊ะ</span>
             </div>
 
-            <h1 className="mt-3.5 font-display text-4xl font-bold leading-[1.08] tracking-tight text-ivory sm:text-5xl lg:text-[3.5rem]">
+            <h1 className="mt-3.5 font-display text-4xl font-bold leading-[1.22] text-ivory sm:text-5xl sm:leading-[1.18] lg:text-[3.5rem]">
               เปิดวงให้เดือด{' '}
               <span className="text-primary">ไม่ต้องพกอุปกรณ์</span>
             </h1>
@@ -54,18 +54,18 @@ const Home = () => {
           >
             <div className="relative flex h-36 w-[272px] items-end justify-end">
               {/* Coaster Token positioned cleanly beside fanned cards */}
-              <div className="absolute bottom-2 left-0 z-20 flex h-[92px] w-[92px] flex-col items-center justify-center rounded-full border border-dashed border-primary/50 bg-[#0B2017] px-2 text-center shadow-tabletop">
+              <div className="absolute bottom-2 left-0 z-20 flex h-[92px] w-[92px] flex-col items-center justify-center rounded-full border border-dashed border-primary/50 bg-felt-deep px-2 text-center shadow-tabletop">
                 <span className="font-serif text-[9px] font-bold tracking-[0.12em] text-primary">
                   OPEN TABLE
                 </span>
                 <span className="mt-0.5 font-serif text-2xl font-extrabold leading-none text-ivory">
                   05
                 </span>
-                <span className="mt-0.5 text-[10px] text-muted-foreground">เกมพร้อมลุย</span>
+                <span className="mt-0.5 text-[10px] leading-normal text-muted-foreground">เกมพร้อมลุย</span>
               </div>
 
               {/* Back Card: K♥ */}
-              <div className="ivory-stock absolute right-[52px] bottom-2 h-32 w-[86px] rotate-[-8deg] rounded-xl border border-[#C6B89A] p-2 shadow-card-physical">
+              <div className="ivory-stock absolute right-[52px] bottom-2 h-32 w-[86px] rotate-[-8deg] rounded-xl border border-ivory-edge p-2 shadow-card-physical">
                 <div className="flex flex-col leading-none text-card-red">
                   <span className="font-serif text-sm font-extrabold">K</span>
                   <span className="text-xs">♥</span>
@@ -76,7 +76,7 @@ const Home = () => {
               </div>
 
               {/* Front Card: A♠ */}
-              <div className="ivory-stock relative z-10 h-[136px] w-[92px] rotate-[6deg] rounded-xl border border-[#C6B89A] p-2.5 shadow-card-physical">
+              <div className="ivory-stock relative z-10 h-[136px] w-[92px] rotate-[6deg] rounded-xl border border-ivory-edge p-2.5 shadow-card-physical">
                 <div className="flex flex-col leading-none text-card-black">
                   <span className="font-serif text-base font-extrabold">A</span>
                   <span className="text-xs">♠</span>
@@ -91,7 +91,7 @@ const Home = () => {
 
         {/* Brass Rule Section Divider */}
         <div className="mb-7 flex items-center gap-4">
-          <span className="font-serif text-xs font-bold tracking-[0.18em] uppercase text-primary/85">
+          <span className="font-display text-xs font-bold leading-normal text-primary/90">
             เลือกเกมบนโต๊ะ
           </span>
           <div className="brass-rule flex-1" />
@@ -108,20 +108,20 @@ const Home = () => {
           {/* 1. FEATURED HERO GAME BOX: ไพ่ปาร์ตี้ — Aged Ivory Playing Card Tuck Box */}
           <Link
             to="/cards"
-            className="ivory-stock group relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-2xl border border-[#CFC2A5] p-6 shadow-card-physical transition-all duration-200 hover:-translate-y-1 hover:border-primary active:translate-y-[1px] sm:p-7 md:col-span-7"
+            className="ivory-stock group relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-2xl border border-ivory-edge p-6 shadow-card-physical transition-all duration-200 hover:-translate-y-1 hover:border-primary active:translate-y-[1px] sm:p-7 md:col-span-7"
           >
             {/* Inner Tuck-Box Hairline Frame */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#211C17]/15"
+              className="pointer-events-none absolute inset-2.5 rounded-xl border border-card-black/15"
             />
 
             <div className="relative z-10 flex items-start justify-between gap-4">
               <div className="max-w-sm">
-                <p className="font-serif text-[11px] font-bold tracking-[0.18em] uppercase text-[#9A2525]">
+                <p className="kicker-en text-[#9A2525]">
                   NO. 01 · CLASSIC 52 DECK
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#1A1511] sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-bold leading-snug text-card-black sm:text-3xl">
                   ไพ่ปาร์ตี้
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#433A2E]">
@@ -135,32 +135,32 @@ const Home = () => {
                 aria-hidden="true"
                 className="relative hidden h-32 w-28 shrink-0 sm:block"
               >
-                <div className="absolute top-3 right-6 flex h-28 w-20 -rotate-12 flex-col justify-between rounded-lg border border-[#1E1A16]/20 bg-[#EFE6D2] p-2 shadow-md transition-transform duration-300 group-hover:-rotate-[17deg] group-hover:-translate-x-1">
-                  <span className="font-serif text-xs font-extrabold leading-none text-[#B82C2C]">
+                <div className="absolute top-3 right-6 flex h-28 w-20 -rotate-12 flex-col justify-between rounded-lg border border-card-black/20 bg-[#EFE6D2] p-2 shadow-md transition-transform duration-300 group-hover:-rotate-[17deg] group-hover:-translate-x-1">
+                  <span className="font-serif text-xs font-extrabold leading-none text-card-red">
                     Q♥
                   </span>
-                  <span className="self-center font-serif text-2xl text-[#B82C2C]/85">♥</span>
-                  <span className="self-end rotate-180 font-serif text-xs font-extrabold leading-none text-[#B82C2C]">
+                  <span className="self-center font-serif text-2xl text-card-red/85">♥</span>
+                  <span className="self-end rotate-180 font-serif text-xs font-extrabold leading-none text-card-red">
                     Q♥
                   </span>
                 </div>
-                <div className="absolute top-1 right-0 flex h-28 w-20 rotate-6 flex-col justify-between rounded-lg border border-[#1E1A16]/25 bg-[#FAF6EC] p-2 shadow-lg transition-transform duration-300 group-hover:rotate-[11deg] group-hover:translate-x-1">
-                  <span className="font-serif text-xs font-extrabold leading-none text-[#1A1511]">
+                <div className="absolute top-1 right-0 flex h-28 w-20 rotate-6 flex-col justify-between rounded-lg border border-card-black/25 bg-[#FAF6EC] p-2 shadow-lg transition-transform duration-300 group-hover:rotate-[11deg] group-hover:translate-x-1">
+                  <span className="font-serif text-xs font-extrabold leading-none text-card-black">
                     A♠
                   </span>
-                  <span className="self-center font-serif text-3xl text-[#1A1511]">♠</span>
-                  <span className="self-end rotate-180 font-serif text-xs font-extrabold leading-none text-[#1A1511]">
+                  <span className="self-center font-serif text-3xl text-card-black">♠</span>
+                  <span className="self-end rotate-180 font-serif text-xs font-extrabold leading-none text-card-black">
                     A♠
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#211C17]/12 pt-4">
+            <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-card-black/15 pt-4">
               <span className="text-xs font-semibold text-[#5A4E3E]">
                 52 ใบ · แก้กติกาเองได้ทุกแต้ม
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F291E] px-4 py-2 text-xs font-bold text-ivory shadow-[0_2px_0_0_#06130D] transition-transform group-hover:bg-[#153A2A]">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-felt px-4 py-2 text-xs font-bold text-ivory shadow-[0_2px_0_0_#06130D] transition-colors group-hover:bg-felt-hover">
                 <span>หยิบสำรับขึ้นโต๊ะ</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-primary" />
               </span>
@@ -184,7 +184,7 @@ const Home = () => {
 
             <div className="relative z-10">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-serif text-[11px] font-bold tracking-[0.18em] uppercase text-primary">
+                <p className="kicker-en text-primary">
                   NO. 02 · BLACKOUT DECK
                 </p>
                 {/* Wax Seal Crest */}
@@ -196,7 +196,7 @@ const Home = () => {
                 </span>
               </div>
 
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-ivory sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-bold leading-snug text-ivory sm:text-3xl">
                 การ์ดสายแข็ง
               </h2>
 
@@ -236,11 +236,11 @@ const Home = () => {
                       className={`flex aspect-square flex-col items-center justify-center rounded-lg border text-center transition-transform duration-200 ${
                         isTrapDemo
                           ? 'border-[#E05252]/70 bg-[#52151B] text-[#FBE9E7] group-hover:scale-105'
-                          : 'border-primary/20 bg-[#123023] text-ivory/75'
+                          : 'border-primary/20 bg-felt-elevated text-ivory/75'
                       }`}
                     >
                       {isTrapDemo ? (
-                        <Bomb className="h-4 w-4 text-[#F38C8C]" />
+                        <Bomb className="h-4 w-4 text-danger-soft" />
                       ) : (
                         <span className="font-serif text-xs font-bold text-primary/80">
                           0{num}
@@ -251,10 +251,10 @@ const Home = () => {
                 })}
               </div>
 
-              <p className="font-serif text-[11px] font-bold tracking-[0.16em] uppercase text-primary/85">
+              <p className="kicker-en text-primary/85">
                 NO. 03 · SHOT ROULETTE
               </p>
-              <h2 className="mt-1.5 font-display text-xl font-bold text-ivory">
+              <h2 className="mt-1.5 font-display text-xl font-bold leading-snug text-ivory">
                 จิ้มแก้วกับดัก
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -280,11 +280,11 @@ const Home = () => {
                 className="felt-well mb-5 flex h-[84px] items-center justify-center gap-4 px-4"
               >
                 {/* Ivory Ace Die */}
-                <div className="ivory-stock flex h-[52px] w-[52px] -rotate-6 items-center justify-center rounded-xl border border-[#C6B89A] shadow-md transition-transform duration-300 group-hover:rotate-[-14deg] group-hover:scale-105">
+                <div className="ivory-stock flex h-[52px] w-[52px] -rotate-6 items-center justify-center rounded-xl border border-ivory-edge shadow-md transition-transform duration-300 group-hover:rotate-[-14deg] group-hover:scale-105">
                   <span className="h-3.5 w-3.5 rounded-full bg-card-red shadow-inner" />
                 </div>
                 {/* Ivory 5-pip Die */}
-                <div className="ivory-stock relative h-12 w-12 rotate-12 rounded-xl border border-[#C6B89A] p-2 shadow-md transition-transform duration-300 group-hover:rotate-[20deg]">
+                <div className="ivory-stock relative h-12 w-12 rotate-12 rounded-xl border border-ivory-edge p-2 shadow-md transition-transform duration-300 group-hover:rotate-[20deg]">
                   <span className="absolute top-2 left-2 h-2 w-2 rounded-full bg-card-black" />
                   <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-card-black" />
                   <span className="absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-card-black" />
@@ -293,10 +293,12 @@ const Home = () => {
                 </div>
               </div>
 
-              <p className="font-serif text-[11px] font-bold tracking-[0.16em] uppercase text-primary/85">
-                NO. 04 · 1–6 ลูก · สูงสุด 6 คน
+              <p className="flex flex-wrap items-center gap-1.5 text-primary/85">
+                <span className="kicker-en">NO. 04</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-xs font-semibold leading-normal">1–6 ลูก · สูงสุด 6 คน</span>
               </p>
-              <h2 className="mt-1.5 font-display text-xl font-bold text-ivory">
+              <h2 className="mt-1.5 font-display text-xl font-bold leading-snug text-ivory">
                 ทอยลูกเต๋า 3D
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -317,10 +319,10 @@ const Home = () => {
           >
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <p className="font-serif text-[11px] font-bold tracking-[0.16em] uppercase text-primary/85">
+                <p className="kicker-en text-primary/85">
                   NO. 05 · UP TO 12 PLAYERS
                 </p>
-                <h2 className="mt-1.5 font-display text-xl font-bold text-ivory">
+                <h2 className="mt-1.5 font-display text-xl font-bold leading-snug text-ivory">
                   วงล้อสุ่มชื่อ
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -347,7 +349,7 @@ const Home = () => {
         <footer className="mt-12 border-t border-primary/20 pt-5">
           <div className="flex flex-col items-center justify-between gap-2 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
             <p>
-              จำสถานะเกมให้เองตลอดวง เผลอรีเฟรชหรือสลับไปตอบแชตก็กลับมาเล่นต่อได้เลย
+              เผลอรีเฟรชหรือสลับไปตอบแชต กลับมาวงก็ยังอยู่เหมือนเดิม
             </p>
             <span
               aria-hidden="true"

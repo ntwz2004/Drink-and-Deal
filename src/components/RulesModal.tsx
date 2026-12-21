@@ -43,31 +43,33 @@ const RulesModal = ({ rules, onSave }: Props) => {
           <span>ตั้งค่ากติกา</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[85vh] max-w-md overflow-y-auto">
-        <DialogHeader className="text-left">
-          <DialogTitle>ตั้งค่ากติกาไพ่ปาร์ตี้</DialogTitle>
-          <DialogDescription className="text-xs">
-            แก้กติกาของแต่ละแต้มให้เข้าทางวงเพื่อนได้เลย
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="flex max-h-[85vh] max-w-md flex-col gap-0 overflow-hidden p-0">
+        <div className="border-b border-primary/20 px-5 pt-5 pb-4 sm:px-6">
+          <DialogHeader className="text-left">
+            <DialogTitle>ตั้งค่ากติกาไพ่ปาร์ตี้</DialogTitle>
+            <DialogDescription className="text-xs">
+              แก้กติกาของแต่ละแต้มให้เข้าทางวงเพื่อนได้เลย
+            </DialogDescription>
+          </DialogHeader>
+        </div>
 
-        <div className="mt-3 space-y-2.5">
+        <div className="flex-1 space-y-2.5 overflow-y-auto px-5 py-4 sm:px-6">
           {RANKS.map((rank) => (
             <div key={rank} className="flex items-center gap-3">
-              <span className="ivory-stock flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#C6B89A] font-serif text-sm font-extrabold text-card-black shadow-sm">
+              <span className="ivory-stock flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-ivory-edge font-serif text-sm font-extrabold text-card-black shadow-sm">
                 {rank}
               </span>
               <Input
                 value={draft[rank]}
                 onChange={(e) => setDraft({ ...draft, [rank]: e.target.value })}
                 placeholder={`กติกาของไพ่ ${rank}`}
-                className="h-9 text-sm"
+                className="h-10 text-sm"
               />
             </div>
           ))}
         </div>
 
-        <div className="mt-5 flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 border-t border-primary/20 bg-felt-deep/65 px-5 py-3.5 sm:px-6">
           <Button
             type="button"
             variant="outline"
@@ -75,7 +77,7 @@ const RulesModal = ({ rules, onSave }: Props) => {
             className="gap-1.5"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>ค่าเริ่มต้น</span>
+            <span>กติกาเดิม</span>
           </Button>
           <Button type="button" onClick={handleSave} className="flex-1">
             บันทึกกติกา

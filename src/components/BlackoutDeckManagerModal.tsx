@@ -4,11 +4,8 @@ import {
   Flame,
   Plus,
   RotateCcw,
-  Skull,
   SlidersHorizontal,
-  Swords,
   Trash2,
-  Wine,
 } from 'lucide-react';
 import {
   Dialog,
@@ -30,6 +27,7 @@ import {
   type BlackoutCard,
   type BlackoutCardType,
 } from '@/lib/blackoutDeckData';
+import { BLACKOUT_CARD_THEME } from '@/lib/blackoutTheme';
 
 interface Props {
   customCards: BlackoutCard[];
@@ -41,36 +39,6 @@ interface Props {
 }
 
 type FilterOption = 'all' | BlackoutCardType | 'custom';
-
-const TYPE_STYLE: Record<
-  BlackoutCardType,
-  {
-    activeBtn: string;
-    badge: string;
-    Icon: typeof Wine;
-  }
-> = {
-  instant: {
-    activeBtn: 'border-primary/65 bg-[#362410] text-[#F4D38B]',
-    badge: 'border-primary/40 bg-[#33200D] text-[#F4D38B]',
-    Icon: Wine,
-  },
-  curse: {
-    activeBtn: 'border-[#D47FA2]/65 bg-[#3B1326] text-[#F5C5D8]',
-    badge: 'border-[#D47FA2]/40 bg-[#361123] text-[#F5C5D8]',
-    Icon: Skull,
-  },
-  duel: {
-    activeBtn: 'border-[#64BFB8]/65 bg-[#103436] text-[#BDECE8]',
-    badge: 'border-[#64BFB8]/40 bg-[#113133] text-[#BDECE8]',
-    Icon: Swords,
-  },
-  chaos: {
-    activeBtn: 'border-[#E05252]/70 bg-[#4B1218] text-[#FCE0E0]',
-    badge: 'border-[#E05252]/45 bg-[#431015] text-[#F9C7C7]',
-    Icon: Flame,
-  },
-};
 
 const ALL_TYPES: BlackoutCardType[] = ['instant', 'curse', 'duel', 'chaos'];
 
@@ -122,11 +90,11 @@ const BlackoutDeckManagerModal = ({
     const trimmedPenalty = newPenalty.trim() || '1 ช็อต';
 
     if (!trimmedTitle) {
-      setFormError('กรุณากรอกชื่อการ์ดก่อนเพิ่มเข้าสำรับ');
+      setFormError('ตั้งชื่อการ์ดก่อนนะ');
       return;
     }
     if (!trimmedDesc) {
-      setFormError('กรุณากรอกรายละเอียดคำสั่งของการ์ด');
+      setFormError('ใส่คำสั่งให้เพื่อนทำด้วยสิ');
       return;
     }
 
@@ -152,6 +120,10 @@ const BlackoutDeckManagerModal = ({
     setJustAddedTitle(null);
   };
 
+  const previewTheme = BLACKOUT_CARD_THEME[newType];
+  const PreviewIcon = previewTheme.Icon;
+  const previewMeta = CARD_TYPE_META[newType];
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -159,38 +131,38 @@ const BlackoutDeckManagerModal = ({
           <SlidersHorizontal className="h-3.5 w-3.5 text-primary/80" />
           <span>จัดการสำรับ</span>
           {customCards.length > 0 && (
-            <span className="rounded-md bg-primary/20 px-1.5 py-0.5 font-serif text-[10px] font-bold text-primary tabular-nums">
+            <span className="rounded-md bg-primary/20 px-1.5 py-0.5 font-sans text-[10px] font-bold text-primary tabular-nums">
               +{customCards.length}
             </span>
           )}
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="flex max-h-[88vh] max-w-xl flex-col overflow-hidden p-0">
-        {/* Header */}
+      <DialogContent className="flex max-h-[88vh] max-w-xl flex-col gap-0 overflow-hidden p-0">
+        {/* Header (pr-10 protects title from 44px close button on 375px) */}
         <div className="border-b border-primary/20 px-5 pt-5 pb-4 sm:px-6">
-          <DialogHeader className="text-left">
+          <DialogHeader className="pr-10 text-left">
             <DialogTitle className="flex items-center gap-2 text-lg">
-              <Flame className="h-5 w-5 text-[#E05252]" />
+              <Flame className="h-5 w-5 shrink-0 text-lacquer" />
               <span>จัดการสำรับการ์ดสายแข็ง</span>
             </DialogTitle>
             <DialogDescription className="text-xs">
-              เปิดใช้งานอยู่ {enabledCount} / {allCards.length} ใบ · แต่ละรอบสุ่มมาเล่น {Math.min(ROUND_DECK_SIZE, enabledCount)} ใบจากกองนี้
+              เปิดเล่นอยู่ {enabledCount} / {allCards.length} ใบ · แต่ละรอบสุ่มมา {Math.min(ROUND_DECK_SIZE, enabledCount)} ใบจากกองนี้
             </DialogDescription>
           </DialogHeader>
 
-          {/* Tabs */}
+          {/* Tactile Tabs */}
           <div className="felt-well mt-4 grid grid-cols-2 gap-1.5 p-1">
             <button
               type="button"
               onClick={() => setActiveTab('manage')}
-              className={`rounded-lg px-3 py-2 text-xs font-bold transition-all ${
+              className={`min-h-[40px] rounded-lg px-3 py-2 text-xs font-bold transition-all active:translate-y-[1.5px] ${
                 activeTab === 'manage'
-                  ? 'border border-primary/50 bg-[#183C2C] text-ivory shadow-sm'
-                  : 'text-muted-foreground hover:text-ivory'
+                  ? 'border border-primary/50 bg-felt-elevated text-ivory shadow-felt-press active:shadow-none'
+                  : 'border border-transparent text-muted-foreground hover:text-ivory'
               }`}
             >
-              การ์ดทั้งหมดในสำรับ ({allCards.length})
+              การ์ดในสำรับ ({allCards.length})
             </button>
             <button
               type="button"
@@ -198,14 +170,14 @@ const BlackoutDeckManagerModal = ({
                 setActiveTab('add');
                 setJustAddedTitle(null);
               }}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-all ${
+              className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-all active:translate-y-[1.5px] ${
                 activeTab === 'add'
-                  ? 'border border-primary/50 bg-[#183C2C] text-ivory shadow-sm'
-                  : 'text-muted-foreground hover:text-ivory'
+                  ? 'border border-primary/50 bg-felt-elevated text-ivory shadow-felt-press active:shadow-none'
+                  : 'border border-transparent text-muted-foreground hover:text-ivory'
               }`}
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>เพิ่มการ์ดใหม่เอง</span>
+              <span>สร้างการ์ดใหม่เอง</span>
             </button>
           </div>
         </div>
@@ -215,20 +187,55 @@ const BlackoutDeckManagerModal = ({
           {activeTab === 'add' ? (
             <form onSubmit={handleCreateCard} className="space-y-4">
               {justAddedTitle && (
-                <div className="rounded-xl border border-[#52B788]/50 bg-[#143928] px-3.5 py-2.5 text-xs text-[#C6F5DC] animate-fade-up">
-                  เพิ่มการ์ด <span className="font-bold">“{justAddedTitle}”</span> เข้ากองไพ่เรียบร้อยแล้ว!
+                <div className="rounded-xl border border-safe/50 bg-felt-elevated px-3.5 py-2.5 text-xs text-safe-foreground animate-fade-up">
+                  ยัดการ์ด <span className="font-bold text-ivory">“{justAddedTitle}”</span> ลงสำรับแล้ว!
                 </div>
               )}
+
+              {/* Live Mini Collector Card Preview */}
+              <div
+                aria-label="ตัวอย่างการ์ดที่กำลังสร้าง"
+                className={`rounded-2xl border-2 bg-gradient-to-br p-2.5 shadow-tabletop ${previewTheme.shellGradient} ${previewTheme.shellBorder}`}
+              >
+                <div className="mb-2 flex items-center justify-between gap-2 px-1">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-bold ${previewTheme.badge}`}
+                  >
+                    <PreviewIcon className="h-3 w-3" />
+                    <span>{previewMeta.label}</span>
+                    {newType === 'curse' && <span className="opacity-85">· {newDuration} ตา</span>}
+                  </span>
+                  <span className="rounded-md border border-safe/45 bg-safe/20 px-2 py-0.5 text-[10px] font-bold text-safe-foreground">
+                    ตัวอย่างการ์ด
+                  </span>
+                </div>
+
+                <div className="ivory-stock rounded-xl border border-ivory-edge px-3.5 py-3 text-center text-card-black">
+                  <p className="font-display text-base font-bold leading-snug text-card-black">
+                    {newTitle.trim() || 'ชื่อการ์ดของคุณจะขึ้นตรงนี้'}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-card-black/80">
+                    {newDescription.trim() || 'คำสั่งหรือกติกาที่จะให้คนในวงทำตามจะแสดงตรงนี้'}
+                  </p>
+                </div>
+
+                <div className={`mt-2 flex items-center justify-between rounded-lg border px-3 py-1.5 text-xs ${previewTheme.penaltyBox}`}>
+                  <span className={`font-semibold ${previewTheme.penaltyLabel}`}>บทลงโทษ</span>
+                  <span className="font-display font-bold text-ivory">
+                    {newPenalty.trim() || '1 ช็อต'}
+                  </span>
+                </div>
+              </div>
 
               {/* Card Type Selector */}
               <div>
                 <label className="mb-2 block text-xs font-semibold text-muted-foreground">
-                  เลือกประเภทการ์ด
+                  เลือกหมวดการ์ด
                 </label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {ALL_TYPES.map((type) => {
                     const meta = CARD_TYPE_META[type];
-                    const style = TYPE_STYLE[type];
+                    const style = BLACKOUT_CARD_THEME[type];
                     const Icon = style.Icon;
                     const active = newType === type;
                     return (
@@ -236,7 +243,7 @@ const BlackoutDeckManagerModal = ({
                         key={type}
                         type="button"
                         onClick={() => setNewType(type)}
-                        className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-2.5 text-xs font-bold transition-all ${
+                        className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-bold shadow-felt-press transition-all active:translate-y-[1.5px] active:shadow-none ${
                           active
                             ? style.activeBtn
                             : 'border-primary/20 bg-felt-deep text-muted-foreground hover:border-primary/45 hover:text-ivory'
@@ -267,7 +274,7 @@ const BlackoutDeckManagerModal = ({
                   }}
                   maxLength={48}
                   placeholder="เช่น ใครพูดคำว่าเหนื่อยดื่มทันที"
-                  className="text-sm"
+                  className="h-11 text-sm"
                 />
               </div>
 
@@ -288,7 +295,7 @@ const BlackoutDeckManagerModal = ({
                   }}
                   rows={3}
                   maxLength={220}
-                  placeholder="อธิบายเงื่อนไขหรือคำสั่งให้ชัดเจน เข้าใจง่ายในวงเพื่อน..."
+                  placeholder="เขียนคำสั่งสั้นๆ อ่านปุ๊บเก็ตปั๊บกลางวง..."
                   className="resize-none text-sm"
                 />
               </div>
@@ -299,7 +306,7 @@ const BlackoutDeckManagerModal = ({
                   htmlFor="blackout-new-penalty"
                   className="mb-1.5 block text-xs font-semibold text-muted-foreground"
                 >
-                  บทลงโทษมาตรฐาน (ปรับแรงตามโหมดอัตโนมัติ)
+                  บทลงโทษตั้งต้น (ปรับความแรงตามโหมดให้เอง)
                 </label>
                 <Input
                   id="blackout-new-penalty"
@@ -307,7 +314,7 @@ const BlackoutDeckManagerModal = ({
                   onChange={(e) => setNewPenalty(e.target.value)}
                   maxLength={40}
                   placeholder="เช่น 1 ช็อต, ครึ่งแก้ว, หมดแก้ว"
-                  className="text-sm"
+                  className="h-11 text-sm"
                 />
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {PENALTY_PRESETS.map((preset) => (
@@ -315,7 +322,7 @@ const BlackoutDeckManagerModal = ({
                       key={preset}
                       type="button"
                       onClick={() => setNewPenalty(preset)}
-                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-felt-press transition-all active:translate-y-[1.5px] active:shadow-none ${
                         newPenalty === preset
                           ? 'border-primary bg-primary/20 text-ivory'
                           : 'border-primary/20 bg-felt-deep text-muted-foreground hover:border-primary/45 hover:text-ivory'
@@ -339,9 +346,9 @@ const BlackoutDeckManagerModal = ({
                         key={turns}
                         type="button"
                         onClick={() => setNewDuration(turns)}
-                        className={`rounded-lg border py-2 text-xs font-bold transition-all ${
+                        className={`min-h-[42px] rounded-lg border py-2 text-xs font-bold shadow-felt-press transition-all active:translate-y-[1.5px] active:shadow-none ${
                           newDuration === turns
-                            ? 'border-[#D47FA2]/70 bg-[#3B1326] text-[#F5C5D8]'
+                            ? BLACKOUT_CARD_THEME.curse.activeBtn
                             : 'border-primary/20 bg-felt-deep text-muted-foreground hover:border-primary/45'
                         }`}
                       >
@@ -353,17 +360,17 @@ const BlackoutDeckManagerModal = ({
               )}
 
               {formError && (
-                <p className="text-xs font-semibold text-[#F38C8C]">{formError}</p>
+                <p className="text-xs font-semibold text-danger-soft">{formError}</p>
               )}
 
               <Button type="submit" variant="lacquer" className="w-full gap-1.5">
                 <Plus className="h-4 w-4" />
-                <span>เพิ่มการ์ดเข้าสำรับทันที</span>
+                <span>ยัดการ์ดเข้าสำรับทันที</span>
               </Button>
             </form>
           ) : (
             <div className="space-y-3">
-              {/* Filter Chips */}
+              {/* Tactile Filter Chips */}
               <div className="flex flex-wrap gap-1.5">
                 {(
                   [
@@ -379,7 +386,7 @@ const BlackoutDeckManagerModal = ({
                     key={item.key}
                     type="button"
                     onClick={() => setFilter(item.key)}
-                    className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                    className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-felt-press transition-all active:translate-y-[1.5px] active:shadow-none ${
                       filter === item.key
                         ? 'border-primary bg-primary/20 text-ivory'
                         : 'border-primary/20 bg-felt-deep text-muted-foreground hover:border-primary/45 hover:text-ivory'
@@ -390,77 +397,95 @@ const BlackoutDeckManagerModal = ({
                 ))}
               </div>
 
-              {/* Cards List */}
+              {/* Cards List with Category Spine */}
               {filteredCards.length === 0 ? (
                 <div className="felt-well border-dashed border-primary/25 px-4 py-8 text-center text-xs text-muted-foreground">
                   {filter === 'custom'
-                    ? 'ยังไม่มีการ์ดที่สร้างเอง กดแท็บ “เพิ่มการ์ดใหม่เอง” เพื่อสร้างการ์ดเฉพาะวงได้เลย!'
-                    : 'ไม่พบการ์ดในหมวดนี้'}
+                    ? 'ยังไม่มีการ์ดที่สร้างเอง กดแท็บ “สร้างการ์ดใหม่เอง” เพื่อแต่งการ์ดประจำวงได้เลย!'
+                    : 'ยังไม่มีการ์ดหมวดนี้'}
                 </div>
               ) : (
                 <ul className="space-y-2">
                   {filteredCards.map((card) => {
                     const enabled = !disabledSet.has(card.id);
                     const meta = CARD_TYPE_META[card.type];
-                    const style = TYPE_STYLE[card.type];
+                    const style = BLACKOUT_CARD_THEME[card.type];
                     const Icon = style.Icon;
                     return (
                       <li
                         key={card.id}
-                        className={`flex items-start justify-between gap-3 rounded-xl border p-3 transition-opacity ${
+                        className={`flex items-stretch gap-2.5 rounded-xl border p-3 transition-opacity ${
                           enabled
                             ? 'border-primary/20 bg-felt-deep/85'
-                            : 'border-primary/10 bg-felt-deep/40 opacity-50'
+                            : 'border-primary/15 bg-felt-deep/55 opacity-75'
                         }`}
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                            <span
-                              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold ${style.badge}`}
-                            >
-                              <Icon className="h-3 w-3" />
-                              <span>{meta.label}</span>
-                            </span>
-                            {card.dynamicRule && (
-                              <span className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-[#F4D38B]">
-                                <Dices className="h-2.5 w-2.5" />
-                                <span>สุ่มเงื่อนไข</span>
-                              </span>
-                            )}
-                            {card.isCustom && (
-                              <span className="rounded-md border border-[#52B788]/45 bg-[#153C2A] px-2 py-0.5 text-[10px] font-bold text-[#9EEAC4]">
-                                สร้างเอง
-                              </span>
-                            )}
-                            {card.durationTurns && (
-                              <span className="text-[10px] text-muted-foreground">
-                                · {card.durationTurns} ตา
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-sm font-bold text-ivory">{card.title}</p>
-                          <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                            {card.description}
-                          </p>
-                        </div>
+                        {/* Colored Category Card Spine */}
+                        <span
+                          aria-hidden="true"
+                          className={`w-1.5 shrink-0 rounded-full ${
+                            enabled ? style.spine : 'bg-muted-foreground/35'
+                          }`}
+                        />
 
-                        <div className="flex shrink-0 items-center gap-2 pt-0.5">
-                          {card.isCustom && (
+                        <label className="flex min-h-[44px] min-w-0 flex-1 cursor-pointer items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold ${style.badge}`}
+                              >
+                                <Icon className="h-3 w-3" />
+                                <span>{meta.label}</span>
+                              </span>
+                              {card.dynamicRule && (
+                                <span className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-brass-light">
+                                  <Dices className="h-2.5 w-2.5" />
+                                  <span>สุ่มเงื่อนไข</span>
+                                </span>
+                              )}
+                              {card.isCustom && (
+                                <span className="rounded-md border border-safe/45 bg-safe/20 px-2 py-0.5 text-[10px] font-bold text-safe-foreground">
+                                  สร้างเอง
+                                </span>
+                              )}
+                              {!enabled && (
+                                <span className="rounded-md border border-primary/25 bg-felt-elevated px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+                                  ปิดอยู่
+                                </span>
+                              )}
+                              {card.durationTurns && (
+                                <span className="text-[10px] text-muted-foreground">
+                                  · {card.durationTurns} ตา
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm font-bold leading-snug text-ivory">{card.title}</p>
+                            <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                              {card.description}
+                            </p>
+                          </div>
+
+                          <div className="shrink-0 pt-1">
+                            <Switch
+                              checked={enabled}
+                              onCheckedChange={(checked) => onToggleCard(card.id, checked)}
+                              aria-label={`เปิดหรือปิดการ์ด ${card.title}`}
+                            />
+                          </div>
+                        </label>
+
+                        {card.isCustom && (
+                          <div className="flex shrink-0 items-start pt-0.5">
                             <button
                               type="button"
                               onClick={() => onDeleteCustomCard(card.id)}
                               aria-label={`ลบการ์ด ${card.title}`}
-                              className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-destructive/20 hover:text-[#F38C8C]"
+                              className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/20 hover:text-danger-soft active:scale-95"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
-                          )}
-                          <Switch
-                            checked={enabled}
-                            onCheckedChange={(checked) => onToggleCard(card.id, checked)}
-                            aria-label={`เปิดหรือปิดการ์ด ${card.title}`}
-                          />
-                        </div>
+                          </div>
+                        )}
                       </li>
                     );
                   })}
@@ -470,26 +495,26 @@ const BlackoutDeckManagerModal = ({
           )}
         </div>
 
-        {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-primary/20 bg-felt-deep/60 px-5 py-3.5 sm:px-6">
+        {/* Mobile-Friendly Sticky Footer */}
+        <div className="flex flex-col-reverse gap-2 border-t border-primary/20 bg-felt-deep/65 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={handleReset}
-            className="gap-1.5 text-xs"
+            className="w-full gap-1.5 text-xs sm:w-auto"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>รีเซ็ตสำรับกลับค่าเริ่มต้น {DEFAULT_BLACKOUT_CARDS.length} ใบ</span>
+            <span>คืนค่าสำรับเดิม ({DEFAULT_BLACKOUT_CARDS.length} ใบ)</span>
           </Button>
 
           <Button
             type="button"
             size="sm"
             onClick={() => setOpen(false)}
-            className="px-5 text-xs"
+            className="w-full text-xs sm:w-auto sm:px-6"
           >
-            เสร็จสิ้น
+            เรียบร้อย
           </Button>
         </div>
       </DialogContent>

@@ -9,7 +9,14 @@
     --foreground: 44 53% 92%; /* #F6F1E3 */
 
     --felt-deep: 155 52% 7%; /* #091B13 */
+    --felt-header: 154 48% 8%; /* #0A1D15 */
+    --felt-sheet: 154 46% 9%; /* #0D231A */
+    --felt-surface: 154 45% 11%; /* #10291E */
+    --felt-elevated: 154 45% 13%; /* #123023 */
+    --felt-banner: 153 42% 17%; /* #193D2D */
+    --felt-hover: 153 42% 18%; /* #1B4231 */
     --felt-rail: 153 38% 17%; /* #1B3C2E */
+    --overlay: 153 53% 3%; /* #040D09 */
 
     --card: 154 42% 14%; /* #143225 */
     --card-foreground: 44 53% 92%; /* #F6F1E3 */
@@ -50,14 +57,9 @@
     --card-black: 28 18% 11%; /* #211C17 espresso ink */
     --card-face: 44 53% 93%; /* #F6F1E3 aged ivory stock */
 
-    --sidebar-background: 155 50% 8%;
-    --sidebar-foreground: 44 53% 92%;
-    --sidebar-primary: 39 67% 55%;
-    --sidebar-primary-foreground: 32 45% 9%;
-    --sidebar-accent: 154 36% 16%;
-    --sidebar-accent-foreground: 44 53% 92%;
-    --sidebar-border: 41 36% 42% / 0.24;
-    --sidebar-ring: 39 67% 55%;
+    --safe: 152 44% 48%; /* #44B07C */
+    --safe-foreground: 152 62% 84%; /* #BCEFD4 */
+    --danger-soft: 0 80% 75%; /* #F38C8C */
   }
 }
 
@@ -68,34 +70,54 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 6.5rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: hsl(var(--background));
   }
 
-  body {
-    @apply bg-background text-foreground font-sans selection:bg-primary/30 selection:text-foreground;
-    background-color: #0f291e;
-    /* Warm overhead banker's lamp on green baize felt + dark table-edge vignette */
-    background-image:
-      radial-gradient(ellipse 85% 60% at 50% 0%, rgba(35, 96, 69, 0.52) 0%, rgba(15, 41, 30, 0.1) 58%, rgba(6, 19, 13, 0.78) 100%),
-      radial-gradient(circle at 50% 100%, rgba(5, 16, 11, 0.72) 0%, transparent 65%);
-    background-attachment: fixed;
-    min-height: 100vh;
-    position: relative;
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-top: 5rem;
+    }
   }
 
-  /* Fine tactile wool-felt grain overlay across the table */
+  body {
+    @apply bg-transparent text-foreground font-sans selection:bg-primary/30 selection:text-foreground;
+    min-height: 100vh;
+    min-height: 100dvh;
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Warm overhead banker's lamp on green baize felt + dark table-edge vignette (fixed layer behind content, iOS-safe) */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 40;
+    z-index: -2;
+    background-image:
+      radial-gradient(ellipse 85% 60% at 50% 0%, rgba(35, 96, 69, 0.52) 0%, rgba(15, 41, 30, 0.1) 58%, rgba(6, 19, 13, 0.78) 100%),
+      radial-gradient(circle at 50% 100%, rgba(5, 16, 11, 0.72) 0%, transparent 65%);
+  }
+
+  /* Fine tactile wool-felt grain overlay strictly behind app content so ivory cards stay crisp */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
     opacity: 0.055;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='felt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23felt)'/%3E%3C/svg%3E");
     background-repeat: repeat;
     background-size: 180px 180px;
+  }
+
+  #root {
+    position: relative;
+    z-index: 0;
   }
 }
 
@@ -129,20 +151,19 @@
       inset 0 1px 0 rgba(246, 241, 227, 0.1);
   }
 
-  /* Fine brass section kicker — replaces SaaS pill badges */
+  /* Fine brass section kicker — zero letter-spacing by default so Thai vowels/tone marks never break */
   .table-kicker {
-    @apply inline-flex items-center gap-2.5 font-serif text-[11px] font-bold tracking-[0.2em] uppercase text-primary/90;
+    @apply inline-flex items-center gap-2.5 font-sans text-xs font-semibold leading-normal tracking-normal text-primary/90;
+  }
+
+  /* English / numeric serif accent inside kickers where wide tracking belongs */
+  .kicker-en {
+    @apply font-serif text-[11px] font-bold tracking-[0.18em] uppercase;
   }
 
   /* Brass hairline divider */
   .brass-rule {
     @apply h-px bg-gradient-to-r from-transparent via-primary/35 to-transparent;
-  }
-}
-
-@layer utilities {
-  .font-tabular {
-    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -323,4 +344,27 @@
 
 .animate-blackout-glow-pulse {
   animation: blackout-glow-pulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-float,
+  .animate-shot-shake,
+  .animate-blackout-glow-pulse {
+    animation: none;
+  }
+
+  .animate-card-3d-flip,
+  .animate-card-face-reveal,
+  .animate-blackout-flip,
+  .animate-blackout-face-reveal,
+  .animate-scale-in,
+  .animate-fade-up,
+  .animate-shot-pop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

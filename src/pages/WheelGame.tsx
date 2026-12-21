@@ -12,17 +12,53 @@ interface WheelState {
   result: string | null;
 }
 
-/* Vintage Speakeasy Roulette & Parlor Palette */
+/* Vintage Speakeasy Roulette & Parlor Palette (all pairs WCAG AA >= 4.5:1) */
 const SEGMENT_COLORS = [
   { fill: '#B82E2E', text: '#F6F1E3' }, // Crimson Lacquer
   { fill: '#1B5E42', text: '#F6F1E3' }, // Baize Emerald
   { fill: '#D9A441', text: '#1D150A' }, // Brushed Brass
   { fill: '#6E2440', text: '#F6F1E3' }, // Oxblood Plum
   { fill: '#226164', text: '#F6F1E3' }, // Bottle Glass Teal
-  { fill: '#B45728', text: '#F6F1E3' }, // Whiskey Copper
+  { fill: '#9E471E', text: '#F6F1E3' }, // Aged Whiskey Copper
 ];
 
 const MAX_NAMES = 12;
+
+function getSegmentPalette(index: number, total: number) {
+  // Prevent first and last slices from sharing identical color when total % 6 === 1 (e.g. 7 players)
+  if (total > 1 && index === total - 1 && index % SEGMENT_COLORS.length === 0) {
+    return SEGMENT_COLORS[2];
+  }
+  return SEGMENT_COLORS[index % SEGMENT_COLORS.length];
+}
+
+type SegmenterCtor = new (
+  locale?: string,
+  options?: { granularity?: 'grapheme' | 'word' | 'sentence' },
+) => { segment(input: string): Iterable<{ segment: string }> };
+
+function truncateWheelName(name: string, maxClusters: number): string {
+  const Segmenter =
+    typeof Intl !== 'undefined'
+      ? (Intl as unknown as { Segmenter?: SegmenterCtor }).Segmenter
+      : undefined;
+
+  let clusters: string[];
+  if (typeof Segmenter === 'function') {
+    clusters = Array.from(
+      new Segmenter('th', { granularity: 'grapheme' }).segment(name),
+      (s) => s.segment,
+    );
+  } else {
+    clusters =
+      name.match(/[^\u0E31\u0E34-\u0E3A\u0E47-\u0E4E][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*/g) ??
+      Array.from(name);
+  }
+
+  return clusters.length > maxClusters
+    ? `${clusters.slice(0, maxClusters).join('')}…`
+    : name;
+}
 
 const polar = (cx: number, cy: number, r: number, deg: number) => {
   const rad = ((deg - 90) * Math.PI) / 180;
@@ -123,18 +159,19 @@ const WheelGame = () => {
     <div className="min-h-screen flex flex-col">
       <AppHeader />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-5 sm:px-6 sm:py-9">
         {/* Heading */}
-        <div className="mb-8 flex flex-col items-center text-center">
+        <div className="mb-5 flex flex-col items-center text-center sm:mb-8">
           <div className="table-kicker">
-            <span>TABLE 05</span>
+            <span className="kicker-en">TABLE 05</span>
             <span className="inline-block h-px w-8 bg-primary/45" aria-hidden="true" />
-            <span>FORTUNE WHEEL · 2–{MAX_NAMES} คน</span>
+            <span className="kicker-en">FORTUNE WHEEL</span>
+            <span>· 2–{MAX_NAMES} คน</span>
           </div>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ivory sm:text-4xl">
+          <h1 className="mt-1.5 font-display text-2xl font-bold leading-snug text-ivory sm:mt-2 sm:text-4xl">
             วงล้อสุ่มชื่อ
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:mt-1.5 sm:text-sm">
             โยนชื่อทั้งวงลงล้อแล้วหมุนทีเดียวจบ ดูกันชัดๆ ว่าใครจะได้คิวรอบนี้
           </p>
         </div>
@@ -142,7 +179,7 @@ const WheelGame = () => {
         {/* Main 2-column layout */}
         <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           {/* Wheel Stage */}
-          <section className="felt-panel flex flex-col items-center p-6 sm:p-8 lg:col-span-7">
+          <section className="felt-panel flex flex-col items-center p-4 sm:p-8 lg:col-span-7">
             {/* Wheel Interactive Area */}
             <div
               role="button"
@@ -150,7 +187,7 @@ const WheelGame = () => {
               onClick={spin}
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && spin()}
               aria-label="หมุนวงล้อสุ่มชื่อ"
-              className={`relative aspect-square w-[min(86vw,356px)] select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              className={`relative aspect-square w-full max-w-[356px] select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 spinning || names.length < 2
                   ? 'cursor-default'
                   : 'cursor-pointer transition-transform active:scale-[0.985]'
@@ -186,7 +223,7 @@ const WheelGame = () => {
 
                 <svg
                   viewBox="0 0 200 200"
-                  className="h-full w-full rounded-full"
+                  className="h-full w-full rounded-full motion-reduce:!transition-none"
                   style={{
                     transform: `rotate(${angle}deg)`,
                     transition: spinning ? 'transform 4.2s cubic-bezier(0.12, 0.72, 0.14, 1)' : 'none',
@@ -201,10 +238,17 @@ const WheelGame = () => {
                     names.map((n, i) => {
                       const start = i * seg;
                       const end = start + seg;
+                      const mid = start + seg / 2;
                       const [x1, y1] = polar(100, 100, 98, start);
                       const [x2, y2] = polar(100, 100, 98, end);
                       const large = seg > 180 ? 1 : 0;
-                      const palette = SEGMENT_COLORS[i % SEGMENT_COLORS.length];
+                      const palette = getSegmentPalette(i, names.length);
+                      const useRadialText = names.length >= 7;
+                      const displayName = truncateWheelName(
+                        n,
+                        names.length > 9 ? 9 : 11,
+                      );
+
                       return (
                         <g key={`${n}-${i}`}>
                           <path
@@ -213,31 +257,61 @@ const WheelGame = () => {
                             stroke="#0A1D15"
                             strokeWidth="1.4"
                           />
-                          <text
-                            x="100"
-                            y="43"
-                            fill={palette.text}
-                            fontSize={names.length > 8 ? '6.5' : '8'}
-                            fontWeight="700"
-                            dominantBaseline="middle"
-                            transform={`rotate(${start + seg / 2} 100 100)`}
-                            textAnchor="middle"
-                          >
-                            {n.length > 11 ? `${n.slice(0, 11)}…` : n}
-                          </text>
-                          <text
-                            x="100"
-                            y="55"
-                            fill={palette.text}
-                            opacity="0.8"
-                            fontSize="5"
-                            fontWeight="600"
-                            dominantBaseline="middle"
-                            transform={`rotate(${start + seg / 2} 100 100)`}
-                            textAnchor="middle"
-                          >
-                            {chance}%
-                          </text>
+                          {useRadialText ? (
+                            <g transform={`rotate(${mid - 90} 100 100)`}>
+                              <text
+                                x="159"
+                                y="98.5"
+                                fill={palette.text}
+                                fontSize={names.length > 9 ? '6.4' : '7.2'}
+                                fontWeight="700"
+                                dominantBaseline="middle"
+                                textAnchor="middle"
+                              >
+                                {displayName}
+                              </text>
+                              <text
+                                x="159"
+                                y="106.5"
+                                fill={palette.text}
+                                opacity="0.82"
+                                fontSize="4.4"
+                                fontWeight="600"
+                                dominantBaseline="middle"
+                                textAnchor="middle"
+                              >
+                                {chance}%
+                              </text>
+                            </g>
+                          ) : (
+                            <>
+                              <text
+                                x="100"
+                                y="43"
+                                fill={palette.text}
+                                fontSize="8"
+                                fontWeight="700"
+                                dominantBaseline="middle"
+                                transform={`rotate(${mid} 100 100)`}
+                                textAnchor="middle"
+                              >
+                                {displayName}
+                              </text>
+                              <text
+                                x="100"
+                                y="55"
+                                fill={palette.text}
+                                opacity="0.82"
+                                fontSize="5"
+                                fontWeight="600"
+                                dominantBaseline="middle"
+                                transform={`rotate(${mid} 100 100)`}
+                                textAnchor="middle"
+                              >
+                                {chance}%
+                              </text>
+                            </>
+                          )}
                         </g>
                       );
                     })
@@ -251,7 +325,7 @@ const WheelGame = () => {
 
                 {names.length < 2 && (
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-                    <span className="rounded-lg border border-primary/35 bg-[#0A1D15]/95 px-4 py-2 text-xs font-semibold text-ivory shadow-tabletop">
+                    <span className="rounded-lg border border-primary/35 bg-felt-header/95 px-4 py-2 text-xs font-semibold text-ivory shadow-tabletop">
                       ใส่ชื่อเพื่อนอย่างน้อย 2 คนก่อนนะ
                     </span>
                   </div>
@@ -268,38 +342,44 @@ const WheelGame = () => {
               {spinning ? 'กำลังหมุนวงล้อ...' : 'หมุนวงล้อ'}
             </Button>
 
-            <p className="mt-2.5 text-xs text-muted-foreground">
+            <p className="mt-2.5 text-center text-xs text-muted-foreground">
               {names.length < 2
-                ? 'เพิ่มรายชื่อเพื่อนด้านขวาก่อนอย่างน้อย 2 คน'
+                ? 'ใส่ชื่อเพื่อนอย่างน้อย 2 คนก่อน แล้วค่อยหมุน'
                 : 'แตะกลางวงล้อหรือกดปุ่มด้านบนเพื่อเริ่มหมุน'}
             </p>
 
-            {/* Latest Result Banner */}
+            {/* Latest Result Ticket — Aged Ivory Tabletop Plaque */}
             {result && !spinning && (
               <button
                 type="button"
                 onClick={() => setPopupOpen(true)}
-                className="mt-6 flex w-full max-w-sm items-center justify-between gap-4 rounded-xl border border-primary/45 bg-[#193D2D] px-5 py-3.5 text-left shadow-felt-press transition-transform hover:border-primary/70 active:translate-y-[1px] animate-scale-in"
+                className="ivory-stock mt-5 flex w-full max-w-sm items-center justify-between gap-4 rounded-xl border-2 border-ivory-edge px-4 py-3.5 text-left text-card-black shadow-card-physical transition-all hover:border-primary active:translate-y-[1px] animate-scale-in"
               >
                 <div className="min-w-0">
-                  <p className="font-serif text-[11px] font-bold tracking-wider uppercase text-primary">
+                  <p className="font-display text-xs font-bold leading-normal text-card-red">
                     ผู้โชคดีรอบล่าสุด
                   </p>
-                  <p className="truncate font-display text-lg font-bold text-ivory">{result}</p>
+                  <p className="truncate py-0.5 font-display text-lg font-bold leading-normal text-card-black">
+                    {result}
+                  </p>
                 </div>
-                <span className="shrink-0 text-xs font-bold text-primary">ดูผล</span>
+                <span className="shrink-0 rounded-lg bg-felt px-3 py-1.5 text-xs font-bold text-ivory shadow-sm">
+                  ดูผล
+                </span>
               </button>
             )}
           </section>
 
           {/* Players Management Panel */}
-          <section className="felt-panel p-6 lg:col-span-5">
-            <div className="mb-4 flex items-center justify-between gap-2 border-b border-primary/15 pb-3.5">
+          <section className="felt-panel p-5 sm:p-6 lg:col-span-5">
+            <div className="mb-4 flex items-center justify-between gap-2 border-b border-primary/20 pb-3.5">
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-primary" />
-                <h2 className="font-display text-base font-bold text-ivory">รายชื่อบนวงล้อ</h2>
+                <h2 className="font-display text-base font-bold leading-snug text-ivory">
+                  รายชื่อบนวงล้อ
+                </h2>
               </div>
-              <span className="font-serif text-xs font-bold text-primary/90 tabular-nums">
+              <span className="font-sans text-xs font-bold text-primary/90 tabular-nums">
                 {names.length} / {MAX_NAMES} คน
               </span>
             </div>
@@ -312,7 +392,7 @@ const WheelGame = () => {
                 disabled={names.length >= MAX_NAMES || spinning}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addName()}
-                className="text-sm"
+                className="h-11 text-sm"
               />
               <Button
                 onClick={addName}
@@ -335,18 +415,18 @@ const WheelGame = () => {
             ) : (
               <div className="mt-5 flex flex-wrap gap-2">
                 {names.map((n, i) => {
-                  const dotColor = SEGMENT_COLORS[i % SEGMENT_COLORS.length].fill;
+                  const dotColor = getSegmentPalette(i, names.length).fill;
                   return (
                     <span
                       key={`${n}-${i}`}
-                      className="inline-flex items-center gap-2 rounded-lg border border-primary/25 bg-felt-deep py-1.5 pr-2 pl-2.5 text-xs font-semibold text-ivory shadow-sm"
+                      className="inline-flex items-center gap-2 rounded-lg border border-primary/25 bg-felt-deep py-1 pr-1 pl-2.5 text-xs font-semibold text-ivory shadow-sm"
                     >
                       <span
                         className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-ivory/35"
                         style={{ backgroundColor: dotColor }}
                       />
-                      <span className="max-w-[140px] truncate">{n}</span>
-                      <span className="font-serif text-[10px] font-bold text-muted-foreground tabular-nums">
+                      <span className="max-w-[140px] truncate py-0.5 leading-normal">{n}</span>
+                      <span className="font-sans text-[11px] font-bold text-muted-foreground tabular-nums">
                         {chance}%
                       </span>
                       <button
@@ -354,7 +434,7 @@ const WheelGame = () => {
                         onClick={() => removeName(i)}
                         disabled={spinning}
                         aria-label={`ลบ ${n}`}
-                        className="rounded-md p-0.5 text-muted-foreground transition-colors hover:bg-destructive/20 hover:text-[#F38C8C] disabled:opacity-40"
+                        className="relative flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-destructive/20 hover:text-danger-soft disabled:opacity-40"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -384,16 +464,18 @@ const WheelGame = () => {
         {/* Result Dialog */}
         <Dialog open={popupOpen} onOpenChange={setPopupOpen}>
           <DialogContent className="max-w-xs text-center">
-            <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full border border-primary/50 bg-[#173B2C] text-primary shadow-tabletop">
+            <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full border border-primary/50 bg-felt-elevated text-primary shadow-tabletop">
               <Trophy className="h-7 w-7" />
             </div>
-            <DialogTitle className="font-serif text-xs font-bold tracking-[0.15em] uppercase text-primary">
+            <DialogTitle className="font-display text-sm font-bold text-primary">
               วงล้อหยุดที่
             </DialogTitle>
             <DialogDescription className="sr-only">
-              แสดงรายชื่อผู้เล่นที่วงล้อสุ่มเลือกได้
+              แสดงรายชื่อเพื่อนที่วงล้อสุ่มเลือกได้
             </DialogDescription>
-            <p className="mt-1 break-words font-display text-3xl font-bold text-ivory">{result}</p>
+            <p className="mt-1 break-words font-display text-3xl font-bold leading-snug text-ivory">
+              {result}
+            </p>
             <p className="text-sm text-muted-foreground">ถึงคิวคุณแล้ว จัดไปเลย!</p>
 
             <div className="mt-4 flex flex-col gap-2">
@@ -418,7 +500,7 @@ const WheelGame = () => {
                   variant="ghost"
                   size="sm"
                   onClick={removeWinnerFromWheel}
-                  className="gap-1.5 text-xs text-muted-foreground hover:text-[#F38C8C]"
+                  className="gap-1.5 text-xs text-muted-foreground hover:text-danger-soft"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>เอาชื่อนี้ออกจากวงล้อ</span>

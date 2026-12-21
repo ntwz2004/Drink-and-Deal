@@ -14,7 +14,6 @@ import {
   Shuffle,
   SkipForward,
   Skull,
-  Swords,
   Target,
   Trash2,
   Users,
@@ -64,6 +63,12 @@ import {
   type BlackoutIntensity,
   type ReverseShieldEffect,
 } from '@/lib/blackoutDeckData';
+import {
+  BLACKOUT_CARD_THEME,
+  BLACKOUT_CURSE_STRIP_STYLE,
+  BLACKOUT_DECK_BACK_GRADIENT,
+  BLACKOUT_INTENSITY_STYLE,
+} from '@/lib/blackoutTheme';
 import {
   playBlackoutCardSound,
   playShuffleSound,
@@ -136,96 +141,6 @@ function isValidDynamicRoll(value: unknown): value is BlackoutDynamicRoll {
     r.description.length > 0
   );
 }
-
-/* Harmonized Velvet Speakeasy Collector Card Themes (no neon SaaS purple/cyan) */
-const CARD_THEME: Record<
-  BlackoutCardType,
-  {
-    Icon: typeof Wine;
-    cardGradient: string;
-    cardBorder: string;
-    cardShadow: string;
-    dramaticShadow: string;
-    badge: string;
-    targetPill: string;
-    emblem: string;
-    penaltyBox: string;
-    penaltyLabel: string;
-    historyIcon: string;
-    dynamicPill: string;
-    dynamicIcon: string;
-    rerollBtn: string;
-  }
-> = {
-  instant: {
-    Icon: Wine,
-    cardGradient: 'from-[#39240E] via-[#221509] to-[#130C05]',
-    cardBorder: 'border-primary/65',
-    cardShadow: '0 4px 0 0 #7C5818, 0 24px 44px -12px rgba(2, 8, 5, 0.85)',
-    dramaticShadow: '0 4px 0 0 #9A6D1F, 0 26px 50px -10px rgba(217, 164, 65, 0.42)',
-    badge: 'border-primary/50 bg-primary/20 text-[#F4D38B]',
-    targetPill: 'border-primary/35 bg-primary/10 text-[#F4D38B]',
-    emblem: 'border border-primary/50 bg-[#2C1C0B] text-primary',
-    penaltyBox: 'border-primary/45 bg-[#1B1106]/90',
-    penaltyLabel: 'text-[#E8C476]',
-    historyIcon: 'border border-primary/35 bg-[#33200D] text-primary',
-    dynamicPill: 'border-primary/45 bg-[#140D06]/85 text-[#F6E4BE]',
-    dynamicIcon: 'text-primary',
-    rerollBtn:
-      'border-primary/45 bg-[#291B0C] text-[#F4D38B] hover:border-primary hover:bg-[#362410]',
-  },
-  curse: {
-    Icon: Skull,
-    cardGradient: 'from-[#3B1326] via-[#230B17] to-[#13060C]',
-    cardBorder: 'border-[#D47FA2]/65',
-    cardShadow: '0 4px 0 0 #66203E, 0 24px 44px -12px rgba(2, 8, 5, 0.85)',
-    dramaticShadow: '0 4px 0 0 #8A2C54, 0 26px 50px -10px rgba(212, 127, 162, 0.45)',
-    badge: 'border-[#D47FA2]/50 bg-[#5A1E3A]/65 text-[#F5C5D8]',
-    targetPill: 'border-[#D47FA2]/35 bg-[#4B1730]/55 text-[#F5C5D8]',
-    emblem: 'border border-[#D47FA2]/50 bg-[#2E0E1E] text-[#E89CBB]',
-    penaltyBox: 'border-[#D47FA2]/45 bg-[#1B0912]/90',
-    penaltyLabel: 'text-[#E8AAC2]',
-    historyIcon: 'border border-[#D47FA2]/35 bg-[#361123] text-[#E89CBB]',
-    dynamicPill: 'border-[#D47FA2]/45 bg-[#17070F]/85 text-[#F8D6E4]',
-    dynamicIcon: 'text-[#E89CBB]',
-    rerollBtn:
-      'border-[#D47FA2]/45 bg-[#2D101E] text-[#F5C5D8] hover:border-[#E89CBB] hover:bg-[#3C1528]',
-  },
-  duel: {
-    Icon: Swords,
-    cardGradient: 'from-[#103436] via-[#0B2123] to-[#061314]',
-    cardBorder: 'border-[#64BFB8]/60',
-    cardShadow: '0 4px 0 0 #1B5457, 0 24px 44px -12px rgba(2, 8, 5, 0.85)',
-    dramaticShadow: '0 4px 0 0 #266E72, 0 26px 50px -10px rgba(100, 191, 184, 0.42)',
-    badge: 'border-[#64BFB8]/50 bg-[#17484B]/70 text-[#BDECE8]',
-    targetPill: 'border-[#64BFB8]/35 bg-[#133A3D]/60 text-[#BDECE8]',
-    emblem: 'border border-[#64BFB8]/50 bg-[#0D2B2D] text-[#7BD4CD]',
-    penaltyBox: 'border-[#64BFB8]/45 bg-[#08191B]/90',
-    penaltyLabel: 'text-[#97DBD5]',
-    historyIcon: 'border border-[#64BFB8]/35 bg-[#113133] text-[#7BD4CD]',
-    dynamicPill: 'border-[#64BFB8]/45 bg-[#071618]/85 text-[#D1F4F1]',
-    dynamicIcon: 'text-[#7BD4CD]',
-    rerollBtn:
-      'border-[#64BFB8]/45 bg-[#0E2C2E] text-[#BDECE8] hover:border-[#7BD4CD] hover:bg-[#143B3E]',
-  },
-  chaos: {
-    Icon: Flame,
-    cardGradient: 'from-[#4B1218] via-[#2E0B0F] to-[#170507]',
-    cardBorder: 'border-[#E05252]/70',
-    cardShadow: '0 4px 0 0 #7E1B1B, 0 24px 44px -12px rgba(2, 8, 5, 0.88)',
-    dramaticShadow: '0 4px 0 0 #A52222, 0 26px 52px -10px rgba(224, 82, 82, 0.5)',
-    badge: 'border-[#E05252]/55 bg-[#6E1A21]/75 text-[#FCE0E0]',
-    targetPill: 'border-[#E05252]/40 bg-[#56141A]/60 text-[#F9C7C7]',
-    emblem: 'border border-[#E05252]/55 bg-[#3A0E12] text-[#F38C8C]',
-    penaltyBox: 'border-[#E05252]/50 bg-[#20080B]/90',
-    penaltyLabel: 'text-[#F6B2B2]',
-    historyIcon: 'border border-[#E05252]/40 bg-[#431015] text-[#F38C8C]',
-    dynamicPill: 'border-[#E05252]/50 bg-[#1B0608]/85 text-[#FCE0E0]',
-    dynamicIcon: 'text-[#F38C8C]',
-    rerollBtn:
-      'border-[#E05252]/50 bg-[#350D11] text-[#F9C7C7] hover:border-[#F38C8C] hover:bg-[#491217]',
-  },
-};
 
 function createDefaultState(): BlackoutGameState {
   const initialDeckIds = buildShuffledDeckIds([], []);
@@ -460,17 +375,17 @@ const BlackoutDeckStack = ({
   disabled: boolean;
   onClick: () => void;
 }) => (
-  <div className="relative flex items-center justify-center py-2">
+  <div className="relative flex items-center justify-center py-1.5">
     {!disabled && remaining > 2 && (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-[360px] w-[272px] translate-x-2.5 translate-y-2.5 rotate-[2.5deg] rounded-2xl border-2 border-[#CBB58A]/70 bg-[#23080C] shadow-md sm:h-[400px] sm:w-[308px]"
+        className="pointer-events-none absolute h-[344px] w-[268px] translate-x-2.5 translate-y-2.5 rotate-[2.5deg] rounded-2xl border-2 border-ivory-edge/70 bg-lacquer-deep shadow-md sm:h-[400px] sm:w-[308px]"
       />
     )}
     {!disabled && remaining > 1 && (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-[360px] w-[272px] -translate-x-1.5 translate-y-1.5 -rotate-[1.8deg] rounded-2xl border-2 border-[#DEC99E]/80 bg-[#2D0A0F] shadow-md sm:h-[400px] sm:w-[308px]"
+        className="pointer-events-none absolute h-[344px] w-[268px] -translate-x-1.5 translate-y-1.5 -rotate-[1.8deg] rounded-2xl border-2 border-ivory-muted/85 bg-lacquer-deep shadow-md sm:h-[400px] sm:w-[308px]"
       />
     )}
 
@@ -479,10 +394,8 @@ const BlackoutDeckStack = ({
       onClick={onClick}
       disabled={disabled}
       aria-label="แตะกองไพ่เพื่อจั่วการ์ดสายแข็ง"
-      className={`group relative h-[360px] w-[272px] overflow-hidden rounded-2xl border-2 bg-gradient-to-br from-[#481218] via-[#2B0A0E] to-[#160507] transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-[400px] sm:w-[308px] ${
-        nextMultiplier === 2
-          ? 'border-[#E05252]'
-          : 'border-[#E6D5B3]'
+      className={`group relative h-[344px] w-[268px] overflow-hidden rounded-2xl border-2 bg-gradient-to-br ${BLACKOUT_DECK_BACK_GRADIENT} transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-[400px] sm:w-[308px] ${
+        nextMultiplier === 2 ? 'border-lacquer' : 'border-ivory-muted'
       } ${
         disabled
           ? 'cursor-not-allowed opacity-50'
@@ -491,37 +404,37 @@ const BlackoutDeckStack = ({
       style={{
         boxShadow:
           nextMultiplier === 2
-            ? '0 4px 0 0 #8A1E1E, 0 24px 48px -10px rgba(200, 50, 50, 0.55)'
-            : '0 4px 0 0 #8E7854, 0 24px 48px -12px rgba(2, 8, 5, 0.88)',
+            ? '0 4px 0 0 hsl(var(--lacquer-edge)), 0 24px 48px -10px rgba(200, 50, 50, 0.55)'
+            : '0 4px 0 0 hsl(var(--ivory-edge)), 0 24px 48px -12px rgba(2, 8, 5, 0.88)',
       }}
     >
       {/* Brass diamond filigree */}
       <div
-        className="absolute inset-0 opacity-22"
+        className="absolute inset-0 opacity-[0.22]"
         style={{
           backgroundImage:
-            'repeating-linear-gradient(45deg, transparent 0 10px, rgba(217, 164, 65, 0.5) 10px 11px), repeating-linear-gradient(-45deg, transparent 0 10px, rgba(224, 82, 82, 0.35) 10px 11px)',
+            'repeating-linear-gradient(45deg, transparent 0 10px, rgba(217, 164, 65, 0.5) 10px 11px), repeating-linear-gradient(-45deg, transparent 0 10px, rgba(200, 50, 50, 0.35) 10px 11px)',
         }}
       />
       <div className="absolute inset-3 rounded-xl border border-primary/50 transition-colors duration-200 group-hover:border-primary/80" />
       <div className="absolute inset-4 rounded-lg border border-primary/20" />
 
       <div className="relative z-10 flex h-full flex-col items-center justify-center gap-4 px-5 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-primary/60 bg-[#5C151B] text-primary shadow-tabletop transition-transform duration-200 group-hover:scale-105">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-primary/60 bg-lacquer-edge/70 text-primary shadow-tabletop transition-transform duration-200 group-hover:scale-105">
           <Flame className="h-8 w-8" strokeWidth={1.8} />
         </div>
 
         <div>
-          <p className="font-serif text-[10px] font-bold tracking-[0.22em] uppercase text-primary/90">
-            BLACKOUT DECK
+          <p className="kicker-en text-[10px] text-primary/90">BLACKOUT DECK</p>
+          <p className="mt-1 font-display text-xl font-bold leading-snug text-ivory">
+            แตะเพื่อจั่วการ์ด
           </p>
-          <p className="mt-1 font-display text-xl font-bold text-ivory">แตะเพื่อจั่วการ์ด</p>
-          <p className="mt-1 text-xs text-[#DFC5BE]">
+          <p className="mt-1 text-xs leading-relaxed text-ivory-muted/85">
             เปิดทีละใบ อ่านดังๆ แล้วทำตามคำสั่งได้เลย
           </p>
         </div>
 
-        <span className="rounded-lg border border-primary/40 bg-[#150507]/90 px-3.5 py-1 font-serif text-xs font-bold text-primary tabular-nums">
+        <span className="rounded-lg border border-primary/40 bg-felt-deep/85 px-3.5 py-1 font-sans text-xs font-bold text-primary tabular-nums">
           เหลือ {remaining} / {total} ใบ
         </span>
       </div>
@@ -529,7 +442,10 @@ const BlackoutDeckStack = ({
   </div>
 );
 
-/** 3D Flipping Blackout Card Visual — embossed foil tabletop card */
+/**
+ * 3D Flipping Collector Card — dark heavy outer collector frame + high-contrast aged-ivory command sheet
+ * Uses in-flow FRONT face (`min-h`) + absolute BACK face so long Thai rules & dynamicRoll NEVER clip!
+ */
 const BlackoutCardStageVisual = ({
   draw,
   intensity,
@@ -547,7 +463,7 @@ const BlackoutCardStageVisual = ({
 }) => {
   const { card, multiplier, playerName, dynamicRoll, detonationSummary } = draw;
   const meta = CARD_TYPE_META[card.type];
-  const theme = CARD_THEME[card.type];
+  const theme = BLACKOUT_CARD_THEME[card.type];
   const TypeIcon = theme.Icon;
   const copy = resolveCardCopy(card, intensity, dynamicRoll);
   const resolvedPenalty = resolveCardPenalty(card, intensity, multiplier, dynamicRoll);
@@ -562,14 +478,14 @@ const BlackoutCardStageVisual = ({
           ? `การ์ด ${copy.title}`
           : `การ์ด ${copy.title} แตะเพื่อจั่วใบถัดไป`
       }
-      className={`relative h-[396px] w-[288px] rounded-2xl text-left transition-transform duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-[432px] sm:w-[328px] ${
+      className={`relative w-full max-w-[304px] rounded-2xl text-left transition-transform duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:max-w-[336px] ${
         disabled ? 'cursor-default' : 'cursor-pointer hover:-translate-y-1 active:translate-y-[2px]'
       }`}
       style={{ perspective: '1150px' }}
     >
       <div
         key={draw.drawId}
-        className={`relative h-full w-full rounded-2xl ${isFlipping ? 'animate-blackout-flip' : ''}`}
+        className={`relative w-full rounded-2xl ${isFlipping ? 'animate-blackout-flip' : ''}`}
         style={
           {
             transformStyle: 'preserve-3d',
@@ -577,9 +493,9 @@ const BlackoutCardStageVisual = ({
           } as React.CSSProperties
         }
       >
-        {/* === FRONT FACE === */}
+        {/* === FRONT FACE (in-flow dynamic height so content NEVER clips!) === */}
         <div
-          className={`absolute inset-0 overflow-hidden rounded-2xl border-2 bg-gradient-to-br ${theme.cardGradient} ${theme.cardBorder} transition-shadow duration-300`}
+          className={`relative flex min-h-[380px] w-full flex-col justify-between gap-2.5 rounded-2xl border-2 bg-gradient-to-br p-2.5 transition-shadow duration-300 sm:min-h-[424px] sm:gap-3 sm:p-3 ${theme.shellGradient} ${theme.shellBorder}`}
           style={
             {
               backfaceVisibility: 'hidden',
@@ -589,11 +505,11 @@ const BlackoutCardStageVisual = ({
             } as React.CSSProperties
           }
         >
-          {/* Crisp inner embossed hairline frame */}
-          <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-ivory/15" />
+          {/* Subtle brass inner collector rim */}
+          <div className="pointer-events-none absolute inset-1.5 rounded-[14px] border border-ivory/10" />
 
           <div
-            className={`relative z-10 flex h-full flex-col justify-between p-5 sm:p-6 ${
+            className={`relative z-10 flex flex-1 flex-col justify-between gap-2.5 sm:gap-3 ${
               isFlipping ? 'animate-blackout-face-reveal' : ''
             }`}
             style={
@@ -603,12 +519,12 @@ const BlackoutCardStageVisual = ({
               } as React.CSSProperties
             }
           >
-            {/* Top Row: Type Plaque + x2 / Player / Custom Tag */}
-            <div className="flex items-center justify-between gap-2">
+            {/* 1. Dark Foil Top Header Bar */}
+            <div className="flex items-center justify-between gap-2 px-1 pt-0.5">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold ${theme.badge}`}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold leading-none ${theme.badge}`}
               >
-                <TypeIcon className="h-3.5 w-3.5" />
+                <TypeIcon className="h-3.5 w-3.5 shrink-0" />
                 <span>{meta.label}</span>
                 {card.durationTurns && (
                   <span className="opacity-85">· {card.durationTurns} ตา</span>
@@ -616,37 +532,37 @@ const BlackoutCardStageVisual = ({
               </span>
 
               {multiplier === 2 ? (
-                <span className="inline-flex items-center gap-1 rounded-lg border border-[#F07A7A]/70 bg-[#B82727] px-2.5 py-0.5 font-serif text-[11px] font-extrabold text-ivory shadow-sm">
+                <span className="inline-flex items-center gap-1 rounded-lg border border-danger-soft/70 bg-lacquer px-2.5 py-0.5 font-sans text-[11px] font-bold leading-normal text-ivory shadow-sm">
                   <Zap className="h-3 w-3" />
                   <span>×2 เท่า!</span>
                 </span>
               ) : playerName ? (
-                <span className="max-w-[125px] truncate rounded-lg border border-ivory/15 bg-black/30 px-2.5 py-0.5 text-[11px] font-semibold text-ivory/90">
+                <span className="max-w-[130px] truncate rounded-lg border border-ivory/20 bg-felt-deep/75 px-2.5 py-0.5 text-[11px] font-semibold leading-normal text-ivory">
                   {playerName}
                 </span>
               ) : card.isCustom ? (
-                <span className="rounded-lg border border-[#52B788]/45 bg-[#153C2A] px-2 py-0.5 text-[10px] font-semibold text-[#9EEAC4]">
+                <span className="rounded-lg border border-safe/45 bg-safe/20 px-2 py-0.5 text-[10px] font-bold leading-normal text-safe-foreground">
                   สร้างเอง
                 </span>
               ) : null}
             </div>
 
-            {/* Center Content: Target + Big Headline + 1-line Rule */}
-            <div className="my-auto flex flex-col items-center py-1.5 text-center">
+            {/* 2. High-Contrast Aged-Ivory Command Parchment Inset */}
+            <div className="ivory-stock flex flex-1 flex-col items-center justify-center rounded-xl border border-ivory-edge px-4 py-4 text-center text-card-black shadow-inner sm:px-5 sm:py-5">
               <div
-                className={`flex items-center justify-center rounded-full shadow-sm ${theme.emblem} ${
-                  dynamicRoll ? 'mb-2 h-10 w-10' : 'mb-3 h-12 w-12'
+                className={`flex items-center justify-center rounded-full shadow-sm ${theme.ivoryEmblem} ${
+                  dynamicRoll ? 'mb-2 h-9 w-9' : 'mb-2.5 h-11 w-11'
                 }`}
               >
                 <TypeIcon
-                  className={dynamicRoll ? 'h-5 w-5' : 'h-6 w-6'}
-                  strokeWidth={1.9}
+                  className={dynamicRoll ? 'h-4 w-4' : 'h-5 w-5'}
+                  strokeWidth={2}
                 />
               </div>
 
               {copy.target && (
                 <span
-                  className={`mb-2 inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-[11px] font-bold ${theme.targetPill}`}
+                  className={`mb-2 inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-[11px] font-bold leading-normal ${theme.ivoryStamp}`}
                 >
                   <Target className="h-3 w-3 shrink-0" />
                   <span>{copy.target}</span>
@@ -655,12 +571,12 @@ const BlackoutCardStageVisual = ({
 
               <h2
                 key={dynamicRoll ? `title-${dynamicRoll.variantKey ?? dynamicRoll.badgeLabel}` : 'static-title'}
-                className="font-display text-xl font-bold leading-snug tracking-tight text-ivory sm:text-2xl"
+                className="font-display text-xl font-bold leading-snug text-card-black sm:text-2xl"
               >
                 {copy.title}
               </h2>
 
-              <p className="mt-2 text-xs leading-relaxed text-ivory/85 sm:text-sm">
+              <p className="mt-2 text-xs leading-relaxed text-card-black/80 sm:text-sm">
                 {copy.description}
               </p>
 
@@ -668,10 +584,10 @@ const BlackoutCardStageVisual = ({
               {dynamicRoll && dynamicRoll.rule === 'battery_closest' && (
                 <div
                   key={dynamicRoll.variantKey ?? dynamicRoll.badgeLabel}
-                  className="mt-3 w-full rounded-xl border border-primary/45 bg-black/40 px-3.5 py-2.5 animate-fade-up"
+                  className="mt-3 w-full rounded-xl border border-primary/45 bg-felt-deep px-3.5 py-2.5 text-ivory shadow-sm animate-fade-up"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#F4D38B]">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-brass-light">
                       <BatteryCharging className="h-3.5 w-3.5 text-primary" />
                       <span>เป้าหมายรอบนี้</span>
                     </span>
@@ -683,10 +599,10 @@ const BlackoutCardStageVisual = ({
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
                         (dynamicRoll.rolledNumber ?? 50) <= 20
-                          ? 'bg-[#E05252]'
+                          ? 'bg-lacquer'
                           : (dynamicRoll.rolledNumber ?? 50) <= 50
                             ? 'bg-primary'
-                            : 'bg-[#52B788]'
+                            : 'bg-safe'
                       }`}
                       style={{
                         width: `${Math.max(4, Math.min(100, dynamicRoll.rolledNumber ?? 50))}%`,
@@ -699,7 +615,7 @@ const BlackoutCardStageVisual = ({
               {dynamicRoll && dynamicRoll.rule === 'shirt_color' && (
                 <div
                   key={dynamicRoll.variantKey ?? dynamicRoll.badgeLabel}
-                  className="mt-3 inline-flex items-center gap-2 rounded-lg border border-primary/45 bg-black/40 px-3.5 py-1.5 text-xs font-bold text-ivory animate-fade-up"
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg border border-primary/45 bg-felt-deep px-3.5 py-1.5 text-xs font-bold leading-normal text-ivory shadow-sm animate-fade-up"
                 >
                   <span
                     aria-hidden="true"
@@ -722,22 +638,22 @@ const BlackoutCardStageVisual = ({
                 dynamicRoll.rule !== 'shirt_color' && (
                   <div
                     key={dynamicRoll.variantKey ?? dynamicRoll.badgeLabel}
-                    className={`mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-bold animate-fade-up ${theme.dynamicPill}`}
+                    className={`mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold leading-normal shadow-sm animate-fade-up ${theme.ivoryDynamicPill}`}
                   >
-                    <Dices className={`h-3.5 w-3.5 shrink-0 ${theme.dynamicIcon}`} />
-                    <span className="truncate">สุ่มได้: {dynamicRoll.badgeLabel}</span>
+                    <Dices className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                    <span className="break-words">สุ่มได้: {dynamicRoll.badgeLabel}</span>
                   </div>
                 )}
 
               {/* Dynamic chaos readout for Curse Detonate */}
               {card.effect === 'curse_detonate' && detonationSummary && (
-                <div className="mt-3 w-full rounded-xl border border-[#E05252]/45 bg-black/40 px-3 py-2 text-center text-xs font-semibold">
+                <div className="mt-3 w-full rounded-xl border border-lacquer/45 bg-lacquer-deep px-3 py-2 text-center text-xs font-semibold text-ivory">
                   {detonationSummary.hitCount > 0 ? (
-                    <p className="text-[#F8C4C4]">
+                    <p className="text-danger-soft">
                       💥 มีคำสาปค้าง {detonationSummary.hitCount} รายการ — คนติดคำสาปดื่มทันที!
                     </p>
                   ) : (
-                    <p className="text-[#F4D38B]">
+                    <p className="text-brass-light">
                       💥 ไม่มีคำสาปค้าง — {playerName ? `${playerName} ดื่มเอง!` : 'ผู้จั่วดื่มเอง!'}
                     </p>
                   )}
@@ -745,21 +661,21 @@ const BlackoutCardStageVisual = ({
               )}
             </div>
 
-            {/* Bottom Penalty Plaque */}
-            <div className={`rounded-xl border px-3.5 py-3 text-center ${theme.penaltyBox}`}>
-              <p className={`text-[11px] font-bold ${theme.penaltyLabel}`}>
+            {/* 3. Heavy Dark Collector Penalty Plaque */}
+            <div className={`rounded-xl border px-3.5 py-2.5 text-center sm:py-3 ${theme.penaltyBox}`}>
+              <p className={`text-[11px] font-bold leading-normal ${theme.penaltyLabel}`}>
                 {multiplier === 2 ? '🔥 บทลงโทษรอบนี้ (คูณสอง!)' : 'บทลงโทษรอบนี้'}
               </p>
-              <p className="mt-0.5 font-display text-lg font-extrabold leading-snug text-ivory sm:text-xl">
+              <p className="mt-0.5 font-display text-lg font-bold leading-snug text-ivory sm:text-xl">
                 {resolvedPenalty}
               </p>
             </div>
           </div>
         </div>
 
-        {/* === BACK FACE === */}
+        {/* === BACK FACE (matches FRONT dynamic height automatically during 3D flip) === */}
         <div
-          className="absolute inset-0 overflow-hidden rounded-2xl border-2 border-[#E6D5B3] bg-gradient-to-br from-[#481218] via-[#2B0A0E] to-[#160507]"
+          className={`absolute inset-0 overflow-hidden rounded-2xl border-2 border-ivory-muted bg-gradient-to-br ${BLACKOUT_DECK_BACK_GRADIENT}`}
           style={
             {
               backfaceVisibility: 'hidden',
@@ -770,20 +686,18 @@ const BlackoutCardStageVisual = ({
           }
         >
           <div
-            className="absolute inset-0 opacity-22"
+            className="absolute inset-0 opacity-[0.22]"
             style={{
               backgroundImage:
-                'repeating-linear-gradient(45deg, transparent 0 10px, rgba(217, 164, 65, 0.5) 10px 11px), repeating-linear-gradient(-45deg, transparent 0 10px, rgba(224, 82, 82, 0.35) 10px 11px)',
+                'repeating-linear-gradient(45deg, transparent 0 10px, rgba(217, 164, 65, 0.5) 10px 11px), repeating-linear-gradient(-45deg, transparent 0 10px, rgba(200, 50, 50, 0.35) 10px 11px)',
             }}
           />
           <div className="absolute inset-3 rounded-xl border border-primary/50" />
           <div className="relative z-10 flex h-full flex-col items-center justify-center gap-2">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-primary/60 bg-[#5C151B] text-primary">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-primary/60 bg-lacquer-edge/70 text-primary">
               <Flame className="h-7 w-7" />
             </div>
-            <span className="font-serif text-xs font-bold tracking-[0.22em] uppercase text-primary/90">
-              Blackout Deck
-            </span>
+            <span className="kicker-en text-xs text-primary/90">Blackout Deck</span>
           </div>
         </div>
       </div>
@@ -1338,20 +1252,23 @@ const BlackoutDeckGame = () => {
     state.activeCurses.length > 0 ||
     state.reverseShields.length > 0;
 
+  const activeIntensityConfig =
+    INTENSITY_LEVELS.find((l) => l.id === state.intensity) ?? INTENSITY_LEVELS[1];
+
   return (
     <div className="min-h-screen flex flex-col">
       <AppHeader />
 
       <main
-        className={`mx-auto flex w-full max-w-lg flex-1 flex-col items-center px-4 py-6 sm:px-6 sm:py-8 ${
+        className={`mx-auto flex w-full max-w-lg flex-1 flex-col items-center px-4 py-3 sm:px-6 sm:py-7 ${
           isShaking ? 'animate-shot-shake' : ''
         }`}
       >
-        {/* Compact Tabletop Header */}
-        <div className="relative mb-4 flex w-full flex-col items-center text-center">
+        {/* Compact Above-the-Fold Tabletop Header */}
+        <div className="relative mb-3 flex w-full flex-col items-center text-center sm:mb-4">
           <div className="flex w-full items-center justify-between gap-2">
             <div className="table-kicker">
-              <span>DECK 02</span>
+              <span className="kicker-en">DECK 02</span>
               <span className="inline-block h-px w-5 bg-primary/45" aria-hidden="true" />
               <span>รอบที่ {state.roundNumber}</span>
             </div>
@@ -1364,16 +1281,16 @@ const BlackoutDeckGame = () => {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1 px-2.5 text-xs"
+                    className="gap-1.5 px-3 text-xs"
                   >
-                    <HelpCircle className="h-3.5 w-3.5 text-primary/80" />
+                    <HelpCircle className="h-3.5 w-3.5 text-primary/85" />
                     <span>วิธีเล่น</span>
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-sm">
                   <DialogHeader className="text-left">
                     <DialogTitle className="flex items-center gap-2 text-base">
-                      <Flame className="h-4 w-4 text-[#E05252]" />
+                      <Flame className="h-4 w-4 text-lacquer" />
                       <span>วิธีเล่นการ์ดสายแข็ง (3 ขั้นตอน)</span>
                     </DialogTitle>
                     <DialogDescription className="text-xs">
@@ -1405,7 +1322,7 @@ const BlackoutDeckGame = () => {
                         3
                       </span>
                       <span>
-                        ถ้าได้<strong>คำสาป</strong>หรือ<strong>คูณสอง (×2)</strong> ระบบจะขึ้นแถบเตือนและนับถอยหลังให้เอง ไม่ต้องจำ!
+                        ถ้าได้<strong>คำสาป</strong>หรือ<strong>คูณสอง (×2)</strong> โต๊ะจะขึ้นแถบเตือนและนับถอยหลังให้เอง ไม่ต้องจำ!
                       </span>
                     </li>
                   </ol>
@@ -1413,7 +1330,7 @@ const BlackoutDeckGame = () => {
                   <div className="mt-3 grid grid-cols-2 gap-1.5 text-[11px]">
                     {(['instant', 'curse', 'duel', 'chaos'] as BlackoutCardType[]).map((type) => {
                       const meta = CARD_TYPE_META[type];
-                      const theme = CARD_THEME[type];
+                      const theme = BLACKOUT_CARD_THEME[type];
                       return (
                         <div
                           key={type}
@@ -1439,12 +1356,12 @@ const BlackoutDeckGame = () => {
                   setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
                 }
                 aria-label={state.soundEnabled ? 'ปิดเสียงเอฟเฟกต์' : 'เปิดเสียงเอฟเฟกต์'}
-                className="h-8 gap-1 px-2.5 text-xs"
+                className="gap-1.5 px-2.5 text-xs sm:px-3"
               >
                 {state.soundEnabled ? (
-                  <Volume2 className="h-3.5 w-3.5 text-primary" />
+                  <Volume2 className="h-4 w-4 text-primary" />
                 ) : (
-                  <VolumeX className="h-3.5 w-3.5 text-muted-foreground" />
+                  <VolumeX className="h-4 w-4 text-muted-foreground" />
                 )}
                 <span className="hidden sm:inline">
                   {state.soundEnabled ? 'เสียงเปิด' : 'ปิดเสียง'}
@@ -1453,77 +1370,87 @@ const BlackoutDeckGame = () => {
             </div>
           </div>
 
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ivory sm:text-4xl">
+          <h1 className="mt-1 font-display text-2xl font-bold leading-snug text-ivory sm:mt-2 sm:text-4xl">
             การ์ดสายแข็ง
           </h1>
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+          <p
+            className={`mt-0.5 text-xs text-muted-foreground sm:mt-1 sm:text-sm ${
+              state.currentDraw ? 'hidden sm:block' : ''
+            }`}
+          >
             แตะการ์ดเพื่อจั่วทีละใบ ใครโดนใบไหนจัดตามคำสั่งได้เลย
           </p>
 
-          {/* Intensity Switcher on Recessed Felt Well */}
+          {/* Compact 1-Row 4-Col Intensity Switcher (keeps card above the fold on 375px!) */}
           <div
             role="group"
             aria-label="เลือกระดับความแรง"
-            className="felt-well mt-4 grid w-full grid-cols-2 gap-1 p-1 sm:grid-cols-4"
+            className="felt-well mt-2.5 grid w-full grid-cols-4 gap-1 p-1 sm:mt-4"
           >
             {INTENSITY_LEVELS.map((level) => {
               const active = state.intensity === level.id;
-              const activeStyles: Record<BlackoutIntensity, string> = {
-                mild: 'border-[#52B788]/65 bg-[#16422F] text-[#D8F7E7] shadow-sm',
-                hardcore: 'border-primary/70 bg-[#3B2B0E] text-[#F8E2B0] shadow-sm',
-                inferno: 'border-[#E05252]/80 bg-[#5E161C] text-ivory shadow-sm',
-                shot: 'border-[#64BFB8]/70 bg-[#123B3D] text-[#D2F4F1] shadow-sm',
-              };
 
               return (
                 <button
                   key={level.id}
                   type="button"
                   onClick={() => setState((prev) => ({ ...prev, intensity: level.id }))}
-                  className={`flex flex-col items-center justify-center rounded-lg border px-2 py-1.5 text-center transition-all active:translate-y-[1px] ${
+                  className={`flex min-h-[40px] flex-col items-center justify-center rounded-lg border px-1 py-1.5 text-center transition-all active:translate-y-[1.5px] sm:min-h-[48px] sm:px-2 ${
                     active
-                      ? activeStyles[level.id]
-                      : 'border-transparent text-muted-foreground hover:bg-[#122E21] hover:text-ivory'
+                      ? `${BLACKOUT_INTENSITY_STYLE[level.id]} shadow-felt-press active:shadow-none`
+                      : 'border-transparent text-muted-foreground hover:bg-felt-elevated hover:text-ivory'
                   }`}
                 >
-                  <span className="text-xs font-bold sm:text-sm">
-                    {level.id === 'shot' ? `🥃 ${level.label}` : level.label}
+                  <span className="text-xs font-bold leading-snug sm:text-sm">
+                    {level.id === 'shot' ? (
+                      <>
+                        <span className="hidden sm:inline">🥃 </span>
+                        {level.label}
+                      </>
+                    ) : (
+                      level.label
+                    )}
                   </span>
-                  <span className="text-[10px] opacity-80">{level.summary}</span>
+                  <span className="hidden text-[10px] leading-snug opacity-80 sm:block">
+                    {level.summary}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          {state.intensity === 'inferno' && (
-            <div className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E05252]/55 bg-[#3D1015] px-3 py-1.5 text-xs font-semibold text-[#F9C7C7] animate-fade-up">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#F38C8C]" />
+          {/* Single Compact Mode Hint Strip */}
+          {state.intensity === 'inferno' ? (
+            <div className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-lacquer/65 bg-lacquer-deep px-3 py-1.5 text-[11px] font-semibold text-danger-soft animate-fade-up sm:text-xs">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-danger-soft" />
               <span>โหมดนรกแตกทำงานอยู่ — บทลงโทษระดับสูงสุด!</span>
             </div>
-          )}
-
-          {state.intensity === 'shot' && (
-            <div className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#64BFB8]/50 bg-[#103032] px-3 py-1.5 text-xs font-semibold text-[#C8F0EC] animate-fade-up">
-              <Wine className="h-3.5 w-3.5 shrink-0 text-[#7BD4CD]" />
+          ) : state.intensity === 'shot' ? (
+            <div className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-primary/45 bg-felt-banner px-3 py-1.5 text-[11px] font-semibold text-ivory animate-fade-up sm:text-xs">
+              <Wine className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span>โหมดสายช็อต — 1/4 · 1/2 · 3/4 ถึง 1 เป๊กเต็ม (โดน ×2 คูณสองตามกฎ!)</span>
             </div>
+          ) : (
+            <p className="mt-1.5 text-[11px] text-muted-foreground sm:hidden">
+              โหมด{activeIntensityConfig.label}: <span className="font-semibold text-ivory/90">{activeIntensityConfig.summary}</span>
+            </p>
           )}
 
-          {/* Brass & Lacquer Deck Progress Bar */}
-          <div className="mt-3.5 flex w-full max-w-xs flex-col gap-1">
+          {/* Compact Brass & Lacquer Deck Progress Bar */}
+          <div className="mt-2.5 flex w-full max-w-xs flex-col gap-1 sm:mt-3.5">
             <div className="flex items-center justify-between text-[11px]">
               <span className="text-muted-foreground">
                 {remainingCount > 0
                   ? `การ์ดรอบนี้ (สุ่มจาก ${totalEnabledCards} ใบ)`
                   : 'จั่วครบทั้งรอบแล้ว'}
               </span>
-              <span className="font-serif font-bold text-primary tabular-nums">
+              <span className="font-sans font-bold text-primary tabular-nums">
                 {remainingCount} / {roundTotalCards} ใบ
               </span>
             </div>
-            <div className="felt-well h-2 w-full overflow-hidden p-[2px]">
+            <div className="felt-well h-1.5 w-full overflow-hidden p-[1px] sm:h-2 sm:p-[2px]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#B82E2E] via-[#D97236] to-[#D9A441] transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-lacquer via-primary to-brass-light transition-all duration-500"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -1532,11 +1459,11 @@ const BlackoutDeckGame = () => {
 
         {/* Active Turn Indicator (only if players enabled) */}
         {activePlayer && (
-          <div className="mb-3 flex w-full max-w-sm items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/10 px-3.5 py-2 animate-fade-up">
+          <div className="mb-2.5 flex w-full max-w-sm items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/10 px-3.5 py-1.5 animate-fade-up">
             <div className="flex min-w-0 items-center gap-2">
               <Users className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span className="text-xs text-muted-foreground">ตาของ:</span>
-              <span className="truncate font-display text-sm font-bold text-ivory">
+              <span className="truncate py-0.5 font-display text-sm font-bold leading-normal text-ivory">
                 {activePlayer}
               </span>
             </div>
@@ -1549,7 +1476,7 @@ const BlackoutDeckGame = () => {
                     currentTurnIndex: (prev.currentTurnIndex + 1) % prev.players.length,
                   }))
                 }
-                className="shrink-0 text-xs font-bold text-primary hover:text-[#F2CE7E]"
+                className="relative shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary transition-colors before:absolute before:-inset-1 before:content-[''] hover:bg-primary/10 hover:text-brass-light active:translate-y-[1px]"
               >
                 ข้ามตา
               </button>
@@ -1561,14 +1488,14 @@ const BlackoutDeckGame = () => {
         {hasActiveEffects && (
           <div
             aria-label="สถานะพิเศษที่กำลังทำงานอยู่"
-            className="mb-4 flex w-full max-w-sm flex-col gap-2 animate-fade-up"
+            className="mb-3 flex w-full max-w-sm flex-col gap-1.5 animate-fade-up"
           >
             {state.nextMultiplier === 2 && (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E05252]/70 bg-[#4A1217] px-3.5 py-2 shadow-sm">
-                <span className="text-xs font-extrabold text-ivory sm:text-sm">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-lacquer/75 bg-lacquer-deep px-3.5 py-2 shadow-sm">
+                <span className="text-xs font-bold text-ivory sm:text-sm">
                   🔥 ตาถัดไปคูณ 2 (x2)
                 </span>
-                <span className="rounded-md bg-[#C83232] px-2 py-0.5 font-serif text-[11px] font-extrabold text-ivory">
+                <span className="rounded-md bg-lacquer px-2 py-0.5 font-serif text-[11px] font-extrabold text-ivory">
                   ×2
                 </span>
               </div>
@@ -1581,17 +1508,17 @@ const BlackoutDeckGame = () => {
                   key={effect.instanceId}
                   className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs ${
                     isSoulLink
-                      ? 'border-[#E05252]/45 bg-[#3A1015]'
-                      : 'border-[#D47FA2]/45 bg-[#311121]'
+                      ? BLACKOUT_CURSE_STRIP_STYLE.soulLinkRow
+                      : BLACKOUT_CURSE_STRIP_STYLE.curseRow
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     {isSoulLink ? (
-                      <Link2 className="h-3.5 w-3.5 shrink-0 text-[#F38C8C]" />
+                      <Link2 className={`h-3.5 w-3.5 shrink-0 ${BLACKOUT_CURSE_STRIP_STYLE.soulLinkIcon}`} />
                     ) : (
-                      <Skull className="h-3.5 w-3.5 shrink-0 text-[#E89CBB]" />
+                      <Skull className={`h-3.5 w-3.5 shrink-0 ${BLACKOUT_CURSE_STRIP_STYLE.curseIcon}`} />
                     )}
-                    <span className="truncate font-semibold text-ivory">
+                    <span className="truncate py-0.5 font-semibold leading-normal text-ivory">
                       {effect.title}
                       {effect.ownerName ? ` · ${effect.ownerName}` : ''}
                     </span>
@@ -1599,12 +1526,12 @@ const BlackoutDeckGame = () => {
 
                   <div className="flex shrink-0 items-center gap-1.5">
                     <span
-                      className={`rounded-md px-2 py-0.5 font-serif text-[11px] font-bold tabular-nums ${
+                      className={`rounded-md px-2 py-0.5 font-sans text-[11px] font-bold tabular-nums ${
                         effect.remainingTurns === 1
-                          ? 'bg-primary/25 text-[#F4D38B]'
+                          ? 'bg-primary/25 text-brass-light'
                           : isSoulLink
-                            ? 'bg-[#631820] text-[#FCE0E0]'
-                            : 'bg-[#541C36] text-[#F8D6E4]'
+                            ? BLACKOUT_CURSE_STRIP_STYLE.soulLinkTurnsBadge
+                            : BLACKOUT_CURSE_STRIP_STYLE.curseTurnsBadge
                       }`}
                     >
                       เหลือ {effect.remainingTurns} ตา
@@ -1613,7 +1540,7 @@ const BlackoutDeckGame = () => {
                       type="button"
                       onClick={() => dismissCurse(effect.instanceId)}
                       aria-label={`ยกเลิกคำสาป ${effect.title}`}
-                      className="rounded-md p-0.5 text-muted-foreground hover:bg-black/25 hover:text-ivory"
+                      className="relative flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-black/25 hover:text-ivory"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -1627,9 +1554,9 @@ const BlackoutDeckGame = () => {
                 {state.reverseShields.map((shield) => (
                   <div
                     key={shield.instanceId}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#64BFB8]/50 bg-[#103032] py-1 pr-1.5 pl-2.5 text-[11px] font-semibold text-[#D2F4F1]"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-safe/50 bg-felt-elevated py-1 pr-1.5 pl-2.5 text-[11px] font-semibold text-safe-foreground"
                   >
-                    <Shield className="h-3 w-3 text-[#7BD4CD]" />
+                    <Shield className="h-3 w-3 text-safe" />
                     <span>
                       โล่สะท้อนกลับ{shield.ownerName ? ` (${shield.ownerName})` : ''}
                     </span>
@@ -1637,7 +1564,7 @@ const BlackoutDeckGame = () => {
                       type="button"
                       onClick={() => dismissShield(shield.instanceId)}
                       aria-label="ใช้โล่สะท้อนกลับแล้ว"
-                      className="rounded-md bg-[#1D5458] px-1.5 py-0.5 text-[10px] font-bold hover:bg-[#266E73]"
+                      className="relative rounded-md bg-safe/25 px-2 py-1 text-[10px] font-bold text-ivory transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-safe/40"
                     >
                       ใช้แล้ว
                     </button>
@@ -1664,7 +1591,7 @@ const BlackoutDeckGame = () => {
                 className="mt-4 gap-1.5"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>รีเซ็ตสำรับ {DEFAULT_BLACKOUT_CARDS.length} ใบ</span>
+                <span>คืนค่าสำรับเดิม ({DEFAULT_BLACKOUT_CARDS.length} ใบ)</span>
               </Button>
             </div>
           ) : state.currentDraw ? (
@@ -1691,7 +1618,7 @@ const BlackoutDeckGame = () => {
         </div>
 
         {/* === PRIMARY ACTIONS === */}
-        <div className="mt-5 flex w-full max-w-xs flex-col items-center gap-2">
+        <div className="mt-4 flex w-full max-w-xs flex-col items-center gap-2 sm:mt-5">
           {state.currentDraw?.dynamicRoll && (
             <Button
               type="button"
@@ -1699,8 +1626,8 @@ const BlackoutDeckGame = () => {
               size="sm"
               disabled={isFlipping}
               onClick={handleRerollDynamicCondition}
-              className={`h-9 w-full gap-1.5 text-xs font-bold ${
-                CARD_THEME[state.currentDraw.card.type].rerollBtn
+              className={`w-full gap-1.5 text-xs font-bold ${
+                BLACKOUT_CARD_THEME[state.currentDraw.card.type].rerollBtn
               }`}
             >
               <Dices className="h-3.5 w-3.5" />
@@ -1762,98 +1689,105 @@ const BlackoutDeckGame = () => {
         </div>
 
         {/* === SECONDARY TOOLBAR === */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-          {/* History Drawer */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:mt-6">
+          {/* History Drawer with Sticky Header */}
           <Sheet>
             <SheetTrigger asChild>
               <Button type="button" variant="outline" size="sm" className="gap-1.5">
                 <History className="h-3.5 w-3.5 text-primary/80" />
                 <span>ประวัติ</span>
                 {state.history.length > 0 && (
-                  <span className="rounded-md bg-primary/20 px-1.5 py-0.5 font-serif text-[10px] font-bold text-primary tabular-nums">
+                  <span className="rounded-md bg-primary/20 px-1.5 py-0.5 font-sans text-[10px] font-bold text-primary tabular-nums">
                     {state.history.length}
                   </span>
                 )}
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[88vw] overflow-y-auto sm:max-w-md">
-              <SheetHeader className="text-left">
-                <div className="flex items-center justify-between pr-6">
-                  <SheetTitle>ประวัติการ์ดที่ออกไปแล้ว</SheetTitle>
-                  {state.history.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={clearHistory}
-                      className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-[#F38C8C]"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      <span>ล้าง</span>
-                    </button>
-                  )}
-                </div>
-                <SheetDescription className="text-xs">
-                  เรียงจากใบล่าสุด ({state.history.length} ใบ)
-                </SheetDescription>
-              </SheetHeader>
-
-              {state.history.length === 0 ? (
-                <div className="mt-16 flex flex-col items-center justify-center text-center">
-                  <div className="felt-well mb-3 flex h-12 w-12 items-center justify-center text-primary/70">
-                    <Layers className="h-5 w-5" />
-                  </div>
-                  <p className="text-sm font-semibold text-ivory">ยังไม่มีประวัติการจั่ว</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    เริ่มจั่วการ์ดใบแรกแล้วประวัติจะขึ้นตรงนี้
-                  </p>
-                </div>
-              ) : (
-                <ul className="mt-5 space-y-2 pb-6">
-                  {state.history.map((item, idx) => {
-                    const theme = CARD_THEME[item.type];
-                    const meta = CARD_TYPE_META[item.type];
-                    const Icon = theme.Icon;
-                    return (
-                      <li
-                        key={item.drawId}
-                        className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 ${
-                          idx === 0
-                            ? 'border-primary/45 bg-primary/10'
-                            : 'border-primary/15 bg-felt-deep/80'
-                        }`}
+            <SheetContent
+              side="right"
+              className="flex w-[88vw] flex-col gap-0 overflow-hidden p-0 sm:max-w-md"
+            >
+              <div className="border-b border-primary/20 px-5 pt-5 pb-4 sm:px-6">
+                <SheetHeader className="text-left">
+                  <div className="flex items-center justify-between gap-2">
+                    <SheetTitle>ประวัติการ์ดที่ออกไปแล้ว</SheetTitle>
+                    {state.history.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={clearHistory}
+                        className="relative inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted-foreground transition-colors before:absolute before:-inset-1 before:content-[''] hover:bg-destructive/15 hover:text-danger-soft"
                       >
-                        <span
-                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${theme.historyIcon}`}
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>ล้าง</span>
+                      </button>
+                    )}
+                  </div>
+                  <SheetDescription className="text-xs">
+                    เรียงจากใบล่าสุด ({state.history.length} ใบ)
+                  </SheetDescription>
+                </SheetHeader>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6">
+                {state.history.length === 0 ? (
+                  <div className="mt-14 flex flex-col items-center justify-center text-center">
+                    <div className="felt-well mb-3 flex h-12 w-12 items-center justify-center text-primary/70">
+                      <Layers className="h-5 w-5" />
+                    </div>
+                    <p className="text-sm font-semibold text-ivory">ยังไม่มีประวัติการจั่ว</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      เริ่มจั่วการ์ดใบแรกแล้วประวัติจะขึ้นตรงนี้
+                    </p>
+                  </div>
+                ) : (
+                  <ul className="space-y-2 pb-4">
+                    {state.history.map((item, idx) => {
+                      const theme = BLACKOUT_CARD_THEME[item.type];
+                      const meta = CARD_TYPE_META[item.type];
+                      const Icon = theme.Icon;
+                      return (
+                        <li
+                          key={item.drawId}
+                          className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 ${
+                            idx === 0
+                              ? 'border-primary/45 bg-primary/10'
+                              : 'border-primary/15 bg-felt-deep/80'
+                          }`}
                         >
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-serif text-[11px] font-bold text-muted-foreground tabular-nums">
-                              #{item.drawNumber}
-                            </span>
-                            <span className="truncate text-sm font-bold text-ivory">
-                              {item.title}
-                            </span>
-                            {item.multiplier === 2 && (
-                              <span className="rounded-md bg-[#B82727] px-1.5 py-0.5 font-serif text-[10px] font-bold text-ivory">
-                                ×2
+                          <span
+                            className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${theme.historyIcon}`}
+                          >
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-serif text-[11px] font-bold text-muted-foreground tabular-nums">
+                                #{item.drawNumber}
                               </span>
-                            )}
+                              <span className="truncate py-0.5 text-sm font-bold leading-normal text-ivory">
+                                {item.title}
+                              </span>
+                              {item.multiplier === 2 && (
+                                <span className="rounded-md bg-lacquer px-1.5 py-0.5 font-serif text-[10px] font-bold text-ivory">
+                                  ×2
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              <span>{meta.label}</span>
+                              {item.playerName && <span> · {item.playerName}</span>}
+                              <span> · </span>
+                              <span className="font-semibold text-ivory/85">
+                                {item.penaltyText}
+                              </span>
+                            </p>
                           </div>
-                          <p className="mt-0.5 text-xs text-muted-foreground">
-                            <span>{meta.label}</span>
-                            {item.playerName && <span> · {item.playerName}</span>}
-                            <span> · </span>
-                            <span className="font-semibold text-ivory/85">
-                              {item.penaltyText}
-                            </span>
-                          </p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
             </SheetContent>
           </Sheet>
 
@@ -1862,9 +1796,9 @@ const BlackoutDeckGame = () => {
             <DialogTrigger asChild>
               <Button type="button" variant="outline" size="sm" className="gap-1.5">
                 <Users className="h-3.5 w-3.5 text-primary/80" />
-                <span>ผู้เล่น</span>
+                <span>คนในวง</span>
                 {state.playersEnabled && state.players.length > 0 && (
-                  <span className="rounded-md bg-primary/20 px-1.5 py-0.5 font-serif text-[10px] font-bold text-primary tabular-nums">
+                  <span className="rounded-md bg-primary/20 px-1.5 py-0.5 font-sans text-[10px] font-bold text-primary tabular-nums">
                     {state.players.length}
                   </span>
                 )}
@@ -1874,26 +1808,26 @@ const BlackoutDeckGame = () => {
               <DialogHeader className="text-left">
                 <DialogTitle className="flex items-center gap-2 text-base">
                   <Users className="h-4 w-4 text-primary" />
-                  <span>รายชื่อผู้เล่น (ไม่บังคับ)</span>
+                  <span>รายชื่อคนในวง</span>
                 </DialogTitle>
                 <DialogDescription className="text-xs">
-                  ใส่ชื่อเพื่อนเพื่อให้ระบบสลับตาจั่วและขึ้นชื่อคนติดคำสาปให้อัตโนมัติ
+                  ใส่ชื่อเพื่อนไว้ให้สลับตาจั่วกับติดป้ายคำสาปให้เอง
                 </DialogDescription>
               </DialogHeader>
 
               <div className="mt-2 space-y-4">
-                <div className="felt-well flex items-center justify-between px-3.5 py-2.5">
+                <label className="felt-well flex min-h-[44px] cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5">
                   <span className="text-xs font-semibold text-ivory">
-                    เปิดแสดงชื่อผู้เล่นสลับตา
+                    สลับชื่อคิวคนจั่ว
                   </span>
                   <Switch
                     checked={state.playersEnabled}
                     onCheckedChange={(checked) =>
                       setState((prev) => ({ ...prev, playersEnabled: checked }))
                     }
-                    aria-label="เปิดระบบรายชื่อผู้เล่น"
+                    aria-label="เปิดระบบรายชื่อคนในวง"
                   />
-                </div>
+                </label>
 
                 <div className="flex gap-2">
                   <Input
@@ -1902,14 +1836,14 @@ const BlackoutDeckGame = () => {
                     onChange={(e) => setPlayerDraft(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && addPlayer()}
                     placeholder="พิมพ์ชื่อเพื่อนแล้วกด Enter"
-                    className="h-9 text-sm"
+                    className="h-10 text-sm"
                   />
                   <Button
                     type="button"
                     size="sm"
                     onClick={addPlayer}
                     disabled={!playerDraft.trim() || state.players.length >= MAX_PLAYERS}
-                    className="h-9 shrink-0 gap-1"
+                    className="shrink-0 gap-1"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>เพิ่ม</span>
@@ -1918,7 +1852,7 @@ const BlackoutDeckGame = () => {
 
                 {state.players.length === 0 ? (
                   <p className="text-center text-xs text-muted-foreground">
-                    ยังไม่มีรายชื่อ (ปิดหน้าต่างแล้วจั่วเล่นได้เลย)
+                    ยังไม่ได้ใส่ชื่อเพื่อน (ปิดหน้าต่างแล้วจั่วเล่นได้เลย)
                   </p>
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
@@ -1929,20 +1863,20 @@ const BlackoutDeckGame = () => {
                       return (
                         <span
                           key={`${name}-${idx}`}
-                          className={`inline-flex items-center gap-1.5 rounded-lg border py-1 pr-1.5 pl-2.5 text-xs font-semibold ${
+                          className={`inline-flex items-center gap-1.5 rounded-lg border py-1 pr-1 pl-2.5 text-xs font-semibold ${
                             isCurrent
                               ? 'border-primary bg-primary/20 text-ivory'
                               : 'border-primary/20 bg-felt-deep text-ivory/90'
                           }`}
                         >
-                          <span className="max-w-[120px] truncate">{name}</span>
+                          <span className="max-w-[120px] truncate py-0.5 leading-normal">{name}</span>
                           <button
                             type="button"
                             onClick={() => removePlayer(idx)}
                             aria-label={`ลบ ${name}`}
-                            className="rounded-md p-0.5 text-muted-foreground hover:bg-destructive/20 hover:text-[#F38C8C]"
+                            className="relative flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-destructive/20 hover:text-danger-soft"
                           >
-                            <X className="h-3 w-3" />
+                            <X className="h-3.5 w-3.5" />
                           </button>
                         </span>
                       );

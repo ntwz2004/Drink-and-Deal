@@ -19,20 +19,20 @@ const NotFound = () => {
           {/* Misdealt Ivory Card Prop */}
           <div
             aria-hidden="true"
-            className="ivory-stock mx-auto mb-5 flex h-24 w-[72px] -rotate-6 flex-col items-center justify-center rounded-xl border border-[#C6B89A] shadow-card-physical"
+            className="ivory-stock mx-auto mb-5 flex h-24 w-[72px] -rotate-6 flex-col items-center justify-center rounded-xl border border-ivory-edge shadow-card-physical"
           >
             <span className="font-serif text-3xl font-extrabold leading-none text-card-red">?</span>
             <span className="mt-1 font-serif text-sm text-card-black">♠</span>
           </div>
 
-          <p className="font-serif text-xs font-bold tracking-[0.22em] text-primary">
+          <p className="kicker-en text-primary">
             TABLE 404 · MISDEALT CARD
           </p>
-          <h1 className="mt-2 font-display text-2xl font-bold text-ivory">
-            หาโต๊ะนี้ไม่เจอครับ
+          <h1 className="mt-2 font-display text-2xl font-bold leading-snug text-ivory">
+            หลงมาผิดโต๊ะแล้ว
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            ดูเหมือนจะเดินหลงมาผิดโต๊ะ กดกลับไปเลือกเกมที่หน้าหลักได้เลย
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            มุมนี้ไม่มีโต๊ะเกมตั้งอยู่ กดกลับไปเลือกเกมที่หน้าโต๊ะได้เลย
           </p>
           <Button asChild className="mt-6 gap-2 px-6">
             <Link to="/">

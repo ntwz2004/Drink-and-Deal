@@ -36,18 +36,17 @@ const PlayingCard = ({ card, isFlipping, onClick, disabled }: Props) => {
       >
         {/* === FRONT: Aged Ivory Linen Card Stock === */}
         <div
-          className="ivory-stock absolute inset-0 overflow-hidden rounded-2xl"
+          className="ivory-stock absolute inset-0 overflow-hidden rounded-2xl border-[1.5px] border-ivory-edge"
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             transform: 'translateZ(1px)',
-            border: '1.5px solid #C6B89A',
             boxShadow:
               '0 2px 3px rgba(5,16,11,0.3), 0 24px 44px -12px rgba(2,9,6,0.78), inset 0 1px 0 rgba(255,255,255,0.8)',
           } as React.CSSProperties}
         >
           {/* Subtle inner print margin */}
-          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#211C17]/[0.07]" />
+          <div className="pointer-events-none absolute inset-2 rounded-xl border border-card-black/[0.08]" />
 
           <div
             className={`absolute inset-0 ${isFlipping ? 'animate-card-face-reveal' : ''}`}
@@ -81,7 +80,7 @@ const PlayingCard = ({ card, isFlipping, onClick, disabled }: Props) => {
 
         {/* === BACK: Speakeasy Brass-Foil Filigree === */}
         <div
-          className="absolute inset-0 overflow-hidden rounded-2xl border-2 border-[#E6DBC3] bg-gradient-to-br from-[#194331] via-[#102E21] to-[#091C14]"
+          className="absolute inset-0 overflow-hidden rounded-2xl border-2 border-ivory-muted bg-gradient-to-br from-[#194331] via-[#102E21] to-[#091C14]"
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
@@ -99,7 +98,7 @@ const PlayingCard = ({ card, isFlipping, onClick, disabled }: Props) => {
           <div className="absolute inset-3 rounded-xl border border-primary/55" />
           <div className="absolute inset-4 rounded-lg border border-primary/25" />
           <div className="relative z-10 flex h-full items-center justify-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-primary/60 bg-[#0D251A]/90 font-serif text-2xl text-primary">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-primary/60 bg-felt-sheet/90 font-serif text-2xl text-primary">
               ♠
             </span>
           </div>
