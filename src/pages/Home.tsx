@@ -1,128 +1,362 @@
 import { Link } from 'react-router-dom';
-import { Spade, Dices, Disc3, Bomb, Flame, ArrowRight, Sparkles, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Flame, Bomb } from 'lucide-react';
 import AppHeader from '@/components/AppHeader';
 
-const GAMES = [
-  {
-    title: 'ไพ่ปาร์ตี้',
-    subtitle: '52 ใบ · ปรับแต่งกติกาได้',
-    description: 'จั่วไพ่ 52 ใบพร้อมกติกาประจำแต้ม แก้ไขกติกาให้เข้ากับวงเพื่อน และดูประวัติย้อนหลังได้ครบ',
-    Icon: Spade,
-    path: '/cards',
-    iconClass: 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/25',
-    glowClass:
-      'group-hover:border-emerald-400/35 group-hover:shadow-[0_16px_45px_-20px_rgba(16,185,129,0.45)]',
-    gridSpanClass: 'lg:col-span-2',
-  },
-  {
-    title: 'ทอยลูกเต๋า 3D',
-    subtitle: '3D · ผู้เล่น 1–6 คน',
-    description: 'กำหนดชื่อผู้เล่นประจำหน้าลูกเต๋า 1–6 แล้วทอยลูกเต๋าแบบ 3 มิติเพื่อสุ่มผู้โชคดีในแต่ละรอบ',
-    Icon: Dices,
-    path: '/dice',
-    iconClass: 'bg-amber-500/15 text-amber-300 ring-amber-400/25',
-    glowClass:
-      'group-hover:border-amber-400/35 group-hover:shadow-[0_16px_45px_-20px_rgba(245,158,11,0.45)]',
-    gridSpanClass: 'lg:col-span-2',
-  },
-  {
-    title: 'วงล้อสุ่มชื่อ',
-    subtitle: 'สุ่มยุติธรรม · สูงสุด 12 คน',
-    description: 'เพิ่มรายชื่อผู้เล่นได้ถึง 12 คน พร้อมแสดงโอกาสออกของแต่ละคน แล้วหมุนวงล้อหาผู้ที่ถูกเลือก',
-    Icon: Disc3,
-    path: '/wheel',
-    iconClass: 'bg-rose-500/15 text-rose-300 ring-rose-400/25',
-    glowClass:
-      'group-hover:border-rose-400/35 group-hover:shadow-[0_16px_45px_-20px_rgba(244,63,94,0.45)]',
-    gridSpanClass: 'lg:col-span-2',
-  },
-  {
-    title: 'จิ้มแก้วกับดัก',
-    subtitle: 'Shot Roulette · ลุ้นสดบนโต๊ะ',
-    description:
-      'ผลัดกันจิ้มแก้วช็อตทีละใบพร้อมดูโอกาสเสี่ยงแบบเรียลไทม์ เลือกจำนวนแก้ว กับดัก และบทลงโทษได้เอง',
-    Icon: Bomb,
-    path: '/shots',
-    iconClass: 'bg-violet-500/15 text-violet-300 ring-violet-400/25',
-    glowClass:
-      'group-hover:border-violet-400/35 group-hover:shadow-[0_16px_45px_-20px_rgba(139,92,246,0.45)]',
-    gridSpanClass: 'lg:col-span-3',
-  },
-  {
-    title: 'การ์ดสายแข็ง',
-    subtitle: 'Blackout Deck · โหมดเมาไม่กลับบ้าน',
-    description:
-      'สำรับการ์ดพิเศษ 60 ใบ ครบทั้งชงเข้ม คำสาป 3 ตา ดวล 1v1 และป่วนวง พร้อมระบบสุ่มเงื่อนไขทุกใบ ปรับความแรงและเพิ่มการ์ดเองได้',
-    Icon: Flame,
-    path: '/blackout',
-    iconClass: 'bg-red-500/15 text-red-300 ring-red-400/25',
-    glowClass:
-      'group-hover:border-red-400/40 group-hover:shadow-[0_16px_45px_-20px_rgba(239,68,68,0.5)]',
-    gridSpanClass: 'sm:col-span-2 lg:col-span-3',
-  },
-];
+/** Miniature vintage brass-rimmed wheel SVG for the Wheel game box */
+const MiniRouletteProp = () => (
+  <svg
+    viewBox="0 0 120 120"
+    className="h-24 w-24 shrink-0 transition-transform duration-500 ease-out group-hover:rotate-[28deg]"
+    aria-hidden="true"
+  >
+    <circle cx="60" cy="60" r="56" fill="#091B13" stroke="#D9A441" strokeWidth="3" />
+    <path d="M60 60 L60 8 A52 52 0 0 1 105 34 Z" fill="#B82E2E" stroke="#091B13" strokeWidth="1.5" />
+    <path d="M60 60 L105 34 A52 52 0 0 1 105 86 Z" fill="#1B5E42" stroke="#091B13" strokeWidth="1.5" />
+    <path d="M60 60 L105 86 A52 52 0 0 1 60 112 Z" fill="#D9A441" stroke="#091B13" strokeWidth="1.5" />
+    <path d="M60 60 L60 112 A52 52 0 0 1 15 86 Z" fill="#6E2542" stroke="#091B13" strokeWidth="1.5" />
+    <path d="M60 60 L15 86 A52 52 0 0 1 15 34 Z" fill="#236468" stroke="#091B13" strokeWidth="1.5" />
+    <path d="M60 60 L15 34 A52 52 0 0 1 60 8 Z" fill="#B45728" stroke="#091B13" strokeWidth="1.5" />
+    <circle cx="60" cy="60" r="14" fill="#0F291E" stroke="#D9A441" strokeWidth="2.5" />
+    <circle cx="60" cy="60" r="4.5" fill="#F6F1E3" />
+  </svg>
+);
 
 const Home = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <AppHeader />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6 sm:py-16">
-        {/* Hero */}
-        <div className="mb-10 flex max-w-xl flex-col items-center text-center animate-fade-up sm:mb-12">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>พร้อมเล่นทันที ไม่ต้องสมัครสมาชิก</span>
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-16">
+        {/* === EDITORIAL TABLETOP HERO === */}
+        <section className="grid grid-cols-1 items-end gap-8 pb-9 md:grid-cols-12 md:pb-11 animate-fade-up">
+          <div className="md:col-span-8">
+            <div className="table-kicker">
+              <span>SPEAKEASY TABLETOP</span>
+              <span className="inline-block h-px w-10 bg-primary/45" aria-hidden="true" />
+              <span>5 เกมประจำโต๊ะ</span>
+            </div>
+
+            <h1 className="mt-3.5 font-display text-4xl font-bold leading-[1.08] tracking-tight text-ivory sm:text-5xl lg:text-[3.5rem]">
+              เปิดวงให้เดือด{' '}
+              <span className="text-primary">ไม่ต้องพกอุปกรณ์</span>
+            </h1>
+
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              วางมือถือกลางโต๊ะแล้วเลือกเกมได้เลย จะเปิดไพ่ดักเพื่อน ทอยเต๋าวัดดวง หมุนวงล้อหาคนรับจบ
+              จิ้มแก้วกับดัก หรือลุยสำรับสายแข็ง ก็ครบจบในโต๊ะเดียว
+            </p>
           </div>
 
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-            เริ่มวงปาร์ตี้ให้สนุกขึ้น
-          </h1>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            รวม 5 เกมปาร์ตี้เล่นกับเพื่อน ทั้งไพ่ปาร์ตี้ ทอยลูกเต๋า 3 มิติ วงล้อสุ่มรายชื่อ
-            จิ้มแก้วกับดัก และการ์ดสายแข็ง ใช้งานง่ายบนทุกหน้าจอ
-          </p>
+          {/* Right Tabletop Still-Life Vignette (desktop) */}
+          <div
+            aria-hidden="true"
+            className="hidden md:col-span-4 md:flex md:items-end md:justify-end"
+          >
+            <div className="relative flex h-36 w-[272px] items-end justify-end">
+              {/* Coaster Token positioned cleanly beside fanned cards */}
+              <div className="absolute bottom-2 left-0 z-20 flex h-[92px] w-[92px] flex-col items-center justify-center rounded-full border border-dashed border-primary/50 bg-[#0B2017] px-2 text-center shadow-tabletop">
+                <span className="font-serif text-[9px] font-bold tracking-[0.12em] text-primary">
+                  OPEN TABLE
+                </span>
+                <span className="mt-0.5 font-serif text-2xl font-extrabold leading-none text-ivory">
+                  05
+                </span>
+                <span className="mt-0.5 text-[10px] text-muted-foreground">เกมพร้อมลุย</span>
+              </div>
+
+              {/* Back Card: K♥ */}
+              <div className="ivory-stock absolute right-[52px] bottom-2 h-32 w-[86px] rotate-[-8deg] rounded-xl border border-[#C6B89A] p-2 shadow-card-physical">
+                <div className="flex flex-col leading-none text-card-red">
+                  <span className="font-serif text-sm font-extrabold">K</span>
+                  <span className="text-xs">♥</span>
+                </div>
+                <div className="mt-2 flex items-center justify-center font-serif text-3xl text-card-red/85">
+                  ♥
+                </div>
+              </div>
+
+              {/* Front Card: A♠ */}
+              <div className="ivory-stock relative z-10 h-[136px] w-[92px] rotate-[6deg] rounded-xl border border-[#C6B89A] p-2.5 shadow-card-physical">
+                <div className="flex flex-col leading-none text-card-black">
+                  <span className="font-serif text-base font-extrabold">A</span>
+                  <span className="text-xs">♠</span>
+                </div>
+                <div className="mt-2 flex items-center justify-center font-serif text-4xl text-card-black">
+                  ♠
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Brass Rule Section Divider */}
+        <div className="mb-7 flex items-center gap-4">
+          <span className="font-serif text-xs font-bold tracking-[0.18em] uppercase text-primary/85">
+            เลือกเกมบนโต๊ะ
+          </span>
+          <div className="brass-rule flex-1" />
+          <span className="font-serif text-xs font-semibold text-muted-foreground tabular-nums">
+            01 — 05
+          </span>
         </div>
 
-        {/* Game Cards — balanced 1-col mobile, 2+2+1 sm, 3+2 lg */}
-        <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6">
-          {GAMES.map(({ Icon, ...game }) => (
-            <Link
-              key={game.path}
-              to={game.path}
-              className={`group glass-surface relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 ${game.gridSpanClass} ${game.glowClass}`}
-            >
-              <div>
-                <div className="mb-5 flex items-center justify-between gap-3">
-                  <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform duration-300 group-hover:scale-105 ${game.iconClass}`}
-                  >
-                    <Icon className="h-6 w-6" strokeWidth={1.75} />
-                  </div>
-                  <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                    {game.subtitle}
-                  </span>
-                </div>
+        {/* === BESPOKE ASYMMETRIC GAME BOX LAYOUT === */}
+        <section
+          aria-label="รายการเกมปาร์ตี้ทั้งหมด 5 เกม"
+          className="grid w-full grid-cols-1 gap-5 md:grid-cols-12"
+        >
+          {/* 1. FEATURED HERO GAME BOX: ไพ่ปาร์ตี้ — Aged Ivory Playing Card Tuck Box */}
+          <Link
+            to="/cards"
+            className="ivory-stock group relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-2xl border border-[#CFC2A5] p-6 shadow-card-physical transition-all duration-200 hover:-translate-y-1 hover:border-primary active:translate-y-[1px] sm:p-7 md:col-span-7"
+          >
+            {/* Inner Tuck-Box Hairline Frame */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#211C17]/15"
+            />
 
-                <h2 className="text-lg font-semibold text-foreground">{game.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {game.description}
+            <div className="relative z-10 flex items-start justify-between gap-4">
+              <div className="max-w-sm">
+                <p className="font-serif text-[11px] font-bold tracking-[0.18em] uppercase text-[#9A2525]">
+                  NO. 01 · CLASSIC 52 DECK
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#1A1511] sm:text-3xl">
+                  ไพ่ปาร์ตี้
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#433A2E]">
+                  เปิดไพ่ 52 ใบทีละใบแล้วทำตามกติกาประจำแต้ม อยากตั้งกฎแกล้งเพื่อนแบบไหนก็แก้เองได้ทุกแต้ม
+                  พร้อมจดประวัติให้ดูย้อนหลัง
                 </p>
               </div>
 
-              <div className="mt-6 flex items-center gap-1.5 text-sm font-medium text-primary">
-                <span>เข้าเล่นเกม</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+              {/* Fanned Mini Cards Visual Prop */}
+              <div
+                aria-hidden="true"
+                className="relative hidden h-32 w-28 shrink-0 sm:block"
+              >
+                <div className="absolute top-3 right-6 flex h-28 w-20 -rotate-12 flex-col justify-between rounded-lg border border-[#1E1A16]/20 bg-[#EFE6D2] p-2 shadow-md transition-transform duration-300 group-hover:-rotate-[17deg] group-hover:-translate-x-1">
+                  <span className="font-serif text-xs font-extrabold leading-none text-[#B82C2C]">
+                    Q♥
+                  </span>
+                  <span className="self-center font-serif text-2xl text-[#B82C2C]/85">♥</span>
+                  <span className="self-end rotate-180 font-serif text-xs font-extrabold leading-none text-[#B82C2C]">
+                    Q♥
+                  </span>
+                </div>
+                <div className="absolute top-1 right-0 flex h-28 w-20 rotate-6 flex-col justify-between rounded-lg border border-[#1E1A16]/25 bg-[#FAF6EC] p-2 shadow-lg transition-transform duration-300 group-hover:rotate-[11deg] group-hover:translate-x-1">
+                  <span className="font-serif text-xs font-extrabold leading-none text-[#1A1511]">
+                    A♠
+                  </span>
+                  <span className="self-center font-serif text-3xl text-[#1A1511]">♠</span>
+                  <span className="self-end rotate-180 font-serif text-xs font-extrabold leading-none text-[#1A1511]">
+                    A♠
+                  </span>
+                </div>
               </div>
-            </Link>
-          ))}
-        </div>
+            </div>
 
-        {/* Footnote */}
-        <div className="mt-12 inline-flex items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.02] px-4 py-2 text-xs text-muted-foreground">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-          <span>บันทึกสถานะเกมอัตโนมัติ เล่นต่อได้ทันทีแม้รีเฟรชหน้าเว็บ</span>
-        </div>
+            <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#211C17]/12 pt-4">
+              <span className="text-xs font-semibold text-[#5A4E3E]">
+                52 ใบ · แก้กติกาเองได้ทุกแต้ม
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F291E] px-4 py-2 text-xs font-bold text-ivory shadow-[0_2px_0_0_#06130D] transition-transform group-hover:bg-[#153A2A]">
+                <span>หยิบสำรับขึ้นโต๊ะ</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-primary" />
+              </span>
+            </div>
+          </Link>
+
+          {/* 2. HEAVY HITTER COLLECTOR BOX: การ์ดสายแข็ง — Crimson Lacquer Box */}
+          <Link
+            to="/blackout"
+            className="lacquer-box group relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-2xl p-6 transition-all duration-200 hover:-translate-y-1 hover:border-primary/70 active:translate-y-[1px] sm:p-7 md:col-span-5"
+          >
+            {/* Subtle diagonal brass-foil guilloché corner */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2.5 rounded-xl border border-primary/25"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full border border-primary/20 bg-lacquer/20"
+            />
+
+            <div className="relative z-10">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-serif text-[11px] font-bold tracking-[0.18em] uppercase text-primary">
+                  NO. 02 · BLACKOUT DECK
+                </p>
+                {/* Wax Seal Crest */}
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/50 bg-[#66171C] text-primary shadow-[inset_0_1px_0_rgba(246,241,227,0.2)] transition-transform duration-300 group-hover:scale-105"
+                >
+                  <Flame className="h-5 w-5" />
+                </span>
+              </div>
+
+              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-ivory sm:text-3xl">
+                การ์ดสายแข็ง
+              </h2>
+
+              <p className="mt-2.5 text-sm leading-relaxed text-[#E4CFC9]">
+                สุ่มรอบละ 30 ใบจากคลังทั้งหมด 60 ใบ ครบทั้งชงเข้ม คำสาป 3 ตา ดวล 1v1 และป่วนวง
+                สุ่มเงื่อนไขสดทุกใบ ปรับความแรงได้ 4 ระดับ
+              </p>
+            </div>
+
+            <div className="relative z-10 mt-6 flex items-center justify-between gap-3 border-t border-primary/20 pt-4">
+              <span className="text-xs font-medium text-primary/90">
+                ตึงๆ · สายแข็ง · นรกแตก · สายช็อต
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-ivory transition-transform group-hover:translate-x-0.5">
+                <span>เปิดกล่อง</span>
+                <ArrowUpRight className="h-4 w-4 text-primary" />
+              </span>
+            </div>
+          </Link>
+
+          {/* 3. SHOT ROULETTE: จิ้มแก้วกับดัก — Bar Coaster Tray Prop */}
+          <Link
+            to="/shots"
+            className="felt-panel group flex flex-col justify-between overflow-hidden p-6 transition-all duration-200 hover:-translate-y-1 hover:border-primary/60 active:translate-y-[1px] md:col-span-6 lg:col-span-4"
+          >
+            <div>
+              {/* Tabletop Coaster Strip Prop */}
+              <div
+                aria-hidden="true"
+                className="felt-well mb-5 grid grid-cols-4 gap-2 p-2.5"
+              >
+                {[1, 2, 3, 4].map((num) => {
+                  const isTrapDemo = num === 3;
+                  return (
+                    <div
+                      key={num}
+                      className={`flex aspect-square flex-col items-center justify-center rounded-lg border text-center transition-transform duration-200 ${
+                        isTrapDemo
+                          ? 'border-[#E05252]/70 bg-[#52151B] text-[#FBE9E7] group-hover:scale-105'
+                          : 'border-primary/20 bg-[#123023] text-ivory/75'
+                      }`}
+                    >
+                      {isTrapDemo ? (
+                        <Bomb className="h-4 w-4 text-[#F38C8C]" />
+                      ) : (
+                        <span className="font-serif text-xs font-bold text-primary/80">
+                          0{num}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p className="font-serif text-[11px] font-bold tracking-[0.16em] uppercase text-primary/85">
+                NO. 03 · SHOT ROULETTE
+              </p>
+              <h2 className="mt-1.5 font-display text-xl font-bold text-ivory">
+                จิ้มแก้วกับดัก
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                ผลัดกันจิ้มทีละแก้วพร้อมเช็ก % เสี่ยงสดทุกตา ตั้งจำนวนแก้ว กับดัก และบทลงโทษได้เอง
+              </p>
+            </div>
+
+            <div className="mt-5 flex items-center justify-between border-t border-primary/15 pt-3.5 text-xs font-bold text-primary">
+              <span>วางแก้วลงโต๊ะ</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </div>
+          </Link>
+
+          {/* 4. 3D DICE: ทอยลูกเต๋า 3D — Recessed Felt Dice Tray Prop */}
+          <Link
+            to="/dice"
+            className="felt-panel group flex flex-col justify-between overflow-hidden p-6 transition-all duration-200 hover:-translate-y-1 hover:border-primary/60 active:translate-y-[1px] md:col-span-6 lg:col-span-4"
+          >
+            <div>
+              {/* Recessed Dice Tray Visual Prop */}
+              <div
+                aria-hidden="true"
+                className="felt-well mb-5 flex h-[84px] items-center justify-center gap-4 px-4"
+              >
+                {/* Ivory Ace Die */}
+                <div className="ivory-stock flex h-[52px] w-[52px] -rotate-6 items-center justify-center rounded-xl border border-[#C6B89A] shadow-md transition-transform duration-300 group-hover:rotate-[-14deg] group-hover:scale-105">
+                  <span className="h-3.5 w-3.5 rounded-full bg-card-red shadow-inner" />
+                </div>
+                {/* Ivory 5-pip Die */}
+                <div className="ivory-stock relative h-12 w-12 rotate-12 rounded-xl border border-[#C6B89A] p-2 shadow-md transition-transform duration-300 group-hover:rotate-[20deg]">
+                  <span className="absolute top-2 left-2 h-2 w-2 rounded-full bg-card-black" />
+                  <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-card-black" />
+                  <span className="absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-card-black" />
+                  <span className="absolute bottom-2 left-2 h-2 w-2 rounded-full bg-card-black" />
+                  <span className="absolute right-2 bottom-2 h-2 w-2 rounded-full bg-card-black" />
+                </div>
+              </div>
+
+              <p className="font-serif text-[11px] font-bold tracking-[0.16em] uppercase text-primary/85">
+                NO. 04 · 1–6 ลูก · สูงสุด 6 คน
+              </p>
+              <h2 className="mt-1.5 font-display text-xl font-bold text-ivory">
+                ทอยลูกเต๋า 3D
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                เพิ่มลูกเต๋าได้สูงสุด 6 ลูก ใส่ชื่อเพื่อนลงหน้า 1–6 แล้วโยนวัดดวงพร้อมกันแบบ 3 มิติ
+              </p>
+            </div>
+
+            <div className="mt-5 flex items-center justify-between border-t border-primary/15 pt-3.5 text-xs font-bold text-primary">
+              <span>โยนลูกเต๋า</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </div>
+          </Link>
+
+          {/* 5. FORTUNE WHEEL: วงล้อสุ่มชื่อ — Brass Roulette Wheel Prop */}
+          <Link
+            to="/wheel"
+            className="felt-panel group flex flex-col justify-between overflow-hidden p-6 transition-all duration-200 hover:-translate-y-1 hover:border-primary/60 active:translate-y-[1px] md:col-span-12 lg:col-span-4"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <p className="font-serif text-[11px] font-bold tracking-[0.16em] uppercase text-primary/85">
+                  NO. 05 · UP TO 12 PLAYERS
+                </p>
+                <h2 className="mt-1.5 font-display text-xl font-bold text-ivory">
+                  วงล้อสุ่มชื่อ
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  ใส่ชื่อเพื่อนได้ถึง 12 คน โอกาสออกเท่ากันเป๊ะ หมุนทีเดียวจบ ไม่ต้องเถียงกัน
+                </p>
+              </div>
+              <div className="relative pt-1">
+                <div
+                  aria-hidden="true"
+                  className="absolute top-0 left-1/2 z-10 -translate-x-1/2 h-0 w-0 border-l-[6px] border-r-[6px] border-t-[10px] border-l-transparent border-r-transparent border-t-ivory"
+                />
+                <MiniRouletteProp />
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-between border-t border-primary/15 pt-3.5 text-xs font-bold text-primary">
+              <span>หมุนวงล้อ</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </div>
+          </Link>
+        </section>
+
+        {/* Quiet Tabletop Footer */}
+        <footer className="mt-12 border-t border-primary/20 pt-5">
+          <div className="flex flex-col items-center justify-between gap-2 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
+            <p>
+              จำสถานะเกมให้เองตลอดวง เผลอรีเฟรชหรือสลับไปตอบแชตก็กลับมาเล่นต่อได้เลย
+            </p>
+            <span
+              aria-hidden="true"
+              className="font-serif tracking-[0.45em] text-primary/65"
+            >
+              ♠ ♥ ♣ ♦
+            </span>
+          </div>
+        </footer>
       </main>
     </div>
   );

@@ -12,7 +12,7 @@ import {
   type PlayingCard as CardType,
   type Rank,
 } from '@/lib/gameData';
-import { RotateCcw, Sparkles, Shuffle } from 'lucide-react';
+import { RotateCcw, Shuffle } from 'lucide-react';
 import { useGameSession } from '@/hooks/useGameSession';
 
 interface CardState {
@@ -74,32 +74,34 @@ const Index = () => {
       <AppHeader />
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 py-8 sm:px-6 sm:py-10">
-        {/* Title & progress */}
+        {/* Tabletop Header */}
         <div className="mb-7 flex w-full flex-col items-center text-center">
-          <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-300">
-            <Sparkles className="h-3 w-3" />
-            <span>เกมไพ่ 52 ใบ</span>
-          </span>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <div className="table-kicker">
+            <span>DECK 01</span>
+            <span className="inline-block h-px w-8 bg-primary/45" aria-hidden="true" />
+            <span>สำรับมาตรฐาน 52 ใบ</span>
+          </div>
+
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ivory sm:text-4xl">
             ไพ่ปาร์ตี้
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            แตะที่ไพ่หรือกดปุ่มเพื่อจั่วทีละใบ และทำตามกติกาประจำแต้ม
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            แตะกองไพ่หรือกดปุ่มด้านล่างเพื่อเปิดทีละใบ แล้วทำตามกติกาประจำแต้ม
           </p>
 
-          {/* Progress indicator */}
+          {/* Recessed Brass Deck Gauge */}
           <div className="mt-5 flex w-full max-w-xs flex-col gap-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">
                 {remaining > 0 ? 'ไพ่คงเหลือในสำรับ' : 'จั่วครบทั้งสำรับแล้ว'}
               </span>
-              <span className="font-semibold text-foreground tabular-nums">
+              <span className="font-serif font-bold text-primary tabular-nums">
                 {remaining} / {TOTAL} ใบ
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+            <div className="felt-well h-2.5 w-full overflow-hidden p-[2px]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-primary transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-[#9E711F] via-[#D9A441] to-[#ECC068] transition-all duration-500"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -108,11 +110,6 @@ const Index = () => {
 
         {/* Card Stage */}
         <div className="relative flex w-full max-w-md flex-1 flex-col items-center justify-center gap-6">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/15 blur-3xl"
-          />
-
           {drawnCard ? (
             <>
               <PlayingCard
@@ -122,24 +119,24 @@ const Index = () => {
                 disabled={remaining === 0 || isFlipping}
               />
 
-              {/* Rule Panel */}
+              {/* Dealer Rule Placard */}
               <div
                 key={drawnCard.id}
-                className="glass-surface w-full rounded-2xl p-5 text-center animate-fade-up"
+                className="felt-panel w-full p-5 text-center animate-fade-up"
               >
-                <div className="mb-2 flex items-center justify-center gap-2">
+                <div className="mb-2.5 flex items-center justify-center gap-2.5">
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 font-display text-xs font-bold shadow-sm ${
+                    className={`ivory-stock inline-flex items-center gap-1 rounded-md border border-[#C6B89A] px-2.5 py-0.5 font-serif text-xs font-extrabold shadow-sm ${
                       isRedSuit(drawnCard.suit) ? 'text-card-red' : 'text-card-black'
                     }`}
                   >
                     {drawnCard.rank} {drawnCard.suit}
                   </span>
-                  <span className="text-xs font-medium text-muted-foreground">
+                  <span className="font-serif text-[11px] font-bold tracking-[0.14em] uppercase text-primary/90">
                     กติการอบนี้
                   </span>
                 </div>
-                <p className="text-lg font-semibold leading-snug text-foreground sm:text-xl">
+                <p className="font-display text-lg font-bold leading-snug text-ivory sm:text-xl">
                   {rules[drawnCard.rank]}
                 </p>
               </div>
@@ -160,7 +157,7 @@ const Index = () => {
                 onClick={drawCard}
                 disabled={isFlipping}
                 size="lg"
-                className="h-12 w-full rounded-xl text-base font-semibold shadow-lg shadow-primary/20"
+                className="w-full"
               >
                 {isFlipping
                   ? 'กำลังเปิดไพ่...'
@@ -172,7 +169,7 @@ const Index = () => {
               <Button
                 onClick={resetDeck}
                 size="lg"
-                className="h-12 w-full gap-2 rounded-xl text-base font-semibold shadow-lg shadow-primary/20"
+                className="w-full gap-2"
               >
                 <Shuffle className="h-4 w-4" />
                 <span>สับไพ่เริ่มรอบใหม่</span>
@@ -181,7 +178,7 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Secondary Toolbar */}
+        {/* Secondary Tabletop Toolbar */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
           <HistoryPanel history={history} rules={rules} />
           <RulesModal rules={rules} onSave={setRules} />
@@ -189,9 +186,9 @@ const Index = () => {
             onClick={resetDeck}
             variant="outline"
             size="sm"
-            className="gap-2 rounded-xl border-white/10 bg-white/[0.03] hover:bg-white/[0.08]"
+            className="gap-2"
           >
-            <RotateCcw className="h-4 w-4 text-muted-foreground" />
+            <RotateCcw className="h-3.5 w-3.5 text-primary/80" />
             <span>สับไพ่ใหม่</span>
           </Button>
         </div>

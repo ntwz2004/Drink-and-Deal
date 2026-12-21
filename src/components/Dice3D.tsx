@@ -5,6 +5,8 @@ interface Props {
   isRolling: boolean;
   onClick: () => void;
   size?: number;
+  rollCount?: number;
+  label?: string;
 }
 
 const DOT_POSITIONS: Record<number, [number, number][]> = {
@@ -29,42 +31,54 @@ const FACE_ANGLES: Record<number, [number, number]> = {
 const DiceFace = ({
   dots,
   transform,
+  radius,
   isOne = false,
 }: {
   dots: [number, number][];
   transform: string;
+  radius: number;
   isOne?: boolean;
 }) => (
   <div
-    className="absolute h-full w-full rounded-2xl"
+    className="absolute h-full w-full"
     style={{
       transform,
+      borderRadius: `${radius}px`,
       backfaceVisibility: 'hidden',
-      background: 'linear-gradient(145deg, hsl(40 25% 99%), hsl(220 15% 89%))',
-      border: '1px solid rgba(255, 255, 255, 0.7)',
-      boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.85), inset 0 -2px 5px rgba(15,23,42,0.14)',
+      background: 'linear-gradient(145deg, #FBF7EC 0%, #EFE5CE 62%, #DDD0B2 100%)',
+      border: '1.5px solid #CBBDA0',
+      boxShadow:
+        'inset 0 2px 5px rgba(255,253,245,0.9), inset 0 -3px 6px rgba(45,35,20,0.22)',
     }}
   >
     {dots.map(([x, y], i) => (
       <div
         key={i}
-        className={`absolute rounded-full ${isOne ? 'h-[22%] w-[22%]' : 'h-[16%] w-[16%]'}`}
+        className={`absolute rounded-full ${isOne ? 'h-[23%] w-[23%]' : 'h-[16%] w-[16%]'}`}
         style={{
           left: `${x}%`,
           top: `${y}%`,
           transform: 'translate(-50%, -50%)',
           background: isOne
-            ? 'radial-gradient(circle at 35% 35%, hsl(355 82% 58%), hsl(355 78% 40%))'
-            : 'radial-gradient(circle at 35% 35%, hsl(222 25% 28%), hsl(224 32% 10%))',
-          boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.22), 0 1px 2px rgba(0,0,0,0.25)',
+            ? 'radial-gradient(circle at 38% 38%, #DF4141 0%, #A91E1E 78%, #7E1313 100%)'
+            : 'radial-gradient(circle at 38% 38%, #3B322A 0%, #1B1612 80%, #0E0B08 100%)',
+          boxShadow: 'inset 0 2px 3px rgba(0,0,0,0.45), 0 1px 0 rgba(255,253,246,0.75)',
         }}
       />
     ))}
   </div>
 );
 
-const Dice3D = ({ face, isRolling, onClick, size = 180 }: Props) => {
+const Dice3D = ({
+  face,
+  isRolling,
+  onClick,
+  size = 180,
+  rollCount = 0,
+  label = 'ทอยลูกเต๋า 3 มิติ',
+}: Props) => {
   const half = size / 2;
+  const radius = Math.max(10, Math.round(size * 0.12));
 
   const [rotation, setRotation] = useState(() => {
     const [x, y] = FACE_ANGLES[face] ?? [0, 0];
@@ -72,36 +86,43 @@ const Dice3D = ({ face, isRolling, onClick, size = 180 }: Props) => {
   });
   const prevRolling = useRef(false);
   const prevFace = useRef(face);
+  const spinParity = useRef(1);
 
   useEffect(() => {
     if (isRolling && !prevRolling.current) {
-      const [targetX, targetY] = FACE_ANGLES[face];
-      const spinsX = (Math.floor(Math.random() * 3) + 3) * 360;
-      const spinsY = (Math.floor(Math.random() * 3) + 3) * 360;
-      setRotation({
-        x: targetX + spinsX * (Math.random() > 0.5 ? 1 : -1),
-        y: targetY + spinsY * (Math.random() > 0.5 ? 1 : -1),
+      const [targetX, targetY] = FACE_ANGLES[face] ?? [0, 0];
+      // Alternate spin direction so consecutive rolls always tumble visibly even on identical faces
+      spinParity.current *= -1;
+      const spinsX = (Math.floor(Math.random() * 2) + 3) * 360 * spinParity.current;
+      const spinsY = (Math.floor(Math.random() * 2) + 3) * 360 * (Math.random() > 0.5 ? 1 : -1);
+      setRotation((prev) => {
+        const baseX = Math.round(prev.x / 360) * 360;
+        const baseY = Math.round(prev.y / 360) * 360;
+        return {
+          x: baseX + targetX + spinsX,
+          y: baseY + targetY + spinsY,
+        };
       });
-    }
-    if (!isRolling && !prevRolling.current && face !== prevFace.current) {
+    } else if (!isRolling && !prevRolling.current && face !== prevFace.current) {
       const [x, y] = FACE_ANGLES[face] ?? [0, 0];
       setRotation({ x, y });
     }
     prevRolling.current = isRolling;
     prevFace.current = face;
-  }, [isRolling, face]);
+  }, [isRolling, face, rollCount]);
 
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={isRolling}
-      aria-label="ทอยลูกเต๋า 3 มิติ"
-      className="cursor-pointer border-none bg-transparent p-0 outline-none transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97] disabled:cursor-default focus-visible:ring-2 focus-visible:ring-primary rounded-2xl"
+      aria-label={label}
+      className="cursor-pointer border-none bg-transparent p-0 outline-none transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97] disabled:cursor-default focus-visible:ring-2 focus-visible:ring-primary"
       style={{
         perspective: `${size * 5}px`,
         width: size,
         height: size,
+        borderRadius: `${radius}px`,
       }}
     >
       <div
@@ -112,12 +133,12 @@ const Dice3D = ({ face, isRolling, onClick, size = 180 }: Props) => {
           transform: `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg)`,
         }}
       >
-        <DiceFace dots={DOT_POSITIONS[1]} transform={`translateZ(${half}px)`} isOne />
-        <DiceFace dots={DOT_POSITIONS[6]} transform={`rotateY(180deg) translateZ(${half}px)`} />
-        <DiceFace dots={DOT_POSITIONS[5]} transform={`rotateY(90deg) translateZ(${half}px)`} />
-        <DiceFace dots={DOT_POSITIONS[2]} transform={`rotateY(-90deg) translateZ(${half}px)`} />
-        <DiceFace dots={DOT_POSITIONS[3]} transform={`rotateX(90deg) translateZ(${half}px)`} />
-        <DiceFace dots={DOT_POSITIONS[4]} transform={`rotateX(-90deg) translateZ(${half}px)`} />
+        <DiceFace dots={DOT_POSITIONS[1]} transform={`translateZ(${half}px)`} radius={radius} isOne />
+        <DiceFace dots={DOT_POSITIONS[6]} transform={`rotateY(180deg) translateZ(${half}px)`} radius={radius} />
+        <DiceFace dots={DOT_POSITIONS[5]} transform={`rotateY(90deg) translateZ(${half}px)`} radius={radius} />
+        <DiceFace dots={DOT_POSITIONS[2]} transform={`rotateY(-90deg) translateZ(${half}px)`} radius={radius} />
+        <DiceFace dots={DOT_POSITIONS[3]} transform={`rotateX(90deg) translateZ(${half}px)`} radius={radius} />
+        <DiceFace dots={DOT_POSITIONS[4]} transform={`rotateX(-90deg) translateZ(${half}px)`} radius={radius} />
       </div>
     </button>
   );

@@ -8,6 +8,7 @@ import {
   resolveCardCopy,
   resolveCardPenalty,
   rollDynamicCardCondition,
+  ROUND_DECK_SIZE,
   SHIRT_COLOR_OPTIONS,
   THAI_MONTHS,
   type ActiveCurseEffect,
@@ -101,7 +102,7 @@ describe('Blackout Deck Data', () => {
     expect(resolveCardCopy(inst1, 'shot').title).toBe('ใครรอดนานสุดโดน');
   });
 
-  it('builds a shuffled deck respecting custom cards and disabled cards', () => {
+  it('samples 30 unique cards per round from the full enabled pool respecting custom and disabled cards', () => {
     const custom: BlackoutCard[] = [
       {
         id: 'custom-1',
@@ -114,12 +115,26 @@ describe('Blackout Deck Data', () => {
     ];
     const disabled = ['inst-1', 'curse-1'];
 
-    const deck = buildShuffledDeckIds(custom, disabled);
-    expect(deck).toHaveLength(60 + 1 - 2);
-    expect(deck).toContain('custom-1');
-    expect(deck).not.toContain('inst-1');
-    expect(deck).not.toContain('curse-1');
-    expect(new Set(deck).size).toBe(deck.length);
+    // Default round deals 30 unique cards sampled from all enabled cards
+    const roundDeck = buildShuffledDeckIds(custom, disabled);
+    expect(ROUND_DECK_SIZE).toBe(30);
+    expect(roundDeck).toHaveLength(30);
+    expect(roundDeck).not.toContain('inst-1');
+    expect(roundDeck).not.toContain('curse-1');
+    expect(new Set(roundDeck).size).toBe(30);
+
+    // Passing limit=0 returns the entire shuffled pool (60 + 1 - 2 = 59) including custom card
+    const fullPool = buildShuffledDeckIds(custom, disabled, Math.random, 0);
+    expect(fullPool).toHaveLength(60 + 1 - 2);
+    expect(fullPool).toContain('custom-1');
+    expect(fullPool).not.toContain('inst-1');
+    expect(fullPool).not.toContain('curse-1');
+
+    // If fewer than 30 cards are enabled, returns all remaining enabled cards
+    const manyDisabled = DEFAULT_BLACKOUT_CARDS.slice(0, 45).map((c) => c.id);
+    const smallRound = buildShuffledDeckIds(custom, manyDisabled);
+    expect(smallRound).toHaveLength(60 - 45 + 1);
+    expect(smallRound).toContain('custom-1');
   });
 
   it('counts down active curses turn-by-turn and expires them after 3 turns', () => {

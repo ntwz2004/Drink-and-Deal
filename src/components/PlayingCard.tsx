@@ -22,8 +22,8 @@ const PlayingCard = ({ card, isFlipping, onClick, disabled }: Props) => {
       onClick={onClick}
       disabled={disabled}
       aria-label={disabled ? `ไพ่ ${card.rank}${card.suit}` : `ไพ่ ${card.rank}${card.suit} แตะเพื่อจั่วใบถัดไป`}
-      className={`relative h-80 w-56 sm:h-96 sm:w-64 rounded-2xl transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-        disabled ? 'cursor-default' : 'cursor-pointer hover:scale-[1.02] active:scale-[0.98]'
+      className={`relative h-80 w-56 rounded-2xl transition-transform duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-96 sm:w-64 ${
+        disabled ? 'cursor-default' : 'cursor-pointer hover:-translate-y-1 active:translate-y-[2px]'
       }`}
       style={{ perspective: '1000px' }}
     >
@@ -34,17 +34,21 @@ const PlayingCard = ({ card, isFlipping, onClick, disabled }: Props) => {
           WebkitTransformStyle: 'preserve-3d',
         } as React.CSSProperties}
       >
-        {/* === FRONT === */}
+        {/* === FRONT: Aged Ivory Linen Card Stock === */}
         <div
-          className="absolute inset-0 overflow-hidden rounded-2xl bg-white"
+          className="ivory-stock absolute inset-0 overflow-hidden rounded-2xl"
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             transform: 'translateZ(1px)',
-            border: '1px solid rgba(15, 23, 42, 0.14)',
-            boxShadow: '0 2px 4px rgba(0,0,0,0.18), 0 22px 44px -10px rgba(0,0,0,0.55)',
+            border: '1.5px solid #C6B89A',
+            boxShadow:
+              '0 2px 3px rgba(5,16,11,0.3), 0 24px 44px -12px rgba(2,9,6,0.78), inset 0 1px 0 rgba(255,255,255,0.8)',
           } as React.CSSProperties}
         >
+          {/* Subtle inner print margin */}
+          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#211C17]/[0.07]" />
+
           <div
             className={`absolute inset-0 ${isFlipping ? 'animate-card-face-reveal' : ''}`}
             style={{
@@ -54,8 +58,8 @@ const PlayingCard = ({ card, isFlipping, onClick, disabled }: Props) => {
           >
             {/* Corner index — top left */}
             <div className={`absolute top-3 left-3.5 z-20 flex flex-col items-center leading-none ${colorClass}`}>
-              <span className="font-display text-xl font-bold">{card.rank}</span>
-              <span className="text-base -mt-0.5">{card.suit}</span>
+              <span className="font-serif text-xl font-extrabold">{card.rank}</span>
+              <span className="-mt-0.5 text-base">{card.suit}</span>
             </div>
 
             {/* Center */}
@@ -67,32 +71,38 @@ const PlayingCard = ({ card, isFlipping, onClick, disabled }: Props) => {
 
             {/* Corner index — bottom right */}
             <div
-              className={`absolute bottom-3 right-3.5 z-20 flex rotate-180 flex-col items-center leading-none ${colorClass}`}
+              className={`absolute right-3.5 bottom-3 z-20 flex rotate-180 flex-col items-center leading-none ${colorClass}`}
             >
-              <span className="font-display text-xl font-bold">{card.rank}</span>
-              <span className="text-base -mt-0.5">{card.suit}</span>
+              <span className="font-serif text-xl font-extrabold">{card.rank}</span>
+              <span className="-mt-0.5 text-base">{card.suit}</span>
             </div>
           </div>
         </div>
 
-        {/* === BACK === */}
+        {/* === BACK: Speakeasy Brass-Foil Filigree === */}
         <div
-          className="absolute inset-0 overflow-hidden rounded-2xl border border-emerald-400/25 bg-gradient-to-br from-emerald-950 via-[#0d2621] to-[#081917]"
+          className="absolute inset-0 overflow-hidden rounded-2xl border-2 border-[#E6DBC3] bg-gradient-to-br from-[#194331] via-[#102E21] to-[#091C14]"
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             transform: 'rotateY(180deg) translateZ(1px)',
-            boxShadow: '0 22px 44px -10px rgba(0,0,0,0.55)',
+            boxShadow: '0 24px 44px -12px rgba(2,9,6,0.78)',
           } as React.CSSProperties}
         >
           <div
-            className="absolute inset-0 opacity-20"
+            className="absolute inset-0 opacity-25"
             style={{
               backgroundImage:
-                'repeating-linear-gradient(45deg, transparent 0 9px, hsl(38 92% 58% / 0.45) 9px 10px), repeating-linear-gradient(-45deg, transparent 0 9px, hsl(160 60% 50% / 0.25) 9px 10px)',
+                'repeating-linear-gradient(45deg, transparent 0 9px, rgba(217, 164, 65, 0.55) 9px 10px), repeating-linear-gradient(-45deg, transparent 0 9px, rgba(217, 164, 65, 0.35) 9px 10px)',
             }}
           />
-          <div className="absolute inset-3 rounded-xl border border-primary/30" />
+          <div className="absolute inset-3 rounded-xl border border-primary/55" />
+          <div className="absolute inset-4 rounded-lg border border-primary/25" />
+          <div className="relative z-10 flex h-full items-center justify-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-primary/60 bg-[#0D251A]/90 font-serif text-2xl text-primary">
+              ♠
+            </span>
+          </div>
         </div>
       </div>
     </button>

@@ -7,7 +7,6 @@ import {
   RotateCcw,
   Shuffle,
   ShieldCheck,
-  Sparkles,
   Users,
   Plus,
   X,
@@ -203,23 +202,26 @@ const ShotGlassIcon = ({ className }: { className?: string }) => (
     className={className}
     aria-hidden="true"
   >
+    {/* Amber whiskey liquid fill */}
+    <path
+      d="M10.4 16.5C12.8 15.6 15.4 17.4 18 16.5C20.6 15.6 23.2 17.4 25.6 16.5L24.5 26.8C24.3 27.9 23.4 28.7 22.3 28.7H13.7C12.6 28.7 11.7 27.9 11.5 26.8L10.4 16.5Z"
+      fill="#D99426"
+      fillOpacity="0.88"
+    />
+    {/* Heavy glass outline */}
     <path
       d="M8.5 6.5H27.5L24.8 28.2C24.6 29.8 23.2 31 21.6 31H14.4C12.8 31 11.4 29.8 11.2 28.2L8.5 6.5Z"
       stroke="currentColor"
-      strokeWidth="1.9"
+      strokeWidth="2.1"
       strokeLinejoin="round"
     />
-    <path
-      d="M10.4 16.5C12.8 15.6 15.4 17.4 18 16.5C20.6 15.6 23.2 17.4 25.6 16.5L24.5 26.8C24.3 27.9 23.4 28.7 22.3 28.7H13.7C12.6 28.7 11.7 27.9 11.5 26.8L10.4 16.5Z"
-      fill="currentColor"
-      fillOpacity="0.22"
-    />
+    {/* Rim & glass reflection */}
     <path
       d="M13 10.5L14 23"
-      stroke="currentColor"
-      strokeWidth="1.4"
+      stroke="#FFFDF6"
+      strokeWidth="1.5"
       strokeLinecap="round"
-      strokeOpacity="0.45"
+      strokeOpacity="0.7"
     />
   </svg>
 );
@@ -272,22 +274,22 @@ const ShotRouletteGame = () => {
 
   const riskStyles = {
     safe: {
-      card: 'border-emerald-400/25 bg-emerald-500/[0.08]',
-      value: 'text-emerald-300',
-      badge: 'bg-emerald-500/15 text-emerald-300',
-      label: state.roundOver ? 'จบรอบแล้ว' : 'ยังไม่เสี่ยงมาก',
+      card: 'border-[#3D9970]/45 bg-[#0F2C1F]',
+      value: 'text-[#7BE0AE]',
+      badge: 'bg-[#1B4A34] text-[#9EEAC4]',
+      label: state.roundOver ? 'จบรอบแล้ว' : 'ยังไม่เสียวมาก',
     },
     medium: {
-      card: 'border-amber-400/35 bg-amber-500/[0.1]',
-      value: 'text-amber-300',
-      badge: 'bg-amber-500/20 text-amber-200',
+      card: 'border-primary/55 bg-[#2A2210]',
+      value: 'text-primary',
+      badge: 'bg-primary/20 text-[#F2CE7E]',
       label: 'เริ่มเสียวแล้ว',
     },
     high: {
-      card: 'border-rose-500/45 bg-rose-500/[0.14] shadow-[0_0_24px_-8px_rgba(244,63,94,0.55)]',
-      value: 'text-rose-300',
-      badge: 'bg-rose-500/25 text-rose-200',
-      label: 'เสี่ยงสูงมาก!',
+      card: 'border-[#E05252]/70 bg-[#3B1015]',
+      value: 'text-[#F69898]',
+      badge: 'bg-[#631820] text-[#FDE8E8]',
+      label: 'โคตรเสี่ยง!',
     },
   }[riskLevel];
 
@@ -302,7 +304,6 @@ const ShotRouletteGame = () => {
   const triggerShake = useCallback(() => {
     if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
     setIsShaking(false);
-    // Restart animation cleanly on rapid consecutive hits
     requestAnimationFrame(() => {
       setIsShaking(true);
       shakeTimerRef.current = setTimeout(() => setIsShaking(false), 520);
@@ -464,10 +465,11 @@ const ShotRouletteGame = () => {
         {/* Heading + Sound Toggle */}
         <div className="relative mb-6 flex flex-col items-center text-center sm:mb-8">
           <div className="flex w-full items-center justify-between sm:justify-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/30 bg-violet-500/15 px-3 py-1 text-[11px] font-medium text-violet-300">
-              <Sparkles className="h-3 w-3" />
-              <span>Shot Roulette · รอบที่ {state.roundNumber}</span>
-            </span>
+            <div className="table-kicker">
+              <span>TABLE 03</span>
+              <span className="inline-block h-px w-6 bg-primary/45" aria-hidden="true" />
+              <span>SHOT ROULETTE · รอบที่ {state.roundNumber}</span>
+            </div>
 
             <Button
               type="button"
@@ -475,11 +477,11 @@ const ShotRouletteGame = () => {
               size="sm"
               onClick={() => setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))}
               aria-label={state.soundEnabled ? 'ปิดเสียงเอฟเฟกต์' : 'เปิดเสียงเอฟเฟกต์'}
-              className="gap-1.5 rounded-full border-white/10 bg-white/[0.04] px-3 text-xs hover:bg-white/[0.08] sm:absolute sm:right-0 sm:top-0"
+              className="gap-1.5 sm:absolute sm:top-0 sm:right-0"
             >
               {state.soundEnabled ? (
                 <>
-                  <Volume2 className="h-3.5 w-3.5 text-violet-300" />
+                  <Volume2 className="h-3.5 w-3.5 text-primary" />
                   <span>เสียงเปิด</span>
                 </>
               ) : (
@@ -491,52 +493,47 @@ const ShotRouletteGame = () => {
             </Button>
           </div>
 
-          <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-ivory sm:text-4xl">
             จิ้มแก้วกับดัก
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            วางมือถือกลางโต๊ะแล้วผลัดกันจิ้มทีละแก้ว ลุ้นว่าใครจะเจอแก้วกับดัก!
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            วางมือถือกลางโต๊ะแล้วผลัดกันจิ้มทีละแก้ว ลุ้นกันสดๆ ว่าใครจะเปิดเจอแก้วกับดัก!
           </p>
         </div>
 
         {/* Main 2-column layout */}
         <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* LEFT / TOP: Live HUD + Board */}
-          <section className="glass-surface relative flex flex-col rounded-2xl p-4 sm:p-6 lg:col-span-7">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-500/12 blur-3xl"
-            />
-
-            {/* Live HUD */}
+          {/* LEFT / TOP: Live HUD + Bar Tray Board */}
+          <section className="felt-panel flex flex-col p-4 sm:p-6 lg:col-span-7">
+            {/* Live HUD Gauges */}
             <div className="mb-4 grid grid-cols-3 gap-2.5 sm:gap-3">
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-center">
-                <p className="text-[11px] text-muted-foreground">แก้วที่เหลือ</p>
-                <p className="mt-0.5 font-display text-lg font-bold text-foreground tabular-nums sm:text-xl">
+              <div className="felt-well px-3 py-2.5 text-center">
+                <p className="text-[11px] font-medium text-muted-foreground">แก้วที่เหลือ</p>
+                <p className="mt-0.5 font-serif text-lg font-extrabold text-ivory tabular-nums sm:text-xl">
                   {remainingGlasses}
                   <span className="text-xs font-normal text-muted-foreground">/{state.totalGlasses}</span>
                 </p>
               </div>
 
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-center">
-                <p className="text-[11px] text-muted-foreground">กับดักซ่อนอยู่</p>
-                <p className="mt-0.5 flex items-center justify-center gap-1 font-display text-lg font-bold text-orange-300 tabular-nums sm:text-xl">
-                  <Bomb className="h-4 w-4 text-rose-400" />
+              <div className="felt-well px-3 py-2.5 text-center">
+                <p className="text-[11px] font-medium text-muted-foreground">กับดักซ่อนอยู่</p>
+                <p className="mt-0.5 flex items-center justify-center gap-1.5 font-serif text-lg font-extrabold text-[#F38C8C] tabular-nums sm:text-xl">
+                  <Bomb className="h-4 w-4 text-[#E05252]" />
                   <span>{hiddenTraps}</span>
                 </p>
               </div>
 
               <div
-                className={`rounded-xl border px-3 py-2.5 text-center transition-all duration-300 ${riskStyles.card}`}
+                className={`rounded-xl border px-3 py-2.5 text-center transition-colors duration-300 ${riskStyles.card}`}
               >
-                <p className="text-[11px] text-muted-foreground">โอกาสโดนตาหน้า</p>
+                <p className="text-[11px] font-medium text-muted-foreground">โอกาสโดนตาหน้า</p>
                 <p
-                  className={`mt-0.5 font-display text-lg font-bold tabular-nums sm:text-xl ${riskStyles.value}`}
+                  className={`mt-0.5 font-serif text-lg font-extrabold tabular-nums sm:text-xl ${riskStyles.value}`}
                 >
                   {formattedRisk}
                 </p>
                 <span
-                  className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${riskStyles.badge}`}
+                  className={`mt-0.5 inline-block rounded-md px-2 py-0.5 text-[10px] font-bold ${riskStyles.badge}`}
                 >
                   {riskStyles.label}
                 </span>
@@ -545,11 +542,11 @@ const ShotRouletteGame = () => {
 
             {/* Active Turn Indicator (when optional players enabled) */}
             {activePlayer && !state.roundOver && (
-              <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 py-2.5 animate-fade-up">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Users className="h-4 w-4 shrink-0 text-violet-300" />
-                  <span className="text-xs text-muted-foreground">ตาของ:</span>
-                  <span className="truncate text-sm font-semibold text-foreground">
+              <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 animate-fade-up">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Users className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="text-xs text-muted-foreground">คิวของ:</span>
+                  <span className="truncate font-display text-sm font-bold text-ivory">
                     {activePlayer}
                   </span>
                 </div>
@@ -562,7 +559,7 @@ const ShotRouletteGame = () => {
                         currentTurnIndex: (prev.currentTurnIndex + 1) % prev.players.length,
                       }))
                     }
-                    className="shrink-0 text-xs font-medium text-violet-300 transition-colors hover:text-violet-200"
+                    className="shrink-0 text-xs font-bold text-primary transition-colors hover:text-[#F2CE7E]"
                   >
                     ข้ามตา
                   </button>
@@ -572,15 +569,15 @@ const ShotRouletteGame = () => {
 
             {/* Round-over status banner */}
             {state.roundOver && (
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/35 bg-gradient-to-r from-rose-500/15 via-orange-500/10 to-rose-500/15 px-4 py-3 animate-scale-in">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Flame className="h-5 w-5 shrink-0 text-rose-400" />
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E05252]/60 bg-[#3C1015] px-4 py-3 animate-scale-in">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <Flame className="h-5 w-5 shrink-0 text-[#F38C8C]" />
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-rose-300">
+                    <p className="font-serif text-xs font-bold text-[#F38C8C]">
                       จบรอบที่ {state.roundNumber} แล้ว
                       {latestHitInRound?.playerName ? ` · ${latestHitInRound.playerName}` : ''}
                     </p>
-                    <p className="truncate text-sm font-semibold text-foreground">
+                    <p className="truncate text-sm font-bold text-ivory">
                       บทลงโทษ: {latestHitInRound?.penalty ?? (state.penalty.trim() || PENALTY_PRESETS[0])}
                     </p>
                   </div>
@@ -588,7 +585,7 @@ const ShotRouletteGame = () => {
                 <Button
                   size="sm"
                   onClick={() => startNewRound({ incrementRound: true })}
-                  className="gap-1.5 rounded-lg font-semibold"
+                  className="gap-1.5"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>เริ่มรอบใหม่</span>
@@ -596,105 +593,107 @@ const ShotRouletteGame = () => {
               </div>
             )}
 
-            {/* Shot Glasses Grid */}
-            <div className={`grid ${gridColsClass} gap-2.5 sm:gap-3`}>
-              {Array.from({ length: state.totalGlasses }, (_, idx) => {
-                const isOpened = openedSet.has(idx);
-                const isTrap = trapSet.has(idx);
-                const isRevealedUnhitTrap = !isOpened && state.roundOver && isTrap;
-                const isJustTapped = lastTappedIndex === idx;
+            {/* Recessed Serving Tray with Shot Glasses Grid */}
+            <div className="felt-well p-3 sm:p-3.5">
+              <div className={`grid ${gridColsClass} gap-2.5 sm:gap-3`}>
+                {Array.from({ length: state.totalGlasses }, (_, idx) => {
+                  const isOpened = openedSet.has(idx);
+                  const isTrap = trapSet.has(idx);
+                  const isRevealedUnhitTrap = !isOpened && state.roundOver && isTrap;
+                  const isJustTapped = lastTappedIndex === idx;
 
-                // 1) Triggered Trap Glass
-                if (isOpened && isTrap) {
-                  return (
-                    <div
-                      key={idx}
-                      className={`relative flex aspect-square flex-col items-center justify-center rounded-2xl border border-rose-500/70 bg-gradient-to-br from-rose-600/35 via-orange-600/25 to-rose-950/70 p-2 text-center shadow-[0_0_28px_-4px_rgba(244,63,94,0.65)] ${
-                        isJustTapped ? 'animate-shot-pop' : ''
-                      }`}
-                    >
-                      <span className="absolute top-2 left-2.5 font-display text-[11px] font-bold text-rose-200/80">
-                        {idx + 1}
-                      </span>
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/25 text-rose-300 ring-1 ring-rose-400/50 sm:h-10 sm:w-10">
-                        <Bomb className="h-5 w-5" />
+                  // 1) Triggered Trap Glass
+                  if (isOpened && isTrap) {
+                    return (
+                      <div
+                        key={idx}
+                        className={`relative flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-[#E05252] bg-gradient-to-br from-[#6B171D] via-[#451014] to-[#23070A] p-2 text-center shadow-card-physical ${
+                          isJustTapped ? 'animate-shot-pop' : ''
+                        }`}
+                      >
+                        <span className="absolute top-2 left-2.5 font-serif text-[11px] font-extrabold text-[#F5B0B0]">
+                          {idx + 1}
+                        </span>
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#F07A7A]/55 bg-[#8A1D24] text-ivory sm:h-10 sm:w-10">
+                          <Bomb className="h-5 w-5" />
+                        </div>
+                        <span className="mt-1.5 text-[11px] font-bold text-ivory sm:text-xs">
+                          โดนกับดัก!
+                        </span>
                       </div>
-                      <span className="mt-1.5 text-[11px] font-bold text-rose-100 sm:text-xs">
-                        โดนกับดัก!
-                      </span>
-                    </div>
-                  );
-                }
+                    );
+                  }
 
-                // 2) Opened Safe Glass
-                if (isOpened && !isTrap) {
+                  // 2) Opened Safe Glass — sunken empty dark slot so remaining ivory glasses pop immediately
+                  if (isOpened && !isTrap) {
+                    return (
+                      <div
+                        key={idx}
+                        className={`relative flex aspect-square flex-col items-center justify-center rounded-xl border border-dashed border-[#3D9970]/45 bg-[#07160F] p-2 text-center shadow-[inset_0_3px_10px_rgba(2,8,5,0.8)] ${
+                          isJustTapped ? 'animate-shot-pop' : ''
+                        }`}
+                      >
+                        <span className="absolute top-2 left-2.5 font-serif text-[11px] font-bold text-[#64CF9B]/55">
+                          {idx + 1}
+                        </span>
+                        <CheckCircle2 className="h-6 w-6 text-[#58C48E] sm:h-7 sm:w-7" strokeWidth={2} />
+                        <span className="mt-1.5 text-[11px] font-semibold text-[#8EE0B6] sm:text-xs">
+                          รอดตัวไป!
+                        </span>
+                      </div>
+                    );
+                  }
+
+                  // 3) Revealed Unhit Trap (Sudden Death reveal)
+                  if (isRevealedUnhitTrap) {
+                    return (
+                      <div
+                        key={idx}
+                        className="relative flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-dashed border-primary bg-[#3A220A] p-2 text-center animate-fade-up"
+                      >
+                        <span className="absolute top-2 left-2.5 font-serif text-[11px] font-extrabold text-primary">
+                          {idx + 1}
+                        </span>
+                        <Bomb className="h-6 w-6 text-[#F4C466]" />
+                        <span className="mt-1 text-[10px] font-bold text-[#FCE8C2] sm:text-[11px]">
+                          เฉลยกับดัก
+                        </span>
+                      </div>
+                    );
+                  }
+
+                  // 4) Unopened Aged-Ivory Coaster & Amber Shot Glass (Interactive)
                   return (
-                    <div
+                    <button
                       key={idx}
-                      className={`relative flex aspect-square flex-col items-center justify-center rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.08] p-2 text-center opacity-75 ${
-                        isJustTapped ? 'animate-shot-pop' : ''
+                      type="button"
+                      disabled={state.roundOver}
+                      onClick={() => handleTapGlass(idx)}
+                      aria-label={`เปิดแก้วหมายเลข ${idx + 1}`}
+                      className={`ivory-stock group relative flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-[#CFC1A1] p-2 text-center transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        state.roundOver
+                          ? 'cursor-default opacity-35'
+                          : 'cursor-pointer shadow-[0_3px_0_0_#A39374,0_8px_16px_-8px_rgba(2,8,5,0.75)] hover:-translate-y-0.5 hover:border-primary active:translate-y-[2px] active:shadow-[0_1px_0_0_#A39374]'
                       }`}
                     >
-                      <span className="absolute top-2 left-2.5 font-display text-[11px] font-semibold text-emerald-300/60">
+                      <span className="absolute top-2 left-2.5 font-serif text-xs font-extrabold text-[#8A6118] transition-colors group-hover:text-[#A52525]">
                         {idx + 1}
                       </span>
-                      <CheckCircle2 className="h-6 w-6 text-emerald-400/85 sm:h-7 sm:w-7" strokeWidth={1.75} />
-                      <span className="mt-1.5 text-[11px] font-medium text-emerald-200/90 sm:text-xs">
-                        รอดตัวไป!
+                      <ShotGlassIcon className="h-9 w-9 text-[#261E16] transition-transform duration-150 group-hover:scale-110 sm:h-11 sm:w-11" />
+                      <span className="mt-1 text-[10px] font-bold text-[#473B2D] transition-colors group-hover:text-[#1A1511] sm:text-[11px]">
+                        แก้ว #{idx + 1}
                       </span>
-                    </div>
+                    </button>
                   );
-                }
-
-                // 3) Revealed Unhit Trap (Sudden Death reveal)
-                if (isRevealedUnhitTrap) {
-                  return (
-                    <div
-                      key={idx}
-                      className="relative flex aspect-square flex-col items-center justify-center rounded-2xl border border-dashed border-orange-400/55 bg-orange-500/10 p-2 text-center animate-fade-up"
-                    >
-                      <span className="absolute top-2 left-2.5 font-display text-[11px] font-semibold text-orange-300/80">
-                        {idx + 1}
-                      </span>
-                      <Bomb className="h-6 w-6 text-orange-300/90" />
-                      <span className="mt-1 text-[10px] font-medium text-orange-200 sm:text-[11px]">
-                        เฉลยกับดัก
-                      </span>
-                    </div>
-                  );
-                }
-
-                // 4) Unopened Glass (Interactive)
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    disabled={state.roundOver}
-                    onClick={() => handleTapGlass(idx)}
-                    aria-label={`เปิดแก้วหมายเลข ${idx + 1}`}
-                    className={`group relative flex aspect-square flex-col items-center justify-center rounded-2xl border border-white/[0.1] bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-2 text-center transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                      state.roundOver
-                        ? 'cursor-default opacity-45'
-                        : 'cursor-pointer hover:-translate-y-0.5 hover:border-violet-400/45 hover:bg-violet-500/[0.12] hover:shadow-[0_10px_28px_-10px_rgba(139,92,246,0.45)] active:scale-95'
-                    }`}
-                  >
-                    <span className="absolute top-2 left-2.5 font-display text-xs font-bold text-muted-foreground transition-colors group-hover:text-violet-200">
-                      {idx + 1}
-                    </span>
-                    <ShotGlassIcon className="h-9 w-9 text-violet-300/80 transition-transform duration-200 group-hover:scale-110 group-hover:text-violet-200 sm:h-11 sm:w-11" />
-                    <span className="mt-1 text-[10px] font-medium text-muted-foreground/80 transition-colors group-hover:text-foreground sm:text-[11px]">
-                      แก้ว #{idx + 1}
-                    </span>
-                  </button>
-                );
-              })}
+                })}
+              </div>
             </div>
 
             {/* Primary Bottom Actions */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-primary/15 pt-4">
               <p className="text-xs text-muted-foreground">
                 บทลงโทษรอบนี้:{' '}
-                <span className="font-semibold text-foreground">
+                <span className="font-bold text-ivory">
                   {state.penalty.trim() || PENALTY_PRESETS[0]}
                 </span>
               </p>
@@ -704,11 +703,7 @@ const ShotRouletteGame = () => {
                 variant={state.roundOver ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => startNewRound({ incrementRound: true })}
-                className={`gap-2 rounded-xl ${
-                  state.roundOver
-                    ? 'font-semibold shadow-md shadow-primary/20'
-                    : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.08]'
-                }`}
+                className="gap-2"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>เริ่มรอบใหม่ (สุ่มตำแหน่งใหม่)</span>
@@ -719,16 +714,16 @@ const ShotRouletteGame = () => {
           {/* RIGHT / BOTTOM: Settings + Optional Players + History */}
           <div className="flex flex-col gap-5 lg:col-span-5">
             {/* Settings Panel */}
-            <section className="glass-surface rounded-2xl p-5 sm:p-6">
-              <div className="mb-4 flex items-center gap-2">
-                <SlidersHorizontal className="h-4 w-4 text-violet-300" />
-                <h2 className="text-base font-semibold text-foreground">ตั้งค่าเกม</h2>
+            <section className="felt-panel p-5 sm:p-6">
+              <div className="mb-4 flex items-center gap-2 border-b border-primary/15 pb-3.5">
+                <SlidersHorizontal className="h-4 w-4 text-primary" />
+                <h2 className="font-display text-base font-bold text-ivory">ตั้งค่าถาดแก้ว</h2>
               </div>
 
               <div className="space-y-5">
                 {/* 1. Grid Size */}
                 <div>
-                  <label className="mb-2 block text-xs font-medium text-muted-foreground">
+                  <label className="mb-2 block text-xs font-semibold text-muted-foreground">
                     จำนวนแก้วทั้งหมด
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -739,10 +734,10 @@ const ShotRouletteGame = () => {
                           key={opt.size}
                           type="button"
                           onClick={() => startNewRound({ totalGlasses: opt.size })}
-                          className={`rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
+                          className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all active:translate-y-[1px] ${
                             active
-                              ? 'border-violet-400/50 bg-violet-500/20 text-violet-100 shadow-sm'
-                              : 'border-white/[0.08] bg-white/[0.03] text-muted-foreground hover:bg-white/[0.07] hover:text-foreground'
+                              ? 'border-primary bg-primary/20 text-ivory shadow-sm'
+                              : 'border-primary/20 bg-felt-deep text-muted-foreground hover:border-primary/45 hover:text-ivory'
                           }`}
                         >
                           {opt.label}
@@ -755,12 +750,12 @@ const ShotRouletteGame = () => {
                 {/* 2. Trap Count */}
                 <div>
                   <div className="mb-2 flex items-center justify-between text-xs">
-                    <span className="font-medium text-muted-foreground">จำนวนแก้วกับดัก</span>
-                    <span className="text-muted-foreground tabular-nums">
+                    <span className="font-semibold text-muted-foreground">จำนวนแก้วกับดัก</span>
+                    <span className="font-serif font-bold text-primary/85 tabular-nums">
                       1 – {state.totalGlasses - 1} ใบ
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-1.5">
+                  <div className="felt-well flex items-center justify-between gap-3 p-1.5">
                     <Button
                       type="button"
                       variant="ghost"
@@ -768,13 +763,13 @@ const ShotRouletteGame = () => {
                       disabled={state.trapCount <= 1}
                       onClick={() => startNewRound({ trapCount: state.trapCount - 1 })}
                       aria-label="ลดจำนวนแก้วกับดัก"
-                      className="h-9 w-9 rounded-lg hover:bg-white/10"
+                      className="h-9 w-9 rounded-lg"
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
                     <div className="flex items-center gap-2">
-                      <Bomb className="h-4 w-4 text-rose-400" />
-                      <span className="font-display text-lg font-bold text-foreground tabular-nums">
+                      <Bomb className="h-4 w-4 text-[#E05252]" />
+                      <span className="font-serif text-lg font-extrabold text-ivory tabular-nums">
                         {state.trapCount}
                       </span>
                       <span className="text-xs text-muted-foreground">ใบ</span>
@@ -786,7 +781,7 @@ const ShotRouletteGame = () => {
                       disabled={state.trapCount >= state.totalGlasses - 1}
                       onClick={() => startNewRound({ trapCount: state.trapCount + 1 })}
                       aria-label="เพิ่มจำนวนแก้วกับดัก"
-                      className="h-9 w-9 rounded-lg hover:bg-white/10"
+                      className="h-9 w-9 rounded-lg"
                     >
                       <Plus className="h-4 w-4" />
                     </Button>
@@ -795,20 +790,20 @@ const ShotRouletteGame = () => {
 
                 {/* 3. Game Mode */}
                 <div>
-                  <label className="mb-2 block text-xs font-medium text-muted-foreground">
-                    โหมดการเล่น
+                  <label className="mb-2 block text-xs font-semibold text-muted-foreground">
+                    กติกาจบรอบ
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => handleModeChange('sudden-death')}
-                      className={`rounded-xl border p-3 text-left transition-all ${
+                      className={`rounded-xl border p-3 text-left transition-all active:translate-y-[1px] ${
                         state.mode === 'sudden-death'
-                          ? 'border-violet-400/50 bg-violet-500/20 text-foreground'
-                          : 'border-white/[0.08] bg-white/[0.03] text-muted-foreground hover:bg-white/[0.07]'
+                          ? 'border-primary bg-primary/15 text-ivory'
+                          : 'border-primary/20 bg-felt-deep text-muted-foreground hover:border-primary/45'
                       }`}
                     >
-                      <p className="text-xs font-semibold text-foreground">จบเกมทันที</p>
+                      <p className="text-xs font-bold text-ivory">จบเกมทันที</p>
                       <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
                         โดนใบแรกจบรอบ เฉลยที่เหลือ
                       </p>
@@ -817,13 +812,13 @@ const ShotRouletteGame = () => {
                     <button
                       type="button"
                       onClick={() => handleModeChange('last-one-standing')}
-                      className={`rounded-xl border p-3 text-left transition-all ${
+                      className={`rounded-xl border p-3 text-left transition-all active:translate-y-[1px] ${
                         state.mode === 'last-one-standing'
-                          ? 'border-violet-400/50 bg-violet-500/20 text-foreground'
-                          : 'border-white/[0.08] bg-white/[0.03] text-muted-foreground hover:bg-white/[0.07]'
+                          ? 'border-primary bg-primary/15 text-ivory'
+                          : 'border-primary/20 bg-felt-deep text-muted-foreground hover:border-primary/45'
                       }`}
                     >
-                      <p className="text-xs font-semibold text-foreground">เล่นต่อจนครบ</p>
+                      <p className="text-xs font-bold text-ivory">เล่นต่อจนครบ</p>
                       <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
                         เปิดต่อจนครบกับดักทุกใบ
                       </p>
@@ -834,13 +829,13 @@ const ShotRouletteGame = () => {
                 {/* 4. Penalty Input + Randomize */}
                 <div>
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <label htmlFor="shot-penalty-input" className="text-xs font-medium text-muted-foreground">
+                    <label htmlFor="shot-penalty-input" className="text-xs font-semibold text-muted-foreground">
                       บทลงโทษเมื่อโดนกับดัก
                     </label>
                     <button
                       type="button"
                       onClick={handleRandomPenalty}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-primary transition-colors hover:text-primary/80"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-primary transition-colors hover:text-[#F2CE7E]"
                     >
                       <Shuffle className="h-3 w-3" />
                       <span>สุ่มบทลงโทษ</span>
@@ -851,19 +846,19 @@ const ShotRouletteGame = () => {
                     value={state.penalty}
                     onChange={(e) => setState((prev) => ({ ...prev, penalty: e.target.value }))}
                     placeholder="เช่น หมดแก้ว! 🥃"
-                    className="h-10 rounded-xl border-white/10 bg-white/[0.04] text-sm focus-visible:ring-primary"
+                    className="text-sm"
                   />
                 </div>
 
                 {/* 5. Optional Players Toggle */}
-                <div className="border-t border-white/[0.07] pt-4">
+                <div className="border-t border-primary/15 pt-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold text-foreground">
-                        สลับชื่อผู้เล่นอัตโนมัติ (ไม่บังคับ)
+                      <p className="text-xs font-bold text-ivory">
+                        สลับชื่อคนจิ้มอัตโนมัติ (ไม่บังคับ)
                       </p>
                       <p className="text-[11px] text-muted-foreground">
-                        เปิดเมื่อต้องการให้ระบบบอกว่าตาใครกด
+                        เปิดให้ขึ้นชื่อว่าตาใครต้องจิ้ม
                       </p>
                     </div>
                     <Switch
@@ -883,15 +878,15 @@ const ShotRouletteGame = () => {
                           disabled={state.players.length >= MAX_PLAYERS}
                           onChange={(e) => setPlayerDraft(e.target.value)}
                           onKeyDown={(e) => e.key === 'Enter' && addPlayer()}
-                          placeholder="พิมพ์ชื่อผู้เล่นแล้วกด Enter"
-                          className="h-9 rounded-xl border-white/10 bg-white/[0.04] text-sm"
+                          placeholder="พิมพ์ชื่อเพื่อนแล้วกด Enter"
+                          className="h-9 text-sm"
                         />
                         <Button
                           type="button"
                           size="sm"
                           onClick={addPlayer}
                           disabled={!playerDraft.trim() || state.players.length >= MAX_PLAYERS}
-                          className="h-9 shrink-0 gap-1 rounded-xl px-3"
+                          className="h-9 shrink-0 gap-1"
                         >
                           <Plus className="h-3.5 w-3.5" />
                           <span>เพิ่ม</span>
@@ -900,7 +895,7 @@ const ShotRouletteGame = () => {
 
                       {state.players.length === 0 ? (
                         <p className="text-xs text-muted-foreground">
-                          ยังไม่มีรายชื่อ (ยังสามารถจิ้มเล่นต่อได้ตามปกติ)
+                          ยังไม่มีรายชื่อ (จิ้มเล่นได้เลยโดยไม่ต้องใส่ชื่อก็ได้)
                         </p>
                       ) : (
                         <div className="flex flex-wrap gap-1.5">
@@ -910,10 +905,10 @@ const ShotRouletteGame = () => {
                             return (
                               <span
                                 key={`${name}-${i}`}
-                                className={`inline-flex items-center gap-1.5 rounded-full border py-1 pl-2.5 pr-1.5 text-xs font-medium ${
+                                className={`inline-flex items-center gap-1.5 rounded-lg border py-1 pr-1.5 pl-2.5 text-xs font-semibold ${
                                   isCurrent
-                                    ? 'border-violet-400/50 bg-violet-500/20 text-violet-100'
-                                    : 'border-white/10 bg-white/[0.04] text-foreground'
+                                    ? 'border-primary bg-primary/20 text-ivory'
+                                    : 'border-primary/20 bg-felt-deep text-ivory/90'
                                 }`}
                               >
                                 <span className="max-w-[120px] truncate">{name}</span>
@@ -921,7 +916,7 @@ const ShotRouletteGame = () => {
                                   type="button"
                                   onClick={() => removePlayer(i)}
                                   aria-label={`ลบ ${name}`}
-                                  className="rounded-full p-0.5 text-muted-foreground hover:bg-white/10 hover:text-destructive"
+                                  className="rounded-md p-0.5 text-muted-foreground hover:bg-destructive/20 hover:text-[#F38C8C]"
                                 >
                                   <X className="h-3 w-3" />
                                 </button>
@@ -937,17 +932,17 @@ const ShotRouletteGame = () => {
             </section>
 
             {/* Compact History Panel */}
-            <section className="glass-surface rounded-2xl p-5 sm:p-6">
-              <div className="mb-3 flex items-center justify-between gap-2">
+            <section className="felt-panel p-5 sm:p-6">
+              <div className="mb-3 flex items-center justify-between gap-2 border-b border-primary/15 pb-3">
                 <div className="flex items-center gap-2">
-                  <History className="h-4 w-4 text-violet-300" />
-                  <h2 className="text-base font-semibold text-foreground">ประวัติผู้โดนกับดัก</h2>
+                  <History className="h-4 w-4 text-primary" />
+                  <h2 className="font-display text-base font-bold text-ivory">ประวัติผู้โดนกับดัก</h2>
                 </div>
                 {state.history.length > 0 && (
                   <button
                     type="button"
                     onClick={clearHistory}
-                    className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-destructive"
+                    className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-[#F38C8C]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>ล้างประวัติ</span>
@@ -956,23 +951,23 @@ const ShotRouletteGame = () => {
               </div>
 
               {state.history.length === 0 ? (
-                <div className="flex items-center gap-2.5 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-4 text-xs text-muted-foreground">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400/80" />
-                  <span>ยังไม่มีใครโดนกับดัก เริ่มจิ้มแก้วเพื่อลุ้นกันได้เลย!</span>
+                <div className="felt-well flex items-center gap-2.5 border-dashed border-primary/25 px-4 py-4 text-xs text-muted-foreground">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#64CF9B]" />
+                  <span>ยังไม่มีใครโดนกับดัก เริ่มจิ้มแก้วแรกกันได้เลย!</span>
                 </div>
               ) : (
                 <ul className="max-h-56 space-y-2 overflow-y-auto pr-1">
                   {state.history.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-primary/15 bg-felt-deep/80 px-3 py-2 text-xs"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-500/15 font-display text-xs font-bold text-rose-300">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E05252]/40 bg-[#4A1217] font-serif text-xs font-extrabold text-[#F6B0B0]">
                           #{item.glassNumber}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-foreground">
+                          <p className="truncate font-semibold text-ivory">
                             {item.playerName ? `${item.playerName} · ` : ''}
                             {item.penalty}
                           </p>
@@ -981,7 +976,7 @@ const ShotRouletteGame = () => {
                           </p>
                         </div>
                       </div>
-                      <Bomb className="h-3.5 w-3.5 shrink-0 text-rose-400/80" />
+                      <Bomb className="h-3.5 w-3.5 shrink-0 text-[#E05252]" />
                     </li>
                   ))}
                 </ul>
@@ -992,34 +987,34 @@ const ShotRouletteGame = () => {
 
         {/* Trap Hit Result Dialog */}
         <Dialog open={Boolean(trapModal)} onOpenChange={(open) => !open && setTrapModal(null)}>
-          <DialogContent className="max-w-xs rounded-2xl border-rose-500/35 bg-popover/95 text-center backdrop-blur-xl">
-            <div className="mx-auto mb-1 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500/25 to-orange-500/25 text-rose-400 ring-1 ring-rose-400/40 shadow-[0_0_30px_-5px_rgba(244,63,94,0.6)]">
+          <DialogContent className="max-w-xs border-[#E05252]/60 bg-[#230B0F] text-center">
+            <div className="mx-auto mb-1 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#E05252]/65 bg-[#52141A] text-[#F6B0B0] shadow-card-physical">
               <AlertTriangle className="h-8 w-8" />
             </div>
 
-            <DialogTitle className="text-xs font-semibold tracking-wider text-rose-300">
-              โดนแก้วกับดัก! · แก้วหมายเลข {trapModal?.glassNumber}
+            <DialogTitle className="font-serif text-xs font-bold tracking-[0.14em] uppercase text-[#F38C8C]">
+              โดนแก้วกับดัก! · แก้ว #{trapModal?.glassNumber}
             </DialogTitle>
             <DialogDescription className="sr-only">
               แจ้งผลบทลงโทษเมื่อเปิดเจอแก้วกับดัก
             </DialogDescription>
 
             {trapModal?.playerName && (
-              <p className="mt-1 text-base font-semibold text-foreground">
+              <p className="mt-1 text-base font-bold text-ivory">
                 ผู้โชคดี: <span className="text-primary">{trapModal.playerName}</span>
               </p>
             )}
 
-            <div className="mt-2 rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3">
-              <p className="text-[11px] text-rose-200/80">บทลงโทษรอบนี้</p>
-              <p className="mt-1 break-words text-2xl font-bold text-foreground">
+            <div className="mt-2 rounded-xl border border-[#E05252]/45 bg-[#380E13] px-4 py-3.5">
+              <p className="text-[11px] font-semibold text-[#F5B5B5]">บทลงโทษรอบนี้</p>
+              <p className="mt-1 break-words font-display text-2xl font-bold text-ivory">
                 {trapModal?.penalty}
               </p>
             </div>
 
             {!trapModal?.roundEnded && trapModal && trapModal.remainingTraps > 0 && (
-              <p className="text-xs text-muted-foreground">
-                ยังเหลือแก้วกับดักซ่อนอยู่อีก {trapModal.remainingTraps} ใบ เล่นต่อได้เลย!
+              <p className="text-xs text-[#DFC4C4]">
+                ยังเหลือแก้วกับดักซ่อนอยู่อีก {trapModal.remainingTraps} ใบ จิ้มต่อได้เลย!
               </p>
             )}
 
@@ -1030,14 +1025,15 @@ const ShotRouletteGame = () => {
                     type="button"
                     variant="outline"
                     onClick={() => setTrapModal(null)}
-                    className="flex-1 rounded-xl border-white/10 bg-white/[0.03]"
+                    className="flex-1"
                   >
-                    ดูเฉลยบนกระดาน
+                    ดูเฉลยบนถาด
                   </Button>
                   <Button
                     type="button"
+                    variant="lacquer"
                     onClick={() => startNewRound({ incrementRound: true })}
-                    className="flex-1 rounded-xl font-semibold"
+                    className="flex-1"
                   >
                     เริ่มรอบใหม่
                   </Button>
@@ -1045,8 +1041,9 @@ const ShotRouletteGame = () => {
               ) : (
                 <Button
                   type="button"
+                  variant="lacquer"
                   onClick={() => setTrapModal(null)}
-                  className="w-full rounded-xl font-semibold"
+                  className="w-full"
                 >
                   เล่นต่อ
                 </Button>

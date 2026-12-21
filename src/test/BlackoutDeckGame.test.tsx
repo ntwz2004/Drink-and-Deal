@@ -24,15 +24,16 @@ describe('BlackoutDeckGame UI & Persistence', () => {
     expect(links.some((link) => link.getAttribute('href') === '/blackout')).toBe(true);
   });
 
-  it('draws a card, updates count/history, switches intensity, and persists across remount', () => {
+  it('deals 30 random cards per round from 60, updates count/history, switches intensity, and persists across remount', () => {
     const { unmount } = render(
       <MemoryRouter initialEntries={['/blackout']}>
         <BlackoutDeckGame />
       </MemoryRouter>,
     );
 
-    // Initially 60 cards remaining
-    expect(screen.getByText('เหลือ 60 / 60 ใบ')).toBeInTheDocument();
+    // Initially 30 cards dealt for the round from the 60-card pool
+    expect(screen.getByText('เหลือ 30 / 30 ใบ')).toBeInTheDocument();
+    expect(screen.getByText(/สุ่มจาก 60 ใบ/)).toBeInTheDocument();
 
     // Switch intensity to Inferno
     fireEvent.click(screen.getByRole('button', { name: /นรกแตก/i }));
@@ -44,12 +45,13 @@ describe('BlackoutDeckGame UI & Persistence', () => {
       vi.advanceTimersByTime(500);
     });
 
-    // Deck count decreased to 59 and history recorded 1 item
-    expect(screen.getByText('59 / 60 ใบ')).toBeInTheDocument();
+    // Deck count decreased to 29 / 30 and history recorded 1 item
+    expect(screen.getByText('29 / 30 ใบ')).toBeInTheDocument();
     const savedRaw = window.localStorage.getItem(STORAGE_KEY);
     expect(savedRaw).toBeTruthy();
     const saved = JSON.parse(savedRaw!);
-    expect(saved.deckIds).toHaveLength(59);
+    expect(saved.deckIds).toHaveLength(29);
+    expect(saved.roundDeckSize).toBe(30);
     expect(saved.intensity).toBe('inferno');
     expect(saved.history).toHaveLength(1);
 
@@ -62,7 +64,12 @@ describe('BlackoutDeckGame UI & Persistence', () => {
     );
 
     expect(screen.getByText(/โหมดนรกแตกทำงานอยู่/i)).toBeInTheDocument();
-    expect(screen.getByText('59 / 60 ใบ')).toBeInTheDocument();
+    expect(screen.getByText('29 / 30 ใบ')).toBeInTheDocument();
+
+    // Reshuffle deals a fresh 30-card round from the 60-card pool and increments round number
+    fireEvent.click(screen.getByRole('button', { name: /สับใหม่/i }));
+    expect(screen.getByText('เหลือ 30 / 30 ใบ')).toBeInTheDocument();
+    expect(screen.getByText(/รอบที่ 2/)).toBeInTheDocument();
   });
 
   it('tracks x2 multiplier banner, active curse countdown, and skipping a card cleanly', () => {
@@ -306,5 +313,57 @@ describe('BlackoutDeckGame UI & Persistence', () => {
     const diceBefore = screen.getByText(/สุ่มได้: แต้ม \d/).textContent!;
     fireEvent.click(screen.getByRole('button', { name: /ทอยลูกเต๋าใหม่/i }));
     expect(screen.getByText(/สุ่มได้: แต้ม \d/).textContent).not.toBe(diceBefore);
+  });
+
+  it('auto-migrates a legacy mid-round 48-card saved deck into a fresh 30-card round from the 60-card pool', () => {
+    // 48 distinct valid default card IDs simulating an old 60-card mid-round save
+    const legacy48Ids = [
+      ...Array.from({ length: 20 }, (_, i) => `inst-${i + 1}`),
+      ...Array.from({ length: 14 }, (_, i) => `curse-${i + 1}`),
+      ...Array.from({ length: 14 }, (_, i) => `duel-${i + 1}`),
+    ];
+    expect(legacy48Ids).toHaveLength(48);
+
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        deckIds: legacy48Ids,
+        roundDeckSize: 48,
+        currentDraw: {
+          drawId: 'legacy-1',
+          card: {
+            id: 'chaos-1',
+            title: 'คูณสองใบถัดไป!',
+            description: 'test',
+            type: 'chaos',
+            basePenalty: 'ใบถัดไปดื่ม ×2',
+          },
+          multiplier: 1,
+          playerName: null,
+        },
+        activeCurses: [],
+        reverseShields: [],
+        nextMultiplier: 1,
+        intensity: 'hardcore',
+        customCards: [],
+        disabledCardIds: [],
+        playersEnabled: false,
+        players: [],
+        currentTurnIndex: 0,
+        history: [],
+        soundEnabled: false,
+        roundNumber: 1,
+        drawCount: 12,
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/blackout']}>
+        <BlackoutDeckGame />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('เหลือ 30 / 30 ใบ')).toBeInTheDocument();
+    expect(screen.getByText(/สุ่มจาก 60 ใบ/)).toBeInTheDocument();
   });
 });

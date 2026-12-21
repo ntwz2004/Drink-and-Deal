@@ -2062,16 +2062,24 @@ export function shuffleItems<T>(items: readonly T[], rng: () => number = Math.ra
   return copy;
 }
 
-/** Combine default + custom cards, filter disabled IDs, and return a shuffled list of card IDs */
+/** Number of cards randomly dealt per round from the full enabled pool (60+ cards) */
+export const ROUND_DECK_SIZE = 30;
+
+/**
+ * Combine default + custom cards, filter disabled IDs, shuffle unbiasedly,
+ * and deal up to `roundSize` cards (default 30) for the round.
+ */
 export function buildShuffledDeckIds(
   customCards: readonly BlackoutCard[],
   disabledCardIds: readonly string[],
   rng: () => number = Math.random,
+  roundSize: number = ROUND_DECK_SIZE,
 ): string[] {
   const disabledSet = new Set(disabledCardIds);
   const allCards = [...DEFAULT_BLACKOUT_CARDS, ...customCards];
   const activeIds = allCards.filter((c) => !disabledSet.has(c.id)).map((c) => c.id);
-  return shuffleItems(activeIds, rng);
+  const shuffled = shuffleItems(activeIds, rng);
+  return roundSize > 0 ? shuffled.slice(0, roundSize) : shuffled;
 }
 
 /** Decrement remaining turns on active curses/bonds and drop expired ones */

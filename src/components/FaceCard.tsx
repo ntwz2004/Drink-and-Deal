@@ -6,12 +6,12 @@ interface Props {
   suit: Suit;
 }
 
-const GOLD = '#D9A521';
-const BLUE = '#2F5D8C';
-const INK = '#1A1A1A';
-const RED = '#C0392B';
-const SKIN = '#F6E2D2';
-const PAPER = '#FFFFFF';
+const GOLD = '#D49E35';
+const BLUE = '#1E5459';
+const INK = '#211C17';
+const RED = '#BA2C2C';
+const SKIN = '#F2DDC6';
+const PAPER = '#F6F1E3';
 
 /**
  * One half of a two-headed court card figure.
@@ -32,8 +32,8 @@ const CourtHalf = ({ rank, suit, main }: { rank: Rank; suit: Suit; main: string 
         strokeWidth="1.2"
       />
       {/* Robe panels */}
-      <path d="M18 70 L18 54 Q24 45 34 41 L40 70 Z" fill={main} opacity="0.85" />
-      <path d="M82 70 L82 54 Q76 45 66 41 L60 70 Z" fill={BLUE} opacity="0.8" />
+      <path d="M18 70 L18 54 Q24 45 34 41 L40 70 Z" fill={main} opacity="0.88" />
+      <path d="M82 70 L82 54 Q76 45 66 41 L60 70 Z" fill={BLUE} opacity="0.85" />
       {/* Collar */}
       <path d="M36 38 L50 52 L64 38" fill={GOLD} stroke={INK} strokeWidth="1" strokeLinejoin="round" />
       {/* Chest ornament */}
@@ -134,7 +134,7 @@ const FaceCard = ({ rank, suit }: Props) => {
       <svg viewBox="0 0 100 140" className="w-full h-full" preserveAspectRatio="none">
         {/* Frame */}
         <rect x="0.6" y="0.6" width="98.8" height="138.8" rx="3" fill={PAPER} stroke={INK} strokeWidth="1.2" />
-        {/* Diagonal divider */}
+        {/* Divider */}
         <line x1="0.6" y1="70" x2="99.4" y2="70" stroke={INK} strokeWidth="1" />
 
         <CourtHalf rank={rank} suit={suit} main={main} />

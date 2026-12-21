@@ -4,81 +4,145 @@
 
 @layer base {
   :root {
-    /* Modern Night Lounge — crisp dark slate with warm amber & emerald accents */
-    --background: 224 32% 7%;
-    --foreground: 210 20% 96%;
+    /* Velvet Speakeasy & Table Felt — deep baize green, aged ivory card stock, brushed brass & crimson lacquer */
+    --background: 154 46% 11%; /* #0F291E */
+    --foreground: 44 53% 92%; /* #F6F1E3 */
 
-    --card: 223 26% 11%;
-    --card-foreground: 210 20% 96%;
+    --felt-deep: 155 52% 7%; /* #091B13 */
+    --felt-rail: 153 38% 17%; /* #1B3C2E */
 
-    --popover: 223 28% 10%;
-    --popover-foreground: 210 20% 96%;
+    --card: 154 42% 14%; /* #143225 */
+    --card-foreground: 44 53% 92%; /* #F6F1E3 */
 
-    --primary: 38 92% 58%;
-    --primary-foreground: 224 32% 8%;
+    --popover: 154 46% 10%; /* #0E251B */
+    --popover-foreground: 44 53% 92%;
 
-    --secondary: 222 22% 16%;
-    --secondary-foreground: 210 20% 94%;
+    --primary: 39 67% 55%; /* #D9A441 Brushed Brass */
+    --primary-foreground: 32 45% 9%; /* #21180C Deep Espresso Ink */
+    --brass-light: 42 78% 67%; /* #ECBE64 */
+    --brass-dark: 38 66% 36%; /* #996E20 */
 
-    --muted: 222 20% 15%;
-    --muted-foreground: 215 16% 64%;
+    --secondary: 154 34% 18%; /* #1E3E30 */
+    --secondary-foreground: 44 48% 90%;
 
-    --accent: 350 78% 58%;
-    --accent-foreground: 0 0% 100%;
+    --muted: 154 36% 15%;
+    --muted-foreground: 72 15% 70%; /* #B6BCAA warm sage-parchment */
 
-    --destructive: 0 72% 55%;
-    --destructive-foreground: 0 0% 100%;
+    --accent: 0 60% 49%; /* #C83232 Crimson Lacquer */
+    --accent-foreground: 44 53% 94%;
+    --lacquer-deep: 355 58% 14%; /* #381014 */
+    --lacquer-edge: 0 64% 30%; /* #7E1B1B */
 
-    --border: 220 18% 19%;
-    --input: 220 18% 20%;
-    --ring: 38 92% 58%;
+    --destructive: 0 62% 49%; /* #C83232 */
+    --destructive-foreground: 44 53% 95%;
 
-    --radius: 0.875rem;
+    --border: 41 36% 42% / 0.28;
+    --input: 154 38% 18%;
+    --ring: 39 67% 55%;
 
-    --card-red: 355 76% 48%;
-    --card-black: 222 30% 12%;
-    --card-face: 0 0% 100%;
+    --radius: 0.75rem;
 
-    --sidebar-background: 223 28% 9%;
-    --sidebar-foreground: 210 20% 96%;
-    --sidebar-primary: 38 92% 58%;
-    --sidebar-primary-foreground: 224 32% 8%;
-    --sidebar-accent: 222 20% 15%;
-    --sidebar-accent-foreground: 210 20% 96%;
-    --sidebar-border: 220 18% 19%;
-    --sidebar-ring: 38 92% 58%;
+    --ivory: 44 53% 92%; /* #F6F1E3 */
+    --ivory-muted: 41 34% 83%; /* #E3D9C1 */
+    --ivory-edge: 38 24% 68%; /* #C1B59B */
+
+    --card-red: 0 62% 45%; /* #BA2C2C vintage crimson */
+    --card-black: 28 18% 11%; /* #211C17 espresso ink */
+    --card-face: 44 53% 93%; /* #F6F1E3 aged ivory stock */
+
+    --sidebar-background: 155 50% 8%;
+    --sidebar-foreground: 44 53% 92%;
+    --sidebar-primary: 39 67% 55%;
+    --sidebar-primary-foreground: 32 45% 9%;
+    --sidebar-accent: 154 36% 16%;
+    --sidebar-accent-foreground: 44 53% 92%;
+    --sidebar-border: 41 36% 42% / 0.24;
+    --sidebar-ring: 39 67% 55%;
   }
 }
 
 @layer base {
   * {
-    @apply border-border;
+    border-color: hsl(var(--border));
   }
 
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background-color: hsl(var(--background));
   }
 
   body {
-    @apply bg-background text-foreground font-sans selection:bg-primary/25 selection:text-foreground;
+    @apply bg-background text-foreground font-sans selection:bg-primary/30 selection:text-foreground;
+    background-color: #0f291e;
+    /* Warm overhead banker's lamp on green baize felt + dark table-edge vignette */
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, hsl(160 55% 24% / 0.22) 0%, transparent 65%),
-      radial-gradient(ellipse 60% 45% at 88% 18%, hsl(38 90% 50% / 0.1) 0%, transparent 60%),
-      radial-gradient(ellipse 55% 45% at 12% 85%, hsl(350 75% 50% / 0.08) 0%, transparent 60%);
+      radial-gradient(ellipse 85% 60% at 50% 0%, rgba(35, 96, 69, 0.52) 0%, rgba(15, 41, 30, 0.1) 58%, rgba(6, 19, 13, 0.78) 100%),
+      radial-gradient(circle at 50% 100%, rgba(5, 16, 11, 0.72) 0%, transparent 65%);
     background-attachment: fixed;
     min-height: 100vh;
+    position: relative;
+  }
+
+  /* Fine tactile wool-felt grain overlay across the table */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    opacity: 0.055;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='felt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23felt)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 180px 180px;
+  }
+}
+
+@layer components {
+  /* Primary elevated tabletop felt panel with crisp brass trim */
+  .felt-panel {
+    @apply relative rounded-2xl border border-primary/25 bg-card shadow-tabletop;
+    background-image: linear-gradient(180deg, rgba(246, 241, 227, 0.035) 0%, rgba(0, 0, 0, 0.14) 100%);
+  }
+
+  /* Recessed tabletop tray / well for dice, wheel, coasters, and gauges */
+  .felt-well {
+    @apply rounded-xl border border-primary/20 bg-felt-deep shadow-tabletop-well;
+  }
+
+  /* Aged-ivory linen card stock */
+  .ivory-stock {
+    background-color: #f6f1e3;
+    color: #1c1814;
+    background-image:
+      linear-gradient(160deg, rgba(255, 253, 246, 0.75) 0%, rgba(232, 221, 195, 0.55) 100%),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.06'/%3E%3C/svg%3E");
+  }
+
+  /* Deep crimson-lacquer collector box surface */
+  .lacquer-box {
+    background: linear-gradient(155deg, #431217 0%, #2a0b0f 55%, #190609 100%);
+    border: 1px solid rgba(217, 164, 65, 0.36);
+    box-shadow:
+      0 20px 44px -18px rgba(3, 8, 6, 0.88),
+      inset 0 1px 0 rgba(246, 241, 227, 0.1);
+  }
+
+  /* Fine brass section kicker — replaces SaaS pill badges */
+  .table-kicker {
+    @apply inline-flex items-center gap-2.5 font-serif text-[11px] font-bold tracking-[0.2em] uppercase text-primary/90;
+  }
+
+  /* Brass hairline divider */
+  .brass-rule {
+    @apply h-px bg-gradient-to-r from-transparent via-primary/35 to-transparent;
   }
 }
 
 @layer utilities {
-  .glass-surface {
-    @apply bg-card/70 backdrop-blur-xl border border-white/[0.08] shadow-[0_12px_40px_-16px_rgba(0,0,0,0.65)];
-  }
-
-  .glass-subtle {
-    @apply bg-white/[0.03] backdrop-blur-md border border-white/[0.07];
+  .font-tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -106,7 +170,7 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-5px);
   }
 }
 
@@ -240,12 +304,12 @@
 @keyframes blackout-glow-pulse {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 0.6;
     transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.06);
+    transform: scale(1.04);
   }
 }
 
