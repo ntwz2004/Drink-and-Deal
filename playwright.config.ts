@@ -24,6 +24,20 @@ export default defineConfig({
       },
     },
     {
+      name: 'ipad-portrait',
+      use: {
+        viewport: { width: 768, height: 1024 },
+        hasTouch: true,
+      },
+    },
+    {
+      name: 'ipad-landscape',
+      use: {
+        viewport: { width: 1024, height: 768 },
+        hasTouch: true,
+      },
+    },
+    {
       name: 'mobile-390',
       use: {
         viewport: { width: 390, height: 844 },

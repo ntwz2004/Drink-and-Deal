@@ -280,12 +280,16 @@ test.describe('Drink & Deal — End-to-End & Responsive Tabletop Audit', () => {
     );
     expect(Math.max(...yPositions) - Math.min(...yPositions)).toBeLessThan(4);
 
-    // Verify hero deck starts above the fold even on 375x667
+    // Verify hero deck starts comfortably above the fold on every viewport (including 375x667 and tall iPads)
     const deckBox = await page
       .getByRole('button', { name: 'แตะกองไพ่เพื่อจั่วการ์ดสายแข็ง' })
       .boundingBox();
     expect(deckBox).not.toBeNull();
-    expect(deckBox!.y).toBeLessThan(360);
+    const maxDeckTop = Math.max(360, viewport.height * 0.45);
+    expect(deckBox!.y).toBeLessThan(maxDeckTop);
+    if (viewport.height >= 900) {
+      expect(deckBox!.y + deckBox!.height).toBeLessThanOrEqual(viewport.height);
+    }
 
     // Switch to สายช็อต, draw a card, verify ivory inset visible and ZERO vertical clipping
     await page.getByRole('button', { name: /สายช็อต/ }).click();
