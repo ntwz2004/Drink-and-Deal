@@ -41,15 +41,18 @@ const DiceFace = ({
 }) => (
   <div
     className="absolute h-full w-full"
-    style={{
-      transform,
-      borderRadius: `${radius}px`,
-      backfaceVisibility: 'hidden',
-      background: 'linear-gradient(145deg, #FBF7EC 0%, #EFE5CE 62%, #DDD0B2 100%)',
-      border: '1.5px solid #CBBDA0',
-      boxShadow:
-        'inset 0 2px 5px rgba(255,253,245,0.9), inset 0 -3px 6px rgba(45,35,20,0.22)',
-    }}
+    style={
+      {
+        transform,
+        borderRadius: `${radius}px`,
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
+        background: 'linear-gradient(145deg, #FBF7EC 0%, #EFE5CE 62%, #DDD0B2 100%)',
+        border: '1.5px solid #CBBDA0',
+        boxShadow:
+          'inset 0 2px 5px rgba(255,253,245,0.9), inset 0 -3px 6px rgba(45,35,20,0.22)',
+      } as React.CSSProperties
+    }
   >
     {dots.map(([x, y], i) => (
       <div
@@ -117,9 +120,8 @@ const Dice3D = ({
       onClick={onClick}
       disabled={isRolling}
       aria-label={label}
-      className="relative cursor-pointer border-none bg-transparent p-0 outline-none transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97] disabled:cursor-default focus-visible:ring-2 focus-visible:ring-primary"
+      className="relative shrink-0 cursor-pointer border-none bg-transparent p-0 outline-none transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97] disabled:cursor-default focus-visible:ring-2 focus-visible:ring-primary"
       style={{
-        perspective: `${size * 5}px`,
         width: size,
         height: size,
         borderRadius: `${radius}px`,
@@ -133,19 +135,33 @@ const Dice3D = ({
         }`}
       />
       <div
-        className="pointer-events-none relative h-full w-full motion-reduce:!transition-none"
-        style={{
-          transformStyle: 'preserve-3d',
-          transition: 'transform 1.6s cubic-bezier(0.15, 0.8, 0.3, 1)',
-          transform: `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg)`,
-        }}
+        className="pointer-events-none relative h-full w-full"
+        style={
+          {
+            perspective: `${size * 5}px`,
+            WebkitPerspective: `${size * 5}px`,
+          } as React.CSSProperties
+        }
       >
-        <DiceFace dots={DOT_POSITIONS[1]} transform={`translateZ(${half}px)`} radius={radius} isOne />
-        <DiceFace dots={DOT_POSITIONS[6]} transform={`rotateY(180deg) translateZ(${half}px)`} radius={radius} />
-        <DiceFace dots={DOT_POSITIONS[5]} transform={`rotateY(90deg) translateZ(${half}px)`} radius={radius} />
-        <DiceFace dots={DOT_POSITIONS[2]} transform={`rotateY(-90deg) translateZ(${half}px)`} radius={radius} />
-        <DiceFace dots={DOT_POSITIONS[3]} transform={`rotateX(90deg) translateZ(${half}px)`} radius={radius} />
-        <DiceFace dots={DOT_POSITIONS[4]} transform={`rotateX(-90deg) translateZ(${half}px)`} radius={radius} />
+        <div
+          className="pointer-events-none relative h-full w-full motion-reduce:!transition-none"
+          style={
+            {
+              transformStyle: 'preserve-3d',
+              WebkitTransformStyle: 'preserve-3d',
+              transition: isRolling ? 'transform 1.6s cubic-bezier(0.15, 0.8, 0.3, 1)' : 'none',
+              transform: `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg)`,
+              willChange: isRolling ? 'transform' : 'auto',
+            } as React.CSSProperties
+          }
+        >
+          <DiceFace dots={DOT_POSITIONS[1]} transform={`translateZ(${half}px)`} radius={radius} isOne />
+          <DiceFace dots={DOT_POSITIONS[6]} transform={`rotateY(180deg) translateZ(${half}px)`} radius={radius} />
+          <DiceFace dots={DOT_POSITIONS[5]} transform={`rotateY(90deg) translateZ(${half}px)`} radius={radius} />
+          <DiceFace dots={DOT_POSITIONS[2]} transform={`rotateY(-90deg) translateZ(${half}px)`} radius={radius} />
+          <DiceFace dots={DOT_POSITIONS[3]} transform={`rotateX(90deg) translateZ(${half}px)`} radius={radius} />
+          <DiceFace dots={DOT_POSITIONS[4]} transform={`rotateX(-90deg) translateZ(${half}px)`} radius={radius} />
+        </div>
       </div>
     </button>
   );

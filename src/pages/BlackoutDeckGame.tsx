@@ -478,21 +478,29 @@ const BlackoutCardStageVisual = ({
           ? `การ์ด ${copy.title}`
           : `การ์ด ${copy.title} แตะเพื่อจั่วใบถัดไป`
       }
-      className={`relative w-full max-w-[304px] rounded-2xl text-left transition-transform duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:max-w-[336px] ${
+      className={`relative w-full max-w-[304px] shrink-0 rounded-2xl text-left transition-transform duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:max-w-[336px] ${
         disabled ? 'cursor-default' : 'cursor-pointer hover:-translate-y-1 active:translate-y-[2px]'
       }`}
-      style={{ perspective: '1150px' }}
     >
       <div
-        key={draw.drawId}
-        className={`relative w-full rounded-2xl ${isFlipping ? 'animate-blackout-flip' : ''}`}
+        className="relative w-full"
         style={
           {
-            transformStyle: 'preserve-3d',
-            WebkitTransformStyle: 'preserve-3d',
+            perspective: '1150px',
+            WebkitPerspective: '1150px',
           } as React.CSSProperties
         }
       >
+        <div
+          key={draw.drawId}
+          className={`relative w-full rounded-2xl ${isFlipping ? 'animate-blackout-flip' : ''}`}
+          style={
+            {
+              transformStyle: 'preserve-3d',
+              WebkitTransformStyle: 'preserve-3d',
+            } as React.CSSProperties
+          }
+        >
         {/* === FRONT FACE (in-flow dynamic height so content NEVER clips!) === */}
         <div
           className={`relative flex min-h-[380px] w-full flex-col justify-between gap-2.5 rounded-2xl border-2 bg-gradient-to-br p-2.5 transition-shadow duration-300 sm:min-h-[424px] sm:gap-3 sm:p-3 ${theme.shellGradient} ${theme.shellBorder}`}
@@ -699,6 +707,7 @@ const BlackoutCardStageVisual = ({
             </div>
             <span className="kicker-en text-xs text-primary/90">Blackout Deck</span>
           </div>
+        </div>
         </div>
       </div>
     </button>
@@ -1256,16 +1265,15 @@ const BlackoutDeckGame = () => {
     INTENSITY_LEVELS.find((l) => l.id === state.intensity) ?? INTENSITY_LEVELS[1];
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="app-shell">
       <AppHeader />
 
-      <main
-        className={`mx-auto flex w-full max-w-lg flex-1 flex-col items-center px-4 py-3 sm:px-6 sm:py-7 ${
-          isShaking ? 'animate-shot-shake' : ''
-        }`}
-      >
-        {/* Compact Above-the-Fold Tabletop Header */}
-        <div className="relative mb-3 flex w-full flex-col items-center text-center sm:mb-4">
+      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center py-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:py-6 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] lg:landscape:max-w-5xl lg:landscape:justify-center lg:landscape:py-5">
+        <div className="grid w-full flex-1 grid-cols-1 content-start lg:landscape:flex-none lg:landscape:grid-cols-12 lg:landscape:items-center lg:landscape:gap-x-8">
+          {/* === BLOCK 1: Header + Intensity + Deck Progress + Turn/Effects === */}
+          <div className="flex w-full flex-col items-center lg:landscape:col-span-6 lg:landscape:col-start-1 lg:landscape:row-start-1">
+            {/* Compact Above-the-Fold Tabletop Header */}
+            <div className="relative mb-3 flex w-full flex-col items-center text-center sm:mb-4 lg:landscape:mb-3">
           <div className="flex w-full items-center justify-between gap-2">
             <div className="table-kicker">
               <span className="kicker-en">DECK 02</span>
@@ -1574,9 +1582,14 @@ const BlackoutDeckGame = () => {
             )}
           </div>
         )}
+          </div>
 
-        {/* === HERO CARD STAGE === */}
-        <div className="relative flex w-full flex-1 flex-col items-center justify-center py-1">
+          {/* === BLOCK 2: HERO CARD STAGE (Right column spanning both rows in iPad Landscape) === */}
+          <div
+            className={`relative flex w-full flex-col items-center justify-center py-1 lg:landscape:col-span-6 lg:landscape:col-start-7 lg:landscape:row-span-2 lg:landscape:row-start-1 ${
+              isShaking ? 'animate-shot-shake' : ''
+            }`}
+          >
           {totalEnabledCards === 0 ? (
             <div className="felt-panel flex h-[340px] w-full max-w-[300px] flex-col items-center justify-center p-6 text-center">
               <Layers className="mb-3 h-10 w-10 text-primary/70" />
@@ -1617,8 +1630,10 @@ const BlackoutDeckGame = () => {
           )}
         </div>
 
-        {/* === PRIMARY ACTIONS === */}
-        <div className="mt-4 flex w-full max-w-xs flex-col items-center gap-2 sm:mt-5">
+          {/* === BLOCK 3: PRIMARY ACTIONS + SECONDARY TOOLBAR === */}
+          <div className="flex w-full flex-col items-center lg:landscape:col-span-6 lg:landscape:col-start-1 lg:landscape:row-start-2">
+            {/* === PRIMARY ACTIONS === */}
+            <div className="mt-4 flex w-full max-w-xs flex-col items-center gap-2 sm:mt-5 lg:landscape:mt-3 lg:landscape:max-w-sm">
           {state.currentDraw?.dynamicRoll && (
             <Button
               type="button"
@@ -1728,7 +1743,7 @@ const BlackoutDeckGame = () => {
                 </SheetHeader>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6">
+              <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
                 {state.history.length === 0 ? (
                   <div className="mt-14 flex flex-col items-center justify-center text-center">
                     <div className="felt-well mb-3 flex h-12 w-12 items-center justify-center text-primary/70">
@@ -1909,6 +1924,8 @@ const BlackoutDeckGame = () => {
             <RotateCcw className="h-3.5 w-3.5 text-primary/80" />
             <span>สับใหม่</span>
           </Button>
+        </div>
+          </div>
         </div>
       </main>
     </div>

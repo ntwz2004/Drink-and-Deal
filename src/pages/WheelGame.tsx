@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import AppHeader from '@/components/AppHeader';
 import { useGameSession } from '@/hooks/useGameSession';
+import { useViewportSize } from '@/hooks/useViewport';
 
 interface WheelState {
   names: string[];
@@ -75,7 +76,10 @@ const WheelGame = () => {
   const [result, setResult] = useState<string | null>(null);
   const [winnerIndex, setWinnerIndex] = useState<number | null>(null);
   const [popupOpen, setPopupOpen] = useState(false);
+  const [stageWidth, setStageWidth] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stageRef = useRef<HTMLElement | null>(null);
+  const { width: viewportWidth, height: viewportHeight, isLandscape } = useViewportSize();
 
   const { loaded, initial, save, clear } = useGameSession<WheelState>('wheel_state');
 
@@ -98,6 +102,52 @@ const WheelGame = () => {
     },
     [],
   );
+
+  // Measure wheel panel inner width across ResizeObserver + iPad orientation changes
+  // to avoid Safari flex-col aspect-square height desync during portrait <-> landscape switches
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+
+    const measureStage = () => {
+      const style = window.getComputedStyle(el);
+      const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      const inner = el.clientWidth - padX;
+      if (inner > 0) setStageWidth(inner);
+    };
+
+    measureStage();
+    const rafId = requestAnimationFrame(measureStage);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver((entries) => {
+        const width = entries[0]?.contentRect?.width;
+        if (width && width > 0) {
+          setStageWidth(width);
+        } else {
+          measureStage();
+        }
+      });
+      observer.observe(el);
+      return () => {
+        cancelAnimationFrame(rafId);
+        observer.disconnect();
+      };
+    }
+
+    return () => cancelAnimationFrame(rafId);
+  }, [viewportWidth, viewportHeight]);
+
+  const fallbackStageWidth =
+    viewportWidth >= 1024
+      ? Math.max(240, Math.floor(Math.min(viewportWidth, 1024) * 0.54) - 80)
+      : Math.max(240, Math.min(viewportWidth, 640) - 64);
+  const availableWheelWidth = Math.max(160, stageWidth && stageWidth > 0 ? stageWidth : fallbackStageWidth);
+  const landscapeHeightCap =
+    isLandscape && viewportHeight <= 860
+      ? Math.max(220, Math.floor(viewportHeight * 0.45))
+      : 356;
+  const wheelDiameter = Math.floor(Math.min(356, availableWheelWidth, landscapeHeightCap));
 
   const addName = () => {
     const v = draft.trim();
@@ -156,12 +206,12 @@ const WheelGame = () => {
   const chance = Number.isInteger(chanceValue) ? String(chanceValue) : chanceValue.toFixed(1);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="app-shell">
       <AppHeader />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-5 sm:px-6 sm:py-9">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col py-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:py-8 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] lg:landscape:py-6">
         {/* Heading */}
-        <div className="mb-5 flex flex-col items-center text-center sm:mb-8">
+        <div className="mb-5 flex flex-col items-center text-center sm:mb-7 lg:landscape:mb-5">
           <div className="table-kicker">
             <span className="kicker-en">TABLE 05</span>
             <span className="inline-block h-px w-8 bg-primary/45" aria-hidden="true" />
@@ -179,15 +229,19 @@ const WheelGame = () => {
         {/* Main 2-column layout */}
         <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           {/* Wheel Stage */}
-          <section className="felt-panel flex flex-col items-center p-4 sm:p-8 lg:col-span-7">
-            {/* Wheel Interactive Area */}
+          <section
+            ref={stageRef}
+            className="felt-panel flex flex-col items-center p-4 sm:p-7 lg:col-span-7 lg:landscape:p-6"
+          >
+            {/* Wheel Interactive Area — explicit equal width/height prevents WebKit aspect-square collapse on orientation flip */}
             <div
               role="button"
               tabIndex={0}
               onClick={spin}
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && spin()}
               aria-label="หมุนวงล้อสุ่มชื่อ"
-              className={`relative aspect-square w-full max-w-[356px] select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              style={{ width: wheelDiameter, height: wheelDiameter }}
+              className={`relative max-w-full shrink-0 select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 spinning || names.length < 2
                   ? 'cursor-default'
                   : 'cursor-pointer transition-transform active:scale-[0.985]'
@@ -225,8 +279,10 @@ const WheelGame = () => {
                   viewBox="0 0 200 200"
                   className="h-full w-full rounded-full motion-reduce:!transition-none"
                   style={{
-                    transform: `rotate(${angle}deg)`,
+                    transform: `rotate(${angle}deg) translateZ(0)`,
+                    transformOrigin: '50% 50%',
                     transition: spinning ? 'transform 4.2s cubic-bezier(0.12, 0.72, 0.14, 1)' : 'none',
+                    willChange: spinning ? 'transform' : 'auto',
                   }}
                 >
                   {names.length < 2 ? (

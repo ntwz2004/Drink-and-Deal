@@ -138,7 +138,7 @@ const BlackoutDeckManagerModal = ({
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="flex max-h-[88vh] max-w-xl flex-col gap-0 overflow-hidden p-0">
+      <DialogContent className="flex max-h-[min(88dvh,calc(var(--app-height,100dvh)-2rem))] max-w-xl flex-col gap-0 overflow-hidden p-0">
         {/* Header (pr-10 protects title from 44px close button on 375px) */}
         <div className="border-b border-primary/20 px-5 pt-5 pb-4 sm:px-6">
           <DialogHeader className="pr-10 text-left">
@@ -183,7 +183,7 @@ const BlackoutDeckManagerModal = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
           {activeTab === 'add' ? (
             <form onSubmit={handleCreateCard} className="space-y-4">
               {justAddedTitle && (
@@ -496,7 +496,7 @@ const BlackoutDeckManagerModal = ({
         </div>
 
         {/* Mobile-Friendly Sticky Footer */}
-        <div className="flex flex-col-reverse gap-2 border-t border-primary/20 bg-felt-deep/65 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex flex-col-reverse gap-2 border-t border-primary/20 bg-felt-deep/65 px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <Button
             type="button"
             variant="outline"

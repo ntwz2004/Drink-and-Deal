@@ -7,7 +7,7 @@ interface Props {
 
 const CardDeck = ({ remaining, total, onClick, disabled }: Props) => {
   return (
-    <div className="relative flex items-center justify-center py-2">
+    <div className="relative flex shrink-0 items-center justify-center py-2">
       {/* Physical aged-ivory card thickness layers */}
       {!disabled && remaining > 2 && (
         <div

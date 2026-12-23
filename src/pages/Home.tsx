@@ -23,13 +23,13 @@ const MiniRouletteProp = () => (
 
 const Home = () => {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="app-shell">
       <AppHeader />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-16">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col pt-8 pb-[max(3.5rem,calc(2.5rem+env(safe-area-inset-bottom)))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:pt-12 sm:pb-[max(4rem,calc(3rem+env(safe-area-inset-bottom)))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] lg:landscape:pt-9">
         {/* === EDITORIAL TABLETOP HERO === */}
-        <section className="grid grid-cols-1 items-end gap-8 pb-9 md:grid-cols-12 md:pb-11 animate-fade-up">
-          <div className="md:col-span-8">
+        <section className="grid grid-cols-1 items-end gap-6 pb-8 md:grid-cols-12 md:gap-6 md:pb-10 lg:gap-8 lg:pb-11 animate-fade-up">
+          <div className="min-w-0 md:col-span-7 lg:col-span-8">
             <div className="table-kicker">
               <span className="kicker-en">SPEAKEASY TABLETOP</span>
               <span className="inline-block h-px w-10 bg-primary/45" aria-hidden="true" />
@@ -47,12 +47,12 @@ const Home = () => {
             </p>
           </div>
 
-          {/* Right Tabletop Still-Life Vignette (desktop) */}
+          {/* Right Tabletop Still-Life Vignette (tablet & desktop — fits strictly inside col-span-5 on 768px–834px iPad portrait) */}
           <div
             aria-hidden="true"
-            className="hidden md:col-span-4 md:flex md:items-end md:justify-end"
+            className="hidden md:col-span-5 md:flex md:items-end md:justify-end lg:col-span-4"
           >
-            <div className="relative flex h-36 w-[272px] items-end justify-end">
+            <div className="relative flex h-36 w-full max-w-[272px] origin-bottom-right items-end justify-end md:scale-[0.92] lg:scale-100">
               {/* Coaster Token positioned cleanly beside fanned cards */}
               <div className="absolute bottom-2 left-0 z-20 flex h-[92px] w-[92px] flex-col items-center justify-center rounded-full border border-dashed border-primary/50 bg-felt-deep px-2 text-center shadow-tabletop">
                 <span className="font-serif text-[9px] font-bold tracking-[0.12em] text-primary">
@@ -117,7 +117,7 @@ const Home = () => {
             />
 
             <div className="relative z-10 flex items-start justify-between gap-4">
-              <div className="max-w-sm">
+              <div className="min-w-0 max-w-sm flex-1">
                 <p className="kicker-en text-[#9A2525]">
                   NO. 01 · CLASSIC 52 DECK
                 </p>
@@ -133,7 +133,7 @@ const Home = () => {
               {/* Fanned Mini Cards Visual Prop */}
               <div
                 aria-hidden="true"
-                className="relative hidden h-32 w-28 shrink-0 sm:block"
+                className="relative hidden h-32 w-28 shrink-0 origin-top-right sm:block md:scale-90 lg:scale-100"
               >
                 <div className="absolute top-3 right-6 flex h-28 w-20 -rotate-12 flex-col justify-between rounded-lg border border-card-black/20 bg-[#EFE6D2] p-2 shadow-md transition-transform duration-300 group-hover:-rotate-[17deg] group-hover:-translate-x-1">
                   <span className="font-serif text-xs font-extrabold leading-none text-card-red">

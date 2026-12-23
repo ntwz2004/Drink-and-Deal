@@ -6,6 +6,7 @@ import { Dices, Minus, Plus, RotateCcw, Trophy, Users } from 'lucide-react';
 import AppHeader from '@/components/AppHeader';
 import Dice3D from '@/components/Dice3D';
 import { useGameSession } from '@/hooks/useGameSession';
+import { useViewportSize } from '@/hooks/useViewport';
 
 interface DiceState {
   players: Record<number, string>;
@@ -34,40 +35,55 @@ function normalizeFaces(faces: unknown, count: number): number[] {
 }
 
 function getResponsiveDiceSize(
-  trayWidth: number | null,
+  trayInnerWidth: number | null,
   viewportWidth: number,
+  viewportHeight: number,
   diceCount: number,
 ): number {
   const isTiny = viewportWidth < 380;
   const isCompactPhone = viewportWidth < 430;
   const isMobile = viewportWidth < 640;
+  const isShortLandscape = viewportWidth >= 900 && viewportHeight <= 840;
 
-  const horizontalPadding = isMobile ? 24 : 40;
-  const fallbackTrayWidth = Math.max(244, viewportWidth - (isMobile ? 64 : 120));
-  const innerWidth = Math.max(200, (trayWidth && trayWidth > 0 ? trayWidth : fallbackTrayWidth) - horizontalPadding);
+  // Estimate tray content-box width accurately for both 1-col (portrait/mobile) and 2-col (lg:col-span-7)
+  const fallbackInnerWidth =
+    viewportWidth >= 1024
+      ? Math.max(280, Math.floor(Math.min(viewportWidth, 1024) * 0.54) - 96)
+      : Math.max(220, Math.min(viewportWidth, 768) - (isMobile ? 88 : 144));
+
+  const innerWidth = Math.max(
+    200,
+    trayInnerWidth && trayInnerWidth > 0 ? trayInnerWidth : fallbackInnerWidth,
+  );
 
   if (diceCount === 1) {
-    const cap = isTiny ? 136 : isMobile ? 156 : 184;
+    const cap = isTiny ? 136 : isMobile ? 156 : isShortLandscape ? 160 : 184;
     return Math.max(88, Math.min(cap, Math.floor(innerWidth * 0.62)));
   }
   if (diceCount === 2) {
     const gap = isMobile ? 24 : 40;
-    const cap = isTiny ? 96 : isMobile ? 112 : 138;
+    const cap = isTiny ? 96 : isMobile ? 112 : isShortLandscape ? 124 : 138;
     return Math.max(68, Math.min(cap, Math.floor((innerWidth - gap - 16) / 2)));
   }
   if (diceCount === 4) {
     const gap = isMobile ? 20 : 32;
-    const cap = isTiny ? 84 : isMobile ? 96 : 112;
+    const cap = isTiny ? 84 : isMobile ? 96 : isShortLandscape ? 102 : 112;
     return Math.max(64, Math.min(cap, Math.floor((innerWidth - gap - 16) / 2)));
   }
   if (diceCount === 3) {
     const gap = isMobile ? 14 : 28;
-    const cap = isCompactPhone ? 74 : isMobile ? 88 : 112;
+    const cap = isCompactPhone ? 74 : isMobile ? 88 : isShortLandscape ? 104 : 112;
     return Math.max(54, Math.min(cap, Math.floor((innerWidth - gap * 2 - 12) / 3)));
   }
   const gap = isMobile ? 14 : 28;
-  const cap = isCompactPhone ? 68 : isMobile ? 80 : 100;
+  const cap = isCompactPhone ? 68 : isMobile ? 80 : isShortLandscape ? 92 : 100;
   return Math.max(54, Math.min(cap, Math.floor((innerWidth - gap * 2 - 12) / 3)));
+}
+
+function measureContentWidth(el: HTMLElement): number {
+  const style = window.getComputedStyle(el);
+  const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+  return Math.max(0, el.clientWidth - padX);
 }
 
 const DiceGame = () => {
@@ -77,10 +93,8 @@ const DiceGame = () => {
   const [isRolling, setIsRolling] = useState(false);
   const [displayFaces, setDisplayFaces] = useState<number[]>([1]);
   const [rollCount, setRollCount] = useState(0);
-  const [viewportWidth, setViewportWidth] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth : 1024,
-  );
-  const [trayWidth, setTrayWidth] = useState<number | null>(null);
+  const { width: viewportWidth, height: viewportHeight } = useViewportSize();
+  const [trayInnerWidth, setTrayInnerWidth] = useState<number | null>(null);
   const [popupOpen, setPopupOpen] = useState(false);
   const rollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trayRef = useRef<HTMLDivElement | null>(null);
@@ -127,40 +141,37 @@ const DiceGame = () => {
     });
   }, [loaded, isRolling, players, diceCount, results, displayFaces, save]);
 
-  // Track viewport & actual dice tray width for overflow-safe responsive sizing
+  // Track actual dice tray content-box width cleanly across ResizeObserver + iPad orientation changes
   useEffect(() => {
-    const updateViewport = () => setViewportWidth(window.innerWidth);
-    updateViewport();
-    window.addEventListener('resize', updateViewport);
-
     const el = trayRef.current;
-    if (!el) {
-      return () => window.removeEventListener('resize', updateViewport);
-    }
+    if (!el) return;
 
     const measureTray = () => {
-      if (el.clientWidth > 0) setTrayWidth(el.clientWidth);
+      const inner = measureContentWidth(el);
+      if (inner > 0) setTrayInnerWidth(inner);
     };
+
     measureTray();
+    const rafId = requestAnimationFrame(measureTray);
 
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver((entries) => {
         const width = entries[0]?.contentRect?.width;
-        if (width && width > 0) setTrayWidth(width);
+        if (width && width > 0) {
+          setTrayInnerWidth(width);
+        } else {
+          measureTray();
+        }
       });
       observer.observe(el);
       return () => {
+        cancelAnimationFrame(rafId);
         observer.disconnect();
-        window.removeEventListener('resize', updateViewport);
       };
     }
 
-    window.addEventListener('resize', measureTray);
-    return () => {
-      window.removeEventListener('resize', measureTray);
-      window.removeEventListener('resize', updateViewport);
-    };
-  }, []);
+    return () => cancelAnimationFrame(rafId);
+  }, [viewportWidth, viewportHeight]);
 
   useEffect(
     () => () => {
@@ -169,7 +180,7 @@ const DiceGame = () => {
     [],
   );
 
-  const diceSize = getResponsiveDiceSize(trayWidth, viewportWidth, diceCount);
+  const diceSize = getResponsiveDiceSize(trayInnerWidth, viewportWidth, viewportHeight, diceCount);
 
   const handleDiceCountChange = (nextCount: number) => {
     if (isRolling) return;
@@ -257,12 +268,12 @@ const DiceGame = () => {
           : 'grid grid-cols-3 place-items-center gap-3.5 sm:gap-7';
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="app-shell">
       <AppHeader />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-5 sm:px-6 sm:py-9">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col py-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:py-8 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] lg:landscape:py-6">
         {/* Heading */}
-        <div className="mb-5 flex flex-col items-center text-center sm:mb-8">
+        <div className="mb-5 flex flex-col items-center text-center sm:mb-7 lg:landscape:mb-5">
           <div className="table-kicker">
             <span className="kicker-en">TABLE 04</span>
             <span className="inline-block h-px w-8 bg-primary/45" aria-hidden="true" />
@@ -323,7 +334,7 @@ const DiceGame = () => {
             {/* Recessed Dice Tray */}
             <div
               ref={trayRef}
-              className="felt-well relative isolate flex min-h-[228px] w-full items-center justify-center border-dashed border-primary/30 px-3 py-7 sm:min-h-[272px] sm:px-5 sm:py-10"
+              className="felt-well relative isolate flex min-h-[228px] w-full items-center justify-center border-dashed border-primary/30 px-3 py-7 sm:min-h-[264px] sm:px-5 sm:py-9 lg:landscape:min-h-[244px] lg:landscape:py-7"
             >
               <div className={trayGridClass}>
                 {displayFaces.map((face, idx) => (

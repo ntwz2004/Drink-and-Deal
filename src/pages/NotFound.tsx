@@ -12,7 +12,7 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="app-shell">
       <AppHeader />
       <main className="flex flex-1 items-center justify-center px-4 py-16">
         <div className="felt-panel w-full max-w-md p-8 text-center animate-scale-in">

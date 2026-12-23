@@ -22,18 +22,26 @@ const PlayingCard = ({ card, isFlipping, onClick, disabled }: Props) => {
       onClick={onClick}
       disabled={disabled}
       aria-label={disabled ? `ไพ่ ${card.rank}${card.suit}` : `ไพ่ ${card.rank}${card.suit} แตะเพื่อจั่วใบถัดไป`}
-      className={`relative h-80 w-56 rounded-2xl transition-transform duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-96 sm:w-64 ${
+      className={`relative h-80 w-56 shrink-0 rounded-2xl transition-transform duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-96 sm:w-64 ${
         disabled ? 'cursor-default' : 'cursor-pointer hover:-translate-y-1 active:translate-y-[2px]'
       }`}
-      style={{ perspective: '1000px' }}
     >
       <div
-        className={`relative h-full w-full rounded-2xl ${isFlipping ? 'animate-card-3d-flip' : ''}`}
-        style={{
-          transformStyle: 'preserve-3d',
-          WebkitTransformStyle: 'preserve-3d',
-        } as React.CSSProperties}
+        className="relative h-full w-full"
+        style={
+          {
+            perspective: '1000px',
+            WebkitPerspective: '1000px',
+          } as React.CSSProperties
+        }
       >
+        <div
+          className={`relative h-full w-full rounded-2xl ${isFlipping ? 'animate-card-3d-flip' : ''}`}
+          style={{
+            transformStyle: 'preserve-3d',
+            WebkitTransformStyle: 'preserve-3d',
+          } as React.CSSProperties}
+        >
         {/* === FRONT: Aged Ivory Linen Card Stock === */}
         <div
           className="ivory-stock absolute inset-0 overflow-hidden rounded-2xl border-[1.5px] border-ivory-edge"
@@ -102,6 +110,7 @@ const PlayingCard = ({ card, isFlipping, onClick, disabled }: Props) => {
               ♠
             </span>
           </div>
+        </div>
         </div>
       </div>
     </button>

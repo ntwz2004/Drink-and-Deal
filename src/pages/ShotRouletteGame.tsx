@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/sheet';
 import { playSafeSound, playTrapSound, triggerTrapVibration } from '@/lib/shotAudio';
 import { createTrapIndices, type GridSize } from '@/lib/shotTraps';
+import { useMediaQuery } from '@/hooks/useViewport';
 
 type GameMode = 'sudden-death' | 'last-one-standing';
 
@@ -240,7 +241,18 @@ const ShotRouletteGame = () => {
   const [isShaking, setIsShaking] = useState(false);
   const [lastTappedIndex, setLastTappedIndex] = useState<number | null>(null);
   const [trapModal, setTrapModal] = useState<TrapPopupInfo | null>(null);
+  const [settingsSheetOpen, setSettingsSheetOpen] = useState(false);
+  const [historySheetOpen, setHistorySheetOpen] = useState(false);
   const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isDesktopLayout = useMediaQuery('(min-width: 1024px)');
+
+  // Auto-dismiss mobile/portrait sheets when rotating iPad into >= 1024px landscape where inline panels appear
+  useEffect(() => {
+    if (isDesktopLayout) {
+      setSettingsSheetOpen(false);
+      setHistorySheetOpen(false);
+    }
+  }, [isDesktopLayout]);
 
   // Auto-persist full game state to localStorage
   useEffect(() => {
@@ -716,16 +728,12 @@ const ShotRouletteGame = () => {
     );
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="app-shell">
       <AppHeader />
 
-      <main
-        className={`mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-4 sm:px-6 sm:py-9 ${
-          isShaking ? 'animate-shot-shake' : ''
-        }`}
-      >
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col py-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:py-7 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] lg:landscape:py-5">
         {/* Compact Heading + Sound Toggle (overflow-safe at 375px) */}
-        <div className="relative mb-4 flex flex-col items-center text-center sm:mb-7">
+        <div className="relative mb-4 flex flex-col items-center text-center sm:mb-6 lg:landscape:mb-4">
           <div className="flex w-full items-center justify-between gap-2 sm:justify-center">
             <div className="table-kicker">
               <span className="kicker-en">TABLE 03</span>
@@ -769,10 +777,14 @@ const ShotRouletteGame = () => {
           </p>
         </div>
 
-        {/* Main 2-column layout (on mobile, only the hero tray + 1-tap bottom triggers are shown) */}
+        {/* Main 2-column layout (on mobile & iPad portrait, hero tray stays proportionally centered + 1-tap bottom sheets) */}
         <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           {/* LEFT / HERO: Compact Tension Rail + Bar Tray Board */}
-          <section className="felt-panel flex flex-col p-3.5 sm:p-6 lg:col-span-7">
+          <section
+            className={`felt-panel mx-auto flex w-full max-w-xl flex-col p-3.5 sm:p-6 lg:col-span-7 lg:max-w-none lg:landscape:p-5 ${
+              isShaking ? 'animate-shot-shake' : ''
+            }`}
+          >
             {/* 1-Row Tension Rail (replaces bulky 3-box KPI dashboard) */}
             <div
               className={`mb-3.5 rounded-xl border px-3.5 py-2.5 shadow-tabletop-well transition-colors duration-300 sm:mb-4 ${riskStyles.rail}`}
@@ -867,9 +879,15 @@ const ShotRouletteGame = () => {
               </div>
             )}
 
-            {/* Recessed Serving Tray with Shot Glasses Grid */}
+            {/* Recessed Serving Tray with Shot Glasses Grid — capped width keeps tiles ergonomic on iPad portrait & landscape */}
             <div className={`felt-well ${isDenseGrid ? 'p-2.5 sm:p-3.5' : 'p-3 sm:p-3.5'}`}>
-              <div className={`grid ${gridColsClass} ${isDenseGrid ? 'gap-2 sm:gap-3' : 'gap-2.5 sm:gap-3'}`}>
+              <div
+                className={`mx-auto grid w-full ${gridColsClass} ${
+                  isDenseGrid
+                    ? 'max-w-[460px] gap-2 sm:gap-2.5 lg:landscape:max-w-[420px]'
+                    : 'max-w-[420px] gap-2.5 sm:gap-3 lg:landscape:max-w-[390px]'
+                }`}
+              >
                 {Array.from({ length: state.totalGlasses }, (_, idx) => {
                   const isOpened = openedSet.has(idx);
                   const isTrap = trapSet.has(idx);
@@ -1051,9 +1069,9 @@ const ShotRouletteGame = () => {
               </Button>
             </div>
 
-            {/* Mobile 1-Tap Thumb Toolbar for Settings & History (keeps tray hero above the fold) */}
+            {/* Mobile / Portrait-Tablet 1-Tap Thumb Toolbar for Settings & History (auto-closes on landscape >= 1024px) */}
             <div className="mt-3 grid grid-cols-12 gap-2 border-t border-primary/15 pt-3 lg:hidden">
-              <Sheet>
+              <Sheet open={settingsSheetOpen} onOpenChange={setSettingsSheetOpen}>
                 <SheetTrigger asChild>
                   <Button
                     type="button"
@@ -1073,7 +1091,7 @@ const ShotRouletteGame = () => {
                 </SheetTrigger>
                 <SheetContent
                   side="bottom"
-                  className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden rounded-t-2xl p-0"
+                  className="flex max-h-[min(85dvh,calc(var(--app-height,100dvh)-2rem))] flex-col gap-0 overflow-hidden rounded-t-2xl p-0"
                 >
                   <div className="border-b border-primary/20 px-5 pt-5 pb-3.5">
                     <SheetHeader className="text-left">
@@ -1086,13 +1104,13 @@ const ShotRouletteGame = () => {
                       </SheetDescription>
                     </SheetHeader>
                   </div>
-                  <div className="flex-1 overflow-y-auto px-5 py-4 pb-6">
+                  <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                     {renderSettingsBody('sheet')}
                   </div>
                 </SheetContent>
               </Sheet>
 
-              <Sheet>
+              <Sheet open={historySheetOpen} onOpenChange={setHistorySheetOpen}>
                 <SheetTrigger asChild>
                   <Button
                     type="button"
@@ -1135,7 +1153,7 @@ const ShotRouletteGame = () => {
                       </SheetDescription>
                     </SheetHeader>
                   </div>
-                  <div className="flex-1 overflow-y-auto px-5 py-4 pb-6">
+                  <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                     {renderHistoryBody()}
                   </div>
                 </SheetContent>
